@@ -8,6 +8,10 @@ data class ExchangeState(
     val allCurrencies: List<Currency> = emptyList(),
     val favoriteCurrencies: List<String> = listOf("EUR", "GBP", "JPY", "CAD"),
     val quickAccessRates: Map<String, String> = emptyMap(),
+    /** Today's percent change of each favorite against [from]. */
+    val quickAccessChanges: Map<String, Double?> = emptyMap(),
+    /** Increases each time a manual refresh fails, so the screen can say so once. */
+    val refreshFailures: Int = 0,
     val from: Currency = Currency("", ""),
     val to: Currency = Currency("", ""),
     val amount: String = "",

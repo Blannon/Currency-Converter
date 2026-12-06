@@ -58,6 +58,9 @@ class ExchangeViewModel(
                 ExchangeRepositoryImpl.currenciesFor(table.currencyCodes)
             }
         val (defaultFrom, defaultTo) = defaultPair(currencies)
+        // Save the starting pair so the other tabs use the same currencies.
+        if (userPrefs.fromCode == null) userPrefs.fromCode = (state.from.takeIf { it.code.isNotEmpty() } ?: defaultFrom).code
+        if (userPrefs.toCode == null) userPrefs.toCode = (state.to.takeIf { it.code.isNotEmpty() } ?: defaultTo).code
         state =
             state.copy(
                 allCurrencies = currencies,
@@ -86,11 +89,12 @@ class ExchangeViewModel(
                 if (result.isSuccess) {
                     state.copy(isOffline = false, isLoading = false)
                 } else if (ratesRepository.rateTable.value != null) {
-                    state.copy(isOffline = true, isLoading = false)
+                    state.copy(isOffline = true, isLoading = false, refreshFailures = state.refreshFailures + if (force) 1 else 0)
                 } else {
                     state.copy(
                         isOffline = true,
                         isLoading = false,
+                        refreshFailures = state.refreshFailures + if (force) 1 else 0,
                         error = "Couldn't download exchange rates. Connect to the internet once and MonitoRate will work offline after that.",
                     )
                 }
@@ -104,8 +108,8 @@ class ExchangeViewModel(
             is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(state.from, it) }
             ExchangeAction.Swap -> setPair(state.to, state.from)
             ExchangeAction.RefreshRates -> {
+                state = state.copy(alerts = alertStore.alerts(), isLoading = true)
                 refreshRates(force = true)
-                state = state.copy(alerts = alertStore.alerts())
             }
             is ExchangeAction.AddAlert, is ExchangeAction.RemoveAlert, ExchangeAction.ToggleDailyRate -> onAlertAction(action)
             is ExchangeAction.ToggleFavorite -> toggleFavorite(action.currencyCode)
@@ -185,6 +189,7 @@ class ExchangeViewModel(
                     convertUseCase(snapshot.from.code, snapshot.to.code, snapshot.amount)
                         .getOrElse { "" }
                 val amountValue = snapshot.amount.toDoubleOrNull() ?: 1.0
+                val changes = snapshot.favoriteCurrencies.associateWith { code -> table.changePercent(snapshot.from.code, code) }
                 val quick =
                     snapshot.favoriteCurrencies.associateWith { code ->
                         table.convert(snapshot.from.code, code, amountValue)
@@ -196,6 +201,7 @@ class ExchangeViewModel(
                         rate = rate,
                         changePercent = change,
                         quickAccessRates = quick,
+                        quickAccessChanges = changes,
                         dailyEnabledForPair = alertStore.dailyPair == pairKey,
                     )
             }

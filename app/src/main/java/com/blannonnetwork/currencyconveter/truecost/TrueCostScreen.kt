@@ -112,7 +112,7 @@ fun trueCostScreen(viewModel: ToolsViewModel = koinViewModel()) {
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            stringResource(R.string.true_cost_lose, ConvertUseCase.formatAmount(result.lostPercent)),
+                            stringResource(R.string.true_cost_lose, ConvertUseCase.formatPercent(result.lostPercent)),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -127,7 +127,7 @@ class GlanceWidgetConfigActivity : ComponentActivity() {
 
                 if (glanceId != null) {
                     Log.d("GlanceWidgetConfig", "Updating Glance widget with ID: $glanceId")
-                    CurrencyGlanceWidget().update(this@GlanceWidgetConfigActivity, glanceId)
+                    CurrencyGlanceWidget.refresh(this@GlanceWidgetConfigActivity, glanceId)
                 } else {
                     Log.w("GlanceWidgetConfig", "Could not find matching Glance ID for app widget ID: $appWidgetId")
                 }

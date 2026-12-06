@@ -49,9 +49,10 @@ class MainActivity : ComponentActivity() {
                 var tab by rememberSaveable { mutableIntStateOf(0) }
                 var showPro by rememberSaveable { mutableStateOf(false) }
                 if (showPro) proDialog(onDismiss = { showPro = false })
-                CompositionLocalProvider(LocalOpenPro provides { showPro = true }) {
+                CompositionLocalProvider(LocalOpenPro provides { showPro = true }, LocalSelectTab provides { tab = it }) {
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
+                        containerColor = Brand.Cream,
                         bottomBar = {
                             Column {
                                 bannerAd()

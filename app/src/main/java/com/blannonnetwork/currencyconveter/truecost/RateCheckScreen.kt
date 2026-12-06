@@ -48,7 +48,7 @@ fun rateCheckScreen(viewModel: ToolsViewModel = koinViewModel()) {
         s.cardResult?.let { r ->
             verdict(
                 title = if (r.extra > 0) stringResource(R.string.check_pay_local, local) else stringResource(R.string.check_pay_home, home),
-                body = stringResource(R.string.check_card_body, ConvertUseCase.formatAmount(r.markupPercent), home, money(r.extra), money(r.fair)),
+                body = stringResource(R.string.check_card_body, ConvertUseCase.formatPercent(r.markupPercent), home, money(r.extra), money(r.fair)),
                 good = r.extra <= 0,
             )
         }
@@ -67,7 +67,7 @@ private fun boardVerdict(
 ) {
     val fair = r.markupPercent <= FAIR_MARKUP
     verdict(
-        title = stringResource(if (fair) R.string.check_board_fair else R.string.check_board_high, ConvertUseCase.formatAmount(r.markupPercent)),
+        title = stringResource(if (fair) R.string.check_board_fair else R.string.check_board_high, ConvertUseCase.formatPercent(r.markupPercent)),
         body = stringResource(R.string.check_board_body, home, ConvertUseCase.formatRate(r.fair), local),
         good = fair,
     )

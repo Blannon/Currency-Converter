@@ -40,6 +40,9 @@ class ConvertUseCase(
             return rounded.toPlainString()
         }
 
+        /** Percentages always with two decimals, e.g. 0.63 or 2.00. */
+        fun formatPercent(value: Double): String = String.format(java.util.Locale.US, "%.2f", value)
+
         /** Exchange rates get 4 decimals, or 4 significant digits when very small. */
         fun formatRate(rate: Double): String {
             if (!rate.isFinite()) return ""

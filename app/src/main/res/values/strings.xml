@@ -84,4 +84,23 @@
     <string name="ads_privacy">Ad privacy choices</string>
     <string name="pro_get">Get Pro</string>
     <string name="alert_limit_free">The free version allows %1$d alerts. Pro allows up to %2$d.</string>
+    <!-- Convert screen -->
+    <string name="refresh_failed">Couldn\'t get new rates. Showing saved rates.</string>
+    <string name="status_no_rates">No rates yet</string>
+    <string name="status_online">Rates updated %1$s · works offline</string>
+    <string name="status_offline">Offline · rates from %1$s · tap to retry</string>
+    <string name="no_rates_title">Let\'s get today\'s rates</string>
+    <string name="no_rates_body">MonitoRate needs the internet once to download rates. After that it works offline.</string>
+    <string name="retry">Try again</string>
+    <string name="today">today</string>
+    <string name="select_currency">Choose currency</string>
+    <string name="add_widget">Add widget</string>
+    <string name="teaser_label">WHAT YOU REALLY GET</string>
+    <string name="teaser_body">Compare fees and find the cheapest way to send or get paid</string>
+    <string name="favorites_header">Favorites · %1$s %2$s</string>
+    <string name="edit_favorites">Add</string>
+    <string name="widget_preview_brand" translatable="false">MONITORATE</string>
+    <string name="widget_preview_from" translatable="false">100 USD =</string>
+    <string name="widget_preview_to" translatable="false">12,940 KES</string>
+    <string name="widget_preview_rate" translatable="false">1 USD = 129.40 KES</string>
 </resources>
