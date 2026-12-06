@@ -71,11 +71,8 @@ object PlanPicker {
     /** Days in an ISO 8601 period like P7D, P1W, P1M or P1Y (months as 30 days, years as 365). */
     fun periodDays(period: String): Int {
         val match = Regex("""P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?""").matchEntire(period) ?: return 0
-        val (y, m, w, d) = match.destructured
-        return (y.toIntOrNull() ?: 0) * DAYS_PER_YEAR +
-            (m.toIntOrNull() ?: 0) * DAYS_PER_MONTH +
-            (w.toIntOrNull() ?: 0) * DAYS_PER_WEEK +
-            (d.toIntOrNull() ?: 0)
+        val parts = match.groupValues.drop(1).map { it.toIntOrNull() ?: 0 }
+        return parts[0] * DAYS_PER_YEAR + parts[1] * DAYS_PER_MONTH + parts[2] * DAYS_PER_WEEK + parts[3]
     }
 
     /** True when any owned, paid-for product unlocks Pro. */
