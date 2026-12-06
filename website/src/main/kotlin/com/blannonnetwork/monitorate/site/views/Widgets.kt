@@ -67,9 +67,19 @@ object Widgets {
     }
 
     /** The "What you really get" calculator. */
-    fun FlowContent.trueCost(rates: Rates, scenario: Scenario, from: String, to: String, amount: Double, idPrefix: String = "tc") {
+    fun FlowContent.trueCost(
+        rates: Rates,
+        scenario: Scenario,
+        from: String,
+        to: String,
+        amount: Double,
+        idPrefix: String = "tc",
+        personal: Boolean = false,
+    ) {
         form(classes = "calc") {
             attributes["data-calc"] = ""
+            // The home page follows the visitor's currency; pair pages keep their own pair.
+            if (personal) attributes["data-personal"] = ""
             attributes["aria-label"] = "True cost calculator"
             fieldSet("seg") {
                 legend("sr") { +"What are you doing?" }

@@ -25,7 +25,9 @@ import kotlinx.html.label
 import kotlinx.html.li
 import kotlinx.html.main
 import kotlinx.html.nav
+import kotlinx.html.option
 import kotlinx.html.output
+import kotlinx.html.select
 import kotlinx.html.p
 import kotlinx.html.section
 import kotlinx.html.span
@@ -122,7 +124,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                 hero(r)
                 ticker()
                 statement(gap, gapUsd)
-                trueCostSection(r, Scenario.RECEIVE, "USD", "KES", 500.0, h = "What you really get")
+                trueCostSection(r, Scenario.RECEIVE, "USD", "KES", 500.0, h = "What you really get", personal = true)
                 cardSection(r)
                 features()
                 audience()
@@ -158,6 +160,20 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                         li { raw(Icons.check); +"No weekly plans" }
                         li { raw(Icons.check); +"Rates update daily" }
                     }
+                    label("home-pick") {
+                        span { +"Show amounts in" }
+                        select {
+                            name = "home"
+                            attributes["data-home"] = ""
+                            Currencies.all.forEach { c ->
+                                option {
+                                    value = c.code
+                                    if (c.code == "KES") selected = true
+                                    +"${c.code} · ${c.name}"
+                                }
+                            }
+                        }
+                    }
                 }
                 div("hero-art") {
                     div("phone") {
@@ -169,30 +185,31 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                             p("ph-status") { span("dot") {}; +"Rates saved · works offline" }
                             div("ph-card") {
                                 label("ph-row") {
-                                    span("ph-cur") { span("chip chip-ink") { +"$" }; +"USD" }
+                                    span("ph-cur") { span("chip chip-ink") { attributes["data-ph-sym-from"] = ""; +"$" }; span { attributes["data-ph-from"] = ""; +"USD" } }
                                     input(InputType.text, classes = "ph-in") {
                                         value = "500"
                                         attributes["inputmode"] = "decimal"
-                                        attributes["aria-label"] = "Amount in US dollars"
+                                        attributes["aria-label"] = "Amount to convert"
                                         attributes["data-hero-in"] = ""
                                         attributes["data-rate"] = rate.toString()
                                     }
                                 }
                                 div("ph-sep") { raw(Icons.swap) }
                                 div("ph-row") {
-                                    span("ph-cur") { span("chip chip-deep") { +"KSh" }; +"KES" }
+                                    span("ph-cur") { span("chip chip-deep") { attributes["data-ph-sym-to"] = ""; +"KSh" }; span { attributes["data-ph-to"] = ""; +"KES" } }
                                     output("ph-out") {
                                         attributes["data-hero-out"] = ""
                                         +Currencies.format(500 * rate, "KES")
                                     }
                                 }
-                                p("ph-rate") { +"1 USD = ${Currencies.rate(rate)} KES" }
+                                p("ph-rate") { attributes["data-ph-rate"] = ""; +"1 USD = ${Currencies.rate(rate)} KES" }
                             }
                             div("ph-dark") {
                                 span("ph-eyebrow") { +"What you really get" }
                                 strong { +"See the cheapest route home" }
                             }
                             div("ph-favs") {
+                                attributes["data-ph-favs"] = ""
                                 listOf("EUR", "GBP", "AED", "UGX").forEach { c ->
                                     div("ph-fav") {
                                         span { +c }
@@ -203,7 +220,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                         }
                     }
                     div("float f1") { raw(Icons.plane); span { +"Airplane mode? Still works." } }
-                    div("float f2") { raw(Icons.bell); span { +"1 USD hit 130 KES" } }
+                    div("float f2") { raw(Icons.bell); span { attributes["data-ph-alert"] = ""; +"1 USD hit 130 KES" } }
                     div("float f3") { strong { +"−7.6%" }; span { +"hidden in one route" } }
                 }
             }
@@ -228,6 +245,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
         section("statement") {
             div("wrap") {
                 p("big") {
+                    attributes["data-stmt"] = ""
                     +"A client pays you $500. Depending on the route, up to "
                     span("hl") { +"KES ${"%,.0f".format(Locale.US, gap)}" }
                     +" (about $${"%.0f".format(Locale.US, gapUsd)}) never reaches you. "
@@ -237,7 +255,15 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
         }
     }
 
-    private fun FlowContent.trueCostSection(r: Rates, sc: Scenario, from: String, to: String, amount: Double, h: String) {
+    private fun FlowContent.trueCostSection(
+        r: Rates,
+        sc: Scenario,
+        from: String,
+        to: String,
+        amount: Double,
+        h: String,
+        personal: Boolean = false,
+    ) {
         section("sec calc-sec") {
             id = "true-cost"
             div("wrap calc-grid") {
@@ -255,7 +281,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                     }
                 }
                 div("calc-wrap") {
-                    trueCost(r, sc, from, to, amount)
+                    trueCost(r, sc, from, to, amount, personal = personal)
                     p("fine") {
                         +("Fees are estimates checked ${RouteBook.catalog.checked}. ${rateLine(r)} Check with the " +
                             "provider before you send.")
