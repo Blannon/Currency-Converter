@@ -81,6 +81,7 @@
     <string name="pro_continue">Continue</string>
     <string name="pro_fine_print">Subscriptions renew automatically until you cancel. Cancel anytime in Google Play. No weekly plans, no hidden fees.</string>
     <string name="pro_restore">Restore purchases</string>
+    <string name="ads_privacy">Ad privacy choices</string>
     <string name="pro_get">Get Pro</string>
     <string name="alert_limit_free">The free version allows %1$d alerts. Pro allows up to %2$d.</string>
 </resources>

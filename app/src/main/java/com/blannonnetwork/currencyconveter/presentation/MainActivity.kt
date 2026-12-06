@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -25,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.blannonnetwork.currencyconveter.R
+import com.blannonnetwork.currencyconveter.ads.AdsManager
+import com.blannonnetwork.currencyconveter.ads.bannerAd
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.CurrencyConverterTheme
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
 import com.blannonnetwork.currencyconveter.pro.ProRepository
@@ -35,10 +38,12 @@ import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
     private val proRepository: ProRepository by inject()
+    private val adsManager: AdsManager by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (!proRepository.isPro.value) adsManager.gatherConsent(this)
         setContent {
             CurrencyConverterTheme {
                 var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -48,25 +53,28 @@ class MainActivity : ComponentActivity() {
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         bottomBar = {
-                            NavigationBar {
-                                NavigationBarItem(
-                                    selected = tab == 0,
-                                    onClick = { tab = 0 },
-                                    icon = { Icon(Icons.Filled.CurrencyExchange, contentDescription = null) },
-                                    label = { Text(stringResource(R.string.tab_convert)) },
-                                )
-                                NavigationBarItem(
-                                    selected = tab == 1,
-                                    onClick = { tab = 1 },
-                                    icon = { Icon(Icons.Filled.CompareArrows, contentDescription = null) },
-                                    label = { Text(stringResource(R.string.tab_true_cost)) },
-                                )
-                                NavigationBarItem(
-                                    selected = tab == 2,
-                                    onClick = { tab = 2 },
-                                    icon = { Icon(Icons.Filled.CreditCard, contentDescription = null) },
-                                    label = { Text(stringResource(R.string.tab_check)) },
-                                )
+                            Column {
+                                bannerAd()
+                                NavigationBar {
+                                    NavigationBarItem(
+                                        selected = tab == 0,
+                                        onClick = { tab = 0 },
+                                        icon = { Icon(Icons.Filled.CurrencyExchange, contentDescription = null) },
+                                        label = { Text(stringResource(R.string.tab_convert)) },
+                                    )
+                                    NavigationBarItem(
+                                        selected = tab == 1,
+                                        onClick = { tab = 1 },
+                                        icon = { Icon(Icons.Filled.CompareArrows, contentDescription = null) },
+                                        label = { Text(stringResource(R.string.tab_true_cost)) },
+                                    )
+                                    NavigationBarItem(
+                                        selected = tab == 2,
+                                        onClick = { tab = 2 },
+                                        icon = { Icon(Icons.Filled.CreditCard, contentDescription = null) },
+                                        label = { Text(stringResource(R.string.tab_check)) },
+                                    )
+                                }
                             }
                         },
                     ) { innerPadding ->

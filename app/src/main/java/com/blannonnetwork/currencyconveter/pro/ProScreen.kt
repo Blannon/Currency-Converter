@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.blannonnetwork.currencyconveter.R
+import com.blannonnetwork.currencyconveter.ads.AdsManager
 import com.blannonnetwork.currencyconveter.truecost.DeepOrange
 import org.koin.compose.koinInject
 
@@ -88,6 +89,7 @@ fun proDialog(
                 } else {
                     proOffer(plans, repository)
                 }
+                adPrivacyButton()
             }
         }
     }
@@ -138,6 +140,16 @@ private fun proOffer(
     Text(stringResource(R.string.pro_fine_print), style = MaterialTheme.typography.bodySmall)
     TextButton(onClick = { repository.refresh() }) {
         Text(stringResource(R.string.pro_restore))
+    }
+}
+
+@Composable
+private fun adPrivacyButton(ads: AdsManager = koinInject()) {
+    val activity = LocalContext.current as? Activity
+    if (activity != null && ads.privacyOptionsRequired) {
+        TextButton(onClick = { ads.showPrivacyOptions(activity) }) {
+            Text(stringResource(R.string.ads_privacy))
+        }
     }
 }
 

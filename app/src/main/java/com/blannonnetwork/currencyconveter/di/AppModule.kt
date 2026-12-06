@@ -1,5 +1,6 @@
 package com.blannonnetwork.currencyconveter.di
 
+import com.blannonnetwork.currencyconveter.ads.AdsManager
 import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
 import com.blannonnetwork.currencyconveter.data.RateTableStore
@@ -28,6 +29,7 @@ val appModule =
         single { UserPrefs(androidContext()) }
         single { AlertStore(androidContext()) }
         single { ProRepository(androidContext()) }
+        single { AdsManager(androidContext()) }
         single {
             RoutesRepository(get(), File(androidContext().filesDir, "routes.json")) {
                 androidContext().assets.open("routes.json").bufferedReader().use { it.readText() }
