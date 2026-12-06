@@ -1,0 +1,179 @@
+package com.blannonnetwork.monitorate.site.views
+
+import com.blannonnetwork.monitorate.site.SiteProperties
+import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.Route
+import com.blannonnetwork.monitorate.site.content.RouteBook
+import com.blannonnetwork.monitorate.site.content.Rates
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import kotlinx.html.BODY
+import kotlinx.html.HTMLTag
+import kotlinx.html.HEAD
+import kotlinx.html.id
+import kotlinx.html.a
+import kotlinx.html.body
+import kotlinx.html.div
+import kotlinx.html.footer
+import kotlinx.html.head
+import kotlinx.html.header
+import kotlinx.html.html
+import kotlinx.html.lang
+import kotlinx.html.li
+import kotlinx.html.link
+import kotlinx.html.meta
+import kotlinx.html.nav
+import kotlinx.html.p
+import kotlinx.html.script
+import kotlinx.html.span
+import kotlinx.html.stream.createHTML
+import kotlinx.html.style
+import kotlinx.html.title
+import kotlinx.html.ul
+import kotlinx.html.unsafe
+
+data class PageMeta(
+    val path: String,
+    val title: String,
+    val description: String,
+    val jsonLd: List<String> = emptyList(),
+    val indexable: Boolean = true,
+)
+
+/** The page shell: head, metadata, navigation and footer. All CSS is inlined; one small deferred script. */
+class Layout(private val site: SiteProperties, private val css: String) {
+
+    fun page(meta: PageMeta, rates: Rates, content: BODY.() -> Unit): String = "<!DOCTYPE html>" +
+        createHTML(prettyPrint = false).html {
+            lang = "en"
+            head { headTags(meta) }
+            body {
+                a(href = "#main", classes = "skip") { +"Skip to content" }
+                siteHeader()
+                content()
+                siteFooter(rateLine(rates))
+                script(type = "application/json") {
+                    id = "mr-data"
+                    unsafe { +clientData(rates) }
+                }
+                script(src = site.href("assets/site.js")) { defer = true }
+            }
+        }
+
+    private fun HEAD.headTags(meta: PageMeta) {
+        meta(charset = "utf-8")
+        meta(name = "viewport", content = "width=device-width, initial-scale=1, viewport-fit=cover")
+        title(meta.title)
+        meta(name = "description", content = meta.description)
+        if (!meta.indexable) meta(name = "robots", content = "noindex")
+        link(rel = "canonical", href = site.url(meta.path))
+        meta(name = "theme-color", content = "#FF6D00")
+        meta(name = "color-scheme", content = "light dark")
+        link(rel = "icon", href = site.href("favicon.svg"), type = "image/svg+xml")
+        link(rel = "apple-touch-icon", href = site.href("icon-192.png"))
+        link(rel = "manifest", href = site.href("site.webmanifest"))
+        link(rel = "preload", href = site.href("assets/fonts/space-grotesk.woff2")) {
+            attributes["as"] = "font"
+            attributes["type"] = "font/woff2"
+            attributes["crossorigin"] = ""
+        }
+        meta { attributes["property"] = "og:type"; content = "website" }
+        meta { attributes["property"] = "og:site_name"; content = "MonitoRate" }
+        meta { attributes["property"] = "og:title"; content = meta.title }
+        meta { attributes["property"] = "og:description"; content = meta.description }
+        meta { attributes["property"] = "og:url"; content = site.url(meta.path) }
+        meta { attributes["property"] = "og:image"; content = site.url("og.png") }
+        meta { attributes["property"] = "og:image:width"; content = "1200" }
+        meta { attributes["property"] = "og:image:height"; content = "630" }
+        meta { attributes["property"] = "og:image:alt"; content = "MonitoRate: know what you really get" }
+        meta(name = "twitter:card", content = "summary_large_image")
+        style { unsafe { +(fontFaces() + css) } }
+        meta.jsonLd.forEach { ld -> script(type = "application/ld+json") { unsafe { +ld } } }
+    }
+
+    private fun fontFaces() =
+        "@font-face{font-family:'Space Grotesk';src:url(${site.href("assets/fonts/space-grotesk.woff2")}) format('woff2');" +
+            "font-weight:300 700;font-display:swap}" +
+            "@font-face{font-family:Inter;src:url(${site.href("assets/fonts/inter.woff2")}) format('woff2');" +
+            "font-weight:100 900;font-display:swap}"
+
+    private fun BODY.siteHeader() {
+        header("nav") {
+            div("wrap nav-in") {
+                a(href = site.href(), classes = "brand") {
+                    attributes["aria-label"] = "MonitoRate home"
+                    unsafe { +Icons.mark }
+                    span { +"MonitoRate" }
+                }
+                nav {
+                    attributes["aria-label"] = "Main"
+                    ul {
+                        li { a(href = site.href("#true-cost")) { +"True cost" } }
+                        li { a(href = site.href("#features")) { +"Features" } }
+                        li { a(href = site.href("#pro")) { +"Pro" } }
+                        li { a(href = site.href("#faq")) { +"FAQ" } }
+                    }
+                }
+                a(href = site.playUrl, classes = "btn btn-ink btn-sm") {
+                    unsafe { +Icons.play }
+                    span { +"Get the app" }
+                }
+            }
+        }
+    }
+
+    private fun BODY.siteFooter(rateSource: String) {
+        footer("foot") {
+            div("wrap foot-in") {
+                div {
+                    a(href = site.href(), classes = "brand") {
+                        attributes["aria-label"] = "MonitoRate home"
+                        unsafe { +Icons.mark }
+                        span { +"MonitoRate" }
+                    }
+                    p("muted") { +"The honest currency converter. MonitoRate never holds or moves your money." }
+                }
+                nav {
+                    attributes["aria-label"] = "Footer"
+                    ul {
+                        li { a(href = site.playUrl) { +"Google Play" } }
+                        li { a(href = site.href("privacy.html")) { +"Privacy policy" } }
+                        li { a(href = "https://github.com/Blannon/Currency-Converter") { +"Source on GitHub" } }
+                    }
+                }
+                p("muted small") {
+                    +rateSource
+                    +" "
+                    a(href = "https://www.exchangerate-api.com") { +"Rates by Exchange Rate API" }
+                    +". Fees are estimates; check with the provider before you send. No cookies, no trackers on this site."
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun rateLine(r: Rates) =
+            if (r.live) "Mid-market rates from ${r.date}." else "Sample rates shown; the app always uses today's."
+
+        /** Rates, currencies and routes for site.js, so the browser runs the same numbers as the page. */
+        fun clientData(r: Rates): String = buildJsonObject {
+            putJsonObject("rates") { r.perUsd.forEach { (k, v) -> put(k, v) } }
+            putJsonObject("decimals") { Currencies.all.forEach { put(it.code, it.decimals) } }
+            put("routes", RouteBook.json.encodeToJsonElement(ListSerializer(Route.serializer()), RouteBook.catalog.routes))
+        }.toString().replace("</", "<\\/")
+
+        /** Reads a classpath text file, stripping CSS comments and extra whitespace. */
+        fun minifiedCss(path: String): String {
+            val raw = requireNotNull(Layout::class.java.getResource(path)) { "$path missing" }.readText()
+            return raw.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(Regex("\\s+"), " ")
+                .replace(Regex("\\s*([{}:;,>])\\s*"), "$1")
+                .replace(";}", "}")
+                .trim()
+        }
+    }
+}
+
+internal fun HTMLTag.raw(html: String) = unsafe { +html }
