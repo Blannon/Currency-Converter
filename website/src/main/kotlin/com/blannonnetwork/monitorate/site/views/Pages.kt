@@ -1,8 +1,10 @@
 package com.blannonnetwork.monitorate.site.views
 
 import com.blannonnetwork.monitorate.site.SiteProperties
+import com.blannonnetwork.monitorate.site.blog.Post
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.Pair
+import com.blannonnetwork.monitorate.site.content.PartnerLink
 import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Rates
@@ -20,6 +22,7 @@ import kotlinx.html.h1
 import kotlinx.html.h2
 import kotlinx.html.h3
 import kotlinx.html.id
+import kotlinx.html.img
 import kotlinx.html.input
 import kotlinx.html.label
 import kotlinx.html.li
@@ -63,7 +66,12 @@ object Pro {
 data class Faq(val q: String, val a: String)
 
 /** Every page of the site. */
-class Pages(private val site: SiteProperties, private val layout: Layout, private val rates: () -> Rates) {
+class Pages(
+    private val site: SiteProperties,
+    private val layout: Layout,
+    private val rates: () -> Rates,
+    private val links: () -> Map<String, PartnerLink> = { emptyMap() },
+) {
 
     private val faqs = listOf(
         Faq(
@@ -106,7 +114,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
 
     // ---------- Home ----------
 
-    fun home(): String {
+    fun home(latest: List<Post> = emptyList()): String {
         val r = rates()
         val results = RouteBook.compare(500.0, "USD", "KES", Scenario.RECEIVE, r)
         val gap = results.first().received - results.last().received
@@ -118,17 +126,17 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                 "exchange-rate markups, check card machines and set rate alerts.",
             jsonLd = listOf(appLd(), faqLd(), orgLd()),
         )
-        return layout.page(meta, r) {
+        return layout.page(meta, r, links()) {
             main {
                 id = "main"
                 hero(r)
                 ticker()
-                statement(gap, gapUsd)
-                trueCostSection(r, Scenario.RECEIVE, "USD", "KES", 500.0, h = "What you really get", personal = true)
+                statement(r, gap, gapUsd)
                 cardSection(r)
                 features()
                 audience()
                 pro()
+                if (latest.isNotEmpty()) blogTeaser(latest)
                 faq()
                 pairLinks(null)
                 finalCta()
@@ -151,10 +159,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                         +("The currency converter that shows the hidden cost of every transfer, card payment and " +
                             "exchange counter, so more of your money arrives.")
                     }
-                    div("cta-row") {
-                        playButton()
-                        a(href = "#true-cost", classes = "btn btn-ghost") { +"Try the calculator"; raw(Icons.arrowDown) }
-                    }
+                    div("cta-row") { playButton() }
                     ul("trust") {
                         li { raw(Icons.check); +"No account" }
                         li { raw(Icons.check); +"No weekly plans" }
@@ -175,55 +180,71 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                         }
                     }
                 }
-                div("hero-art") {
-                    div("phone") {
-                        div("ph-screen") {
-                            div("ph-top") {
-                                raw(Icons.mark)
-                                strong { +"MonitoRate" }
+                div("hero-calc") {
+                    id = "true-cost"
+                    div("calc-head") {
+                        p("eyebrow") { +"What you really get" }
+                        p("calc-sub") { +"Every route ranked by what actually arrives, after fees and the markup hidden in the rate." }
+                    }
+                    trueCost(r, Scenario.RECEIVE, "USD", "KES", 500.0, personal = true, links = links())
+                    p("fine") {
+                        +("Fees are estimates checked ${RouteBook.catalog.checked}. ${rateLine(r)} Ranked by money " +
+                            "received, never by who pays us.")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun FlowContent.phoneArt(r: Rates) {
+        val rate = r.rate("USD", "KES")
+        div("hero-art") {
+            div("phone") {
+                div("ph-screen") {
+                    div("ph-top") {
+                        raw(Icons.mark)
+                        strong { +"MonitoRate" }
+                    }
+                    p("ph-status") { span("dot") {}; +"Rates saved · works offline" }
+                    div("ph-card") {
+                        label("ph-row") {
+                            span("ph-cur") { span("chip chip-ink") { attributes["data-ph-sym-from"] = ""; +"$" }; span { attributes["data-ph-from"] = ""; +"USD" } }
+                            input(InputType.text, classes = "ph-in") {
+                                value = "500"
+                                attributes["inputmode"] = "decimal"
+                                attributes["aria-label"] = "Amount to convert"
+                                attributes["data-hero-in"] = ""
+                                attributes["data-rate"] = rate.toString()
                             }
-                            p("ph-status") { span("dot") {}; +"Rates saved · works offline" }
-                            div("ph-card") {
-                                label("ph-row") {
-                                    span("ph-cur") { span("chip chip-ink") { attributes["data-ph-sym-from"] = ""; +"$" }; span { attributes["data-ph-from"] = ""; +"USD" } }
-                                    input(InputType.text, classes = "ph-in") {
-                                        value = "500"
-                                        attributes["inputmode"] = "decimal"
-                                        attributes["aria-label"] = "Amount to convert"
-                                        attributes["data-hero-in"] = ""
-                                        attributes["data-rate"] = rate.toString()
-                                    }
-                                }
-                                div("ph-sep") { raw(Icons.swap) }
-                                div("ph-row") {
-                                    span("ph-cur") { span("chip chip-deep") { attributes["data-ph-sym-to"] = ""; +"KSh" }; span { attributes["data-ph-to"] = ""; +"KES" } }
-                                    output("ph-out") {
-                                        attributes["data-hero-out"] = ""
-                                        +Currencies.format(500 * rate, "KES")
-                                    }
-                                }
-                                p("ph-rate") { attributes["data-ph-rate"] = ""; +"1 USD = ${Currencies.rate(rate)} KES" }
+                        }
+                        div("ph-sep") { raw(Icons.swap) }
+                        div("ph-row") {
+                            span("ph-cur") { span("chip chip-deep") { attributes["data-ph-sym-to"] = ""; +"KSh" }; span { attributes["data-ph-to"] = ""; +"KES" } }
+                            output("ph-out") {
+                                attributes["data-hero-out"] = ""
+                                +Currencies.format(500 * rate, "KES")
                             }
-                            div("ph-dark") {
-                                span("ph-eyebrow") { +"What you really get" }
-                                strong { +"See the cheapest route home" }
-                            }
-                            div("ph-favs") {
-                                attributes["data-ph-favs"] = ""
-                                listOf("EUR", "GBP", "AED", "UGX").forEach { c ->
-                                    div("ph-fav") {
-                                        span { +c }
-                                        strong { +Currencies.format(500 * r.rate("USD", c), c) }
-                                    }
-                                }
+                        }
+                        p("ph-rate") { attributes["data-ph-rate"] = ""; +"1 USD = ${Currencies.rate(rate)} KES" }
+                    }
+                    div("ph-dark") {
+                        span("ph-eyebrow") { +"What you really get" }
+                        strong { +"See the cheapest route home" }
+                    }
+                    div("ph-favs") {
+                        attributes["data-ph-favs"] = ""
+                        listOf("EUR", "GBP", "AED", "UGX").forEach { c ->
+                            div("ph-fav") {
+                                span { +c }
+                                strong { +Currencies.format(500 * r.rate("USD", c), c) }
                             }
                         }
                     }
-                    div("float f1") { raw(Icons.plane); span { +"Airplane mode? Still works." } }
-                    div("float f2") { raw(Icons.bell); span { attributes["data-ph-alert"] = ""; +"1 USD hit 130 KES" } }
-                    div("float f3") { strong { +"−7.6%" }; span { +"hidden in one route" } }
                 }
             }
+            div("float f1") { raw(Icons.plane); span { +"Airplane mode? Still works." } }
+            div("float f2") { raw(Icons.bell); span { attributes["data-ph-alert"] = ""; +"1 USD hit 130 KES" } }
+            div("float f3") { strong { +"−7.6%" }; span { +"hidden in one route" } }
         }
     }
 
@@ -241,9 +262,9 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
         }
     }
 
-    private fun FlowContent.statement(gap: Double, gapUsd: Double) {
+    private fun FlowContent.statement(r: Rates, gap: Double, gapUsd: Double) {
         section("statement") {
-            div("wrap") {
+            div("wrap statement-in") {
                 p("big") {
                     attributes["data-stmt"] = ""
                     +"A client pays you $500. Depending on the route, up to "
@@ -251,6 +272,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                     +" (about $${"%.0f".format(Locale.US, gapUsd)}) never reaches you. "
                     span("soft") { +"Nobody shows you that number. We do." }
                 }
+                phoneArt(r)
             }
         }
     }
@@ -281,7 +303,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                     }
                 }
                 div("calc-wrap") {
-                    trueCost(r, sc, from, to, amount, personal = personal)
+                    trueCost(r, sc, from, to, amount, personal = personal, links = links())
                     p("fine") {
                         +("Fees are estimates checked ${RouteBook.catalog.checked}. ${rateLine(r)} Check with the " +
                             "provider before you send.")
@@ -480,6 +502,140 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
 
     private fun rateLine(r: Rates) = Layout.rateLine(r)
 
+    // ---------- Blog ----------
+
+    private fun FlowContent.blogTeaser(posts: List<Post>) {
+        section("sec blog-sec") {
+            div("wrap") {
+                div("sec-head row-head") {
+                    div {
+                        p("eyebrow") { +"From the blog" }
+                        h2 { +"Money across borders, explained." }
+                    }
+                    a(href = site.href("blog/"), classes = "btn btn-ghost") { +"All posts"; raw(Icons.arrowRight) }
+                }
+                postCards(posts)
+            }
+        }
+    }
+
+    private fun FlowContent.postCards(posts: List<Post>) {
+        ul("posts") {
+            posts.forEach { p ->
+                li {
+                    a(href = site.href(p.path), classes = "post-card") {
+                        if (p.cover != null) {
+                            img(src = p.cover, alt = p.coverAlt) {
+                                attributes["loading"] = "lazy"
+                                attributes["width"] = "800"
+                                attributes["height"] = "450"
+                            }
+                        } else {
+                            div("post-art") { attributes["aria-hidden"] = "true"; raw(Icons.mark) }
+                        }
+                        div("post-meta") { +"${p.dateText} · ${p.minutes} min read" }
+                        h3 { +p.title }
+                        p { +p.description }
+                    }
+                }
+            }
+        }
+    }
+
+    fun blogIndex(posts: List<Post>): String {
+        val r = rates()
+        val meta = PageMeta(
+            path = "blog/",
+            title = "Blog: money across borders, explained | MonitoRate",
+            description = "Guides for travellers, expats and freelancers on fees, exchange rates and getting more " +
+                "of your money where it needs to go.",
+        )
+        return layout.page(meta, r, links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        p("pill") { span("dot") {}; +"The MonitoRate blog" }
+                        h1 {
+                            +"Money across borders, "
+                            em { +"explained" }
+                            +"."
+                        }
+                        p("lead") { +"Plain-language guides to fees, exchange rates and keeping more of what you earn, send and spend." }
+                    }
+                }
+                section("sec blog-sec") {
+                    div("wrap") {
+                        if (posts.isEmpty()) p("lead") { +"The first posts are on their way." } else postCards(posts)
+                    }
+                }
+                finalCta()
+            }
+        }
+    }
+
+    fun blogPost(post: Post, more: List<Post>): String {
+        val r = rates()
+        val meta = PageMeta(
+            path = post.path,
+            title = if (post.title.length <= 55) "${post.title} | MonitoRate" else post.title,
+            description = post.description,
+            image = post.cover?.let { if (it.startsWith("http")) it else site.origin + it },
+            type = "article",
+            jsonLd = listOf(articleLd(post)),
+        )
+        return layout.page(meta, r, links()) {
+            main("prose-page") {
+                id = "main"
+                article("wrap prose post") {
+                    nav("crumbs") {
+                        attributes["aria-label"] = "Breadcrumb"
+                        a(href = site.href("blog/")) { +"Blog" }
+                    }
+                    h1 { +post.title }
+                    p("post-meta") { +"${post.dateText} · ${post.minutes} min read · ${post.author}" }
+                    if (post.cover != null) {
+                        img(src = post.cover, alt = post.coverAlt, classes = "post-cover") {
+                            attributes["width"] = "1200"
+                            attributes["height"] = "675"
+                        }
+                    }
+                    div("post-body") { raw(post.html) }
+                    div("post-cta") {
+                        p { strong { +"See the real numbers for your own money." }; +" MonitoRate is free and works offline." }
+                        playButton()
+                    }
+                }
+                if (more.isNotEmpty()) {
+                    section("sec blog-sec") {
+                        div("wrap") {
+                            h2("h3") { +"Keep reading" }
+                            postCards(more)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun articleLd(p: Post) = ld(
+        buildJsonObject {
+            put("@context", "https://schema.org")
+            put("@type", "BlogPosting")
+            put("headline", p.title)
+            put("description", p.description)
+            put("datePublished", p.date.toString())
+            put("url", site.url(p.path))
+            p.cover?.let { put("image", if (it.startsWith("http")) it else site.origin + it) }
+            putJsonObject("author") { put("@type", "Organization"); put("name", p.author) }
+            putJsonObject("publisher") {
+                put("@type", "Organization")
+                put("name", "MonitoRate")
+                putJsonObject("logo") { put("@type", "ImageObject"); put("url", site.url("icon-512.png")) }
+            }
+        },
+    )
+
     // ---------- Pair pages ----------
 
     fun pair(p: Pair): String {
@@ -498,7 +654,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
                 " and compare what arrives through each route after fees and hidden markups.",
             jsonLd = listOf(breadcrumbLd(p)),
         )
-        return layout.page(meta, r) {
+        return layout.page(meta, r, links()) {
             main {
                 id = "main"
                 section("hero hero-pair") {
@@ -573,7 +729,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
             title = "Privacy policy | MonitoRate",
             description = "What data the MonitoRate app uses and why. No accounts, no server: your data stays on your phone.",
         )
-        return layout.page(meta, rates()) {
+        return layout.page(meta, rates(), links()) {
             main("prose-page") {
                 id = "main"
                 article("wrap prose") { Privacy.render(this) }
@@ -588,7 +744,7 @@ class Pages(private val site: SiteProperties, private val layout: Layout, privat
             description = "This page doesn't exist. Go back to MonitoRate, the offline currency converter that shows what you really get.",
             indexable = false,
         )
-        return layout.page(meta, rates()) {
+        return layout.page(meta, rates(), links()) {
             main("nf") {
                 id = "main"
                 div("wrap") {

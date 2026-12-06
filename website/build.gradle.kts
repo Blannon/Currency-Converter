@@ -21,6 +21,10 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlinx:kotlinx-html-jvm:0.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    // Blog: Markdown posts with front matter, written in Pages CMS or any editor.
+    implementation("org.commonmark:commonmark:0.33.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.33.0")
+    implementation("org.yaml:snakeyaml")
     // Ktor client: fetches the day's rates while building and crawls the running site to export it.
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
 

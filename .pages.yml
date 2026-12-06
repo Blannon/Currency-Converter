@@ -1,0 +1,63 @@
+# Pages CMS (https://pagescms.org): a free editor for the website's blog.
+# Sign in at https://app.pagescms.org with GitHub, open this repository, and pick "Blog posts".
+# Saving a post commits it to master, and the Website workflow publishes it in about two minutes.
+media:
+  input: website/content/blog/images
+  output: images
+
+content:
+  - name: posts
+    label: Blog posts
+    type: collection
+    path: website/content/blog
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Short description (shown in Google and on the blog page, 120 to 160 characters)
+        type: text
+        required: true
+      - name: date
+        label: Publish date (posts dated in the future wait until that day)
+        type: date
+        required: true
+      - name: author
+        label: Author
+        type: string
+        default: MonitoRate
+      - name: cover
+        label: Cover image (16:9, at least 1200 px wide)
+        type: image
+      - name: cover_alt
+        label: Cover image description (for screen readers)
+        type: string
+      - name: draft
+        label: Draft (not published while ticked)
+        type: boolean
+        default: false
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: partners
+    label: Referral links
+    type: file
+    path: website/content/partners.yml
+    fields:
+      - name: wise
+        label: Wise referral or affiliate link
+        type: string
+      - name: payoneer
+        label: Payoneer referral link
+        type: string
+      - name: worldremit
+        label: WorldRemit referral link
+        type: string
+      - name: paypal
+        label: PayPal link (PayPal has no referral rewards in most countries; usually leave empty)
+        type: string

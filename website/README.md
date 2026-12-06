@@ -34,6 +34,24 @@ cd website
 | Styles | `resources/site.css` (brand orange `#FF6D00`, deep orange `#C43600`) |
 | Privacy policy | `views/Privacy.kt`, published at `/privacy.html` for the Play Store listing |
 
+## Writing a blog post (no code)
+
+Posts are Markdown files in `website/content/blog/`. The easiest way to write one is **Pages CMS**, which is free:
+
+1. Go to https://app.pagescms.org and sign in with GitHub.
+2. Open this repository and allow Pages CMS access when GitHub asks.
+3. Choose **Blog posts**, then **Add an entry**. Fill in the title, a short description and the date, write the post, and **Save**.
+
+Saving commits to `master`, and the Website workflow publishes the post in about two minutes. Tick **Draft** to save
+without publishing. A post with a future date waits until that day's nightly rebuild.
+
+## Referral links (how the site earns)
+
+The cheapest route in every calculator shows an **Open Wise** / **Open Payoneer** button. Paste your referral
+or affiliate links in Pages CMS under **Referral links** (or in `website/content/partners.yml`). Until a link is set,
+the button opens the provider's normal site. Referral buttons are marked `rel="sponsored"` and disclosed next to
+the button. They never change the ranking.
+
 ## Custom domain later
 
 Set `site.origin` to the domain and `site.base-path` to empty in `application.properties`.
