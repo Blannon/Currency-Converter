@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
@@ -20,19 +18,12 @@ android {
         applicationId = "com.blannonnetwork.currencyconveter"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
-        }
-    }
-    val localProperties = Properties()
-    val localPropertiesFile = File(rootDir, "secret.properties")
-    if (localPropertiesFile.exists() && localPropertiesFile.isFile) {
-        localPropertiesFile.inputStream().use {
-            localProperties.load(it)
         }
     }
 
@@ -42,19 +33,6 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
-            )
-            buildConfigField(
-                "String",
-                "EXCHANGE_RATE_API_KEY",
-                "\"${localProperties.getProperty("EXCHANGE_RATE_API_KEY") ?: ""}\"",
-            )
-        }
-
-        debug {
-            buildConfigField(
-                "String",
-                "API_KEY",
-                "\"${localProperties.getProperty("API_KEY") ?: ""}\"",
             )
         }
     }
@@ -107,6 +85,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.compose.material3)
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

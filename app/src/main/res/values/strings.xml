@@ -9,6 +9,8 @@
     <string name="eur">EUR</string>
     <string name="add_currency">Add currency</string>
     <string name="mid_market_rates">Mid-market rates</string>
+    <string name="rates_attribution">Rates by Exchange Rate API</string>
+    <string name="offline_suffix">" (offline)"</string>
     <string name="loading_currencies">Loading currencies...</string>
     <string name="last_updated">Last updated: %1$s</string>
 </resources>

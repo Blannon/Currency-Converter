@@ -9,6 +9,10 @@ sealed interface ExchangeAction {
 
     data object Delete : ExchangeAction
 
+    data object Swap : ExchangeAction
+
+    data object RefreshRates : ExchangeAction
+
     data class SelectedFrom(val index: Int) : ExchangeAction
 
     data class SelectedTo(val index: Int) : ExchangeAction

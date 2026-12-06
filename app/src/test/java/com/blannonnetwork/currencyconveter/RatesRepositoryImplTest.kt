@@ -1,0 +1,87 @@
+package com.blannonnetwork.currencyconveter
+
+import com.blannonnetwork.currencyconveter.data.RateTableStore
+import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class RatesRepositoryImplTest {
+    private val body =
+        """
+        {"result":"success","base_code":"USD","time_last_update_unix":1000,
+         "time_next_update_unix":2000,"rates":{"USD":1,"KES":129.5,"EUR":0.86}}
+        """.trimIndent()
+
+    private var calls = 0
+    private var failNetwork = false
+
+    private fun client() =
+        HttpClient(
+            MockEngine { request ->
+                calls++
+                assertEquals("/v6/latest/USD", request.url.encodedPath)
+                if (failNetwork) {
+                    respondError(HttpStatusCode.ServiceUnavailable)
+                } else {
+                    respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+            },
+        ) {
+            expectSuccess = true
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+
+    private fun store() = RateTableStore(File(kotlin.io.path.createTempDirectory("rates").toFile(), "rates.json"))
+
+    @Test
+    fun downloadsAndStoresTable() =
+        runBlocking {
+            val store = store()
+            val repo = RatesRepositoryImpl(client(), store, clock = { 1_500_000L })
+            val table = repo.refresh().getOrThrow()
+            assertEquals(129.5, table.rates["KES"]!!, 0.0)
+            assertEquals(table, store.read())
+            assertEquals(table, repo.rateTable.value)
+        }
+
+    @Test
+    fun skipsDownloadWhileStoredTableIsFresh() =
+        runBlocking {
+            var now = 1_500_000L
+            val repo = RatesRepositoryImpl(client(), store(), clock = { now }, minFetchIntervalMs = 0)
+            repo.refresh()
+            now = 1_900_000L // before next_update (2000s)
+            repo.refresh()
+            assertEquals(1, calls)
+            now = 2_100_000L // provider has newer rates
+            repo.refresh()
+            assertEquals(2, calls)
+        }
+
+    @Test
+    fun keepsStoredTableWhenOffline() =
+        runBlocking {
+            val store = store()
+            var now = 1_500_000L
+            RatesRepositoryImpl(client(), store, clock = { now }).refresh()
+            failNetwork = true
+            now = 10_000_000L
+            val repo = RatesRepositoryImpl(client(), store, clock = { now })
+            val result = repo.refresh()
+            assertTrue(result.isFailure)
+            assertEquals(129.5, repo.rateTable.value!!.rates["KES"]!!, 0.0)
+        }
+}

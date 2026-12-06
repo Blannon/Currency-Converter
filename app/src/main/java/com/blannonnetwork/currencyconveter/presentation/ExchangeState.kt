@@ -10,6 +10,12 @@ data class ExchangeState(
     val to: Currency = Currency("", ""),
     val amount: String = "",
     val result: String = "",
+    /** Units of [to] for one unit of [from], from the stored rate table. */
+    val rate: Double? = null,
+    /** When the provider last updated the stored rates (epoch seconds); null before the first download. */
+    val ratesUpdatedAtEpochSec: Long? = null,
+    /** True when the last attempt to download new rates failed and stored rates are shown. */
+    val isOffline: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
 )

@@ -76,15 +76,11 @@ fun exchangeScreenCore(viewModel: ExchangeViewModel = koinViewModel()) {
 }
 
 private fun calculateExchangeRate(state: ExchangeState): String {
-    return if (state.result.isNotEmpty() && state.amount.isNotEmpty()) {
-        try {
-            val rate = state.result.toDouble() / state.amount.toDouble()
-            String.format("%.4f", rate)
-        } catch (e: NumberFormatException) {
-            "0.0000"
-        }
+    val rate = state.rate ?: return "-"
+    return if (rate >= 0.01) {
+        String.format(java.util.Locale.US, "%.4f", rate)
     } else {
-        "0.0000"
+        java.math.BigDecimal.valueOf(rate).round(java.math.MathContext(4)).toPlainString()
     }
 }
 
@@ -97,7 +93,7 @@ private fun ExchangeScreen(
     var isSelectingFromCurrency by rememberSaveable { mutableStateOf(true) }
     var showBottomSheet by rememberSaveable { mutableStateOf(false) }
 
-    val exchangeRateText by remember(state.amount, state.result) {
+    val exchangeRateText by remember(state.rate, state.from, state.to) {
         derivedStateOf {
             "1 ${state.from.code} = ${calculateExchangeRate(state)} ${state.to.code}"
         }
@@ -188,7 +184,10 @@ private fun ExchangeScreen(
 
             // Last Updated Info
             if (!state.isLoading || state.allCurrencies.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { onAction(ExchangeAction.RefreshRates) },
+                ) {
                     Icon(
                         Icons.Default.Refresh,
                         contentDescription = null,
@@ -200,8 +199,13 @@ private fun ExchangeScreen(
                         text =
                             androidx.compose.ui.res.stringResource(
                                 id = com.blannonnetwork.currencyconveter.R.string.last_updated,
-                                getCurrentTimestamp(),
-                            ),
+                                formatRatesUpdated(state.ratesUpdatedAtEpochSec),
+                            ) +
+                                if (state.isOffline) {
+                                    androidx.compose.ui.res.stringResource(com.blannonnetwork.currencyconveter.R.string.offline_suffix)
+                                } else {
+                                    ""
+                                },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -219,6 +223,12 @@ private fun ExchangeScreen(
                         onAction(ExchangeAction.SetAmount(newAmount))
                     },
                 )
+                TextButton(
+                    onClick = { onAction(ExchangeAction.Swap) },
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text(text = "\u21C5 " + androidx.compose.ui.res.stringResource(com.blannonnetwork.currencyconveter.R.string.swap))
+                }
                 currencyDisplayCard(
                     currency = state.to,
                     amount = state.result,
@@ -302,11 +312,17 @@ private fun ExchangeScreen(
                 }
                 Spacer(modifier = Modifier.weight(1f))
 
+                // Attribution is required by the free ExchangeRate-API open access terms.
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                 Text(
-                    text = androidx.compose.ui.res.stringResource(com.blannonnetwork.currencyconveter.R.string.mid_market_rates),
+                    text = androidx.compose.ui.res.stringResource(com.blannonnetwork.currencyconveter.R.string.rates_attribution),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
+                    modifier =
+                        Modifier.clickable {
+                            uriHandler.openUri(com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl.ATTRIBUTION_URL)
+                        },
                 )
             }
         }
@@ -761,12 +777,11 @@ private fun currencyItem(
 }
 
 // Helper Functions
-@Composable
-fun getCurrentTimestamp(): String {
+fun formatRatesUpdated(epochSec: Long?): String {
+    if (epochSec == null || epochSec <= 0) return "-"
     // Compatible with minSdk 24: use java.text.SimpleDateFormat
-    val locale = java.util.Locale.getDefault()
-    val sdf = java.text.SimpleDateFormat("dd MMM yyyy HH:mm", locale)
-    return sdf.format(java.util.Date())
+    val sdf = java.text.SimpleDateFormat("dd MMM yyyy HH:mm", java.util.Locale.getDefault())
+    return sdf.format(java.util.Date(epochSec * 1000))
 }
 
 fun getQuickAccessCurrencies(allCurrencies: List<AppCurrency>): List<AppCurrency> {
