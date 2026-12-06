@@ -1,0 +1,92 @@
+package com.blannonnetwork.monitorate.site.blog
+
+import com.blannonnetwork.monitorate.site.SiteProperties
+import org.commonmark.ext.gfm.tables.TablesExtension
+import org.commonmark.parser.Parser
+import org.commonmark.renderer.html.HtmlRenderer
+import org.springframework.stereotype.Service
+import org.yaml.snakeyaml.LoaderOptions
+import org.yaml.snakeyaml.Yaml
+import org.yaml.snakeyaml.constructor.SafeConstructor
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
+
+data class Post(
+    val slug: String,
+    val title: String,
+    val description: String,
+    val date: LocalDate,
+    val author: String,
+    val cover: String?,
+    val coverAlt: String,
+    val html: String,
+    val minutes: Int,
+) {
+    val path get() = "blog/$slug/"
+    val dateText: String get() = date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK))
+}
+
+/**
+ * Blog posts are Markdown files with YAML front matter in `content/blog/`, so anyone can write one in Pages CMS
+ * (a free editor that saves straight to GitHub) or in any text editor. File name: `2026-12-06-my-post.md`;
+ * the part after the date becomes the URL. Posts marked `draft: true` or dated in the future are not published.
+ */
+@Service
+class Blog(private val site: SiteProperties) {
+    private val extensions = listOf(TablesExtension.create())
+    private val parser = Parser.builder().extensions(extensions).build()
+    private val renderer = HtmlRenderer.builder().extensions(extensions).build()
+
+    val dir: File get() = File(site.contentDir, "blog")
+
+    /** Newest first. Read on each call so a running dev server picks up edits. */
+    fun posts(): List<Post> = (dir.listFiles { f -> f.isFile && f.name.endsWith(".md") } ?: emptyArray())
+        .mapNotNull(::read)
+        .filter { !it.date.isAfter(LocalDate.now(ZoneOffset.UTC)) }
+        .sortedByDescending { it.date }
+
+    fun post(slug: String): Post? = posts().firstOrNull { it.slug == slug }
+
+    private fun read(file: File): Post? {
+        val text = file.readText().replace("\r\n", "\n")
+        val match = Regex("^---\n(.*?)\n---\n?(.*)$", RegexOption.DOT_MATCHES_ALL).find(text)
+            ?: error("${file.name}: front matter (--- ... ---) missing")
+        val (yaml, body) = match.destructured
+        @Suppress("UNCHECKED_CAST")
+        val meta = (Yaml(SafeConstructor(LoaderOptions())).load<Any?>(yaml) as? Map<String, Any?>).orEmpty()
+        if (meta["draft"] == true) return null
+        val title = meta["title"]?.toString()?.trim().orEmpty().ifEmpty { error("${file.name}: title missing") }
+        val date = when (val d = meta["date"]) {
+            is Date -> d.toInstant().atZone(ZoneOffset.UTC).toLocalDate()
+            null -> Regex("^(\\d{4}-\\d{2}-\\d{2})").find(file.name)?.groupValues?.get(1)?.let(LocalDate::parse)
+            else -> LocalDate.parse(d.toString().take(10))
+        } ?: error("${file.name}: date missing")
+        val slug = file.nameWithoutExtension.replace(Regex("^\\d{4}-\\d{2}-\\d{2}-"), "")
+            .lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+        val words = body.split(Regex("\\s+")).count { it.isNotBlank() }
+        return Post(
+            slug = slug,
+            title = title,
+            description = meta["description"]?.toString()?.trim().orEmpty().ifEmpty { body.take(150).trim() },
+            date = date,
+            author = meta["author"]?.toString() ?: "MonitoRate",
+            cover = meta["cover"]?.toString()?.takeIf { it.isNotBlank() }?.let(::imageUrl),
+            coverAlt = meta["cover_alt"]?.toString().orEmpty(),
+            html = renderer.render(parser.parse(body)).let(::fixImagePaths),
+            minutes = maxOf(1, words / 220),
+        )
+    }
+
+    /** Images uploaded in the CMS live in content/blog/images and are served from /blog/images. */
+    private fun imageUrl(path: String): String = when {
+        path.startsWith("http") -> path
+        else -> site.href("blog/images/" + path.substringAfterLast("/images/").substringAfterLast("images/").removePrefix("/"))
+    }
+
+    private fun fixImagePaths(html: String) =
+        Regex("""<img src="([^"]+)"""").replace(html) { m -> """<img loading="lazy" src="${imageUrl(m.groupValues[1])}"""" }
+}

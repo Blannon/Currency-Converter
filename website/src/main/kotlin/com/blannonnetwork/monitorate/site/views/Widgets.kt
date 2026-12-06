@@ -1,0 +1,194 @@
+package com.blannonnetwork.monitorate.site.views
+
+import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.PartnerLink
+import com.blannonnetwork.monitorate.site.content.RouteBook
+import com.blannonnetwork.monitorate.site.content.Rates
+import com.blannonnetwork.monitorate.site.content.Scenario
+import kotlinx.html.ButtonType
+import kotlinx.html.FlowContent
+import kotlinx.html.InputType
+import kotlinx.html.a
+import kotlinx.html.button
+import kotlinx.html.div
+import kotlinx.html.fieldSet
+import kotlinx.html.form
+import kotlinx.html.id
+import kotlinx.html.input
+import kotlinx.html.label
+import kotlinx.html.legend
+import kotlinx.html.li
+import kotlinx.html.ol
+import kotlinx.html.option
+import kotlinx.html.output
+import kotlinx.html.p
+import kotlinx.html.select
+import kotlinx.html.span
+import kotlinx.html.strong
+
+/**
+ * Interactive pieces. Each one is rendered complete on the server, so it reads well with JavaScript off and
+ * search engines see real numbers; site.js then makes it live using the same formula as the app.
+ */
+object Widgets {
+    val scenarioLabels = linkedMapOf(
+        Scenario.RECEIVE to "Getting paid",
+        Scenario.SEND to "Sending money",
+        Scenario.TRAVEL to "Spending abroad",
+    )
+
+    fun FlowContent.currencySelect(name: String, labelText: String, selected: String, idPrefix: String) {
+        label("field") {
+            span("field-label") { +labelText }
+            select {
+                this.name = name
+                id = "$idPrefix-$name"
+                Currencies.all.forEach { c ->
+                    option {
+                        value = c.code
+                        if (c.code == selected) this.selected = true
+                        +"${c.code} · ${c.name}"
+                    }
+                }
+            }
+        }
+    }
+
+    fun FlowContent.amountField(name: String, labelText: String, amount: Double, idPrefix: String) {
+        label("field field-amount") {
+            span("field-label") { +labelText }
+            input(InputType.text) {
+                this.name = name
+                id = "$idPrefix-$name"
+                value = Currencies.format(amount, "USD").removeSuffix(".00")
+                attributes["inputmode"] = "decimal"
+                attributes["autocomplete"] = "off"
+                attributes["spellcheck"] = "false"
+            }
+        }
+    }
+
+    /** The "What you really get" calculator. */
+    fun FlowContent.trueCost(
+        rates: Rates,
+        scenario: Scenario,
+        from: String,
+        to: String,
+        amount: Double,
+        idPrefix: String = "tc",
+        personal: Boolean = false,
+        links: Map<String, PartnerLink> = emptyMap(),
+    ) {
+        form(classes = "calc") {
+            attributes["data-calc"] = ""
+            // The home page follows the visitor's currency; pair pages keep their own pair.
+            if (personal) attributes["data-personal"] = ""
+            attributes["aria-label"] = "True cost calculator"
+            fieldSet("seg") {
+                legend("sr") { +"What are you doing?" }
+                scenarioLabels.forEach { (sc, text) ->
+                    input(InputType.radio) {
+                        this.name = "scenario"
+                        id = "$idPrefix-${sc.name.lowercase()}"
+                        value = sc.name
+                        if (sc == scenario) checked = true
+                    }
+                    label { htmlFor = "$idPrefix-${sc.name.lowercase()}"; +text }
+                }
+            }
+            div("calc-row") {
+                amountField("amount", "Amount", amount, idPrefix)
+                currencySelect("from", "From", from, idPrefix)
+                button(type = ButtonType.button, classes = "swap") {
+                    attributes["data-swap"] = ""
+                    attributes["aria-label"] = "Swap currencies"
+                    raw(Icons.swap)
+                }
+                currencySelect("to", "To", to, idPrefix)
+            }
+            val ideal = amount * rates.rate(from, to)
+            p("mid") {
+                attributes["data-mid"] = ""
+                +"Mid-market: "
+                strong { +"$to ${Currencies.format(ideal, to)}" }
+                +", the most anyone could ever get."
+            }
+            ol("routes") {
+                attributes["data-routes"] = ""
+                attributes["aria-live"] = "polite"
+                RouteBook.compare(amount, from, to, scenario, rates).forEachIndexed { i, r ->
+                    val lost = ideal - r.received
+                    li(if (i == 0) "route best" else "route") {
+                        div("r-top") {
+                            span("r-name") { +r.route.name }
+                            if (i == 0) span("badge") { +"Most arrives" }
+                        }
+                        div("r-amt") { +"$to ${Currencies.format(r.received, to)}" }
+                        div("bar") {
+                            attributes["aria-hidden"] = "true"
+                            span { attributes["style"] = "--kept:${"%.1f".format(java.util.Locale.US, 100 - r.lostPercent)}%" }
+                        }
+                        div("r-lost") {
+                            +"You lose ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
+                        }
+                        val link = links[r.route.id]
+                        if (i == 0 && link != null) partnerButton(link)
+                    }
+                }
+            }
+        }
+    }
+
+    /** "Open Wise" on the cheapest route. Referral links are marked sponsored and disclosed next to the button. */
+    fun FlowContent.partnerButton(link: PartnerLink) {
+        div("r-go") {
+            a(href = link.url, classes = "btn btn-deep btn-sm", target = "_blank") {
+                rel = if (link.referral) "sponsored noopener" else "noopener"
+                +"Open ${link.name}"
+            }
+            if (link.referral) span("r-note") { +"Partner link. We may earn a fee; the ranking is never paid." }
+        }
+    }
+
+    /** Card machine check: pay in the local currency, or let the machine convert? */
+    fun FlowContent.cardCheck(rates: Rates, idPrefix: String = "cc") {
+        val bill = 50.0
+        val local = "EUR"
+        val home = "USD"
+        val fair = bill * rates.rate(local, home)
+        val offered = Math.round(fair * 1.07 * 100) / 100.0
+        form(classes = "cardcheck") {
+            attributes["data-card"] = ""
+            attributes["aria-label"] = "Card machine check"
+            div("terminal") {
+                attributes["aria-hidden"] = "true"
+                div("t-screen") {
+                    div("t-q") { +"Pay in which currency?" }
+                    div("t-opts") {
+                        span("t-opt") { attributes["data-t-local"] = ""; +"$local ${Currencies.format(bill, local)}" }
+                        span("t-opt") { attributes["data-t-home"] = ""; +"$home ${Currencies.format(offered, home)}" }
+                    }
+                }
+                div("t-keys") { repeat(12) { span {} } }
+            }
+            div("cc-fields") {
+                div("cc-pair") {
+                    amountField("bill", "Price on the bill", bill, idPrefix)
+                    currencySelect("local", "Local currency", local, idPrefix)
+                }
+                div("cc-pair") {
+                    amountField("offered", "Machine offers", offered, idPrefix)
+                    currencySelect("home", "Your currency", home, idPrefix)
+                }
+                output("verdict") {
+                    attributes["data-verdict"] = ""
+                    attributes["for"] = "$idPrefix-bill $idPrefix-offered"
+                    val extra = offered - fair
+                    strong { +"Pay in $local." }
+                    +(" Paying in $home costs $home ${Currencies.format(extra, home)} more " +
+                        "(${"%.1f".format(java.util.Locale.US, extra / fair * 100)}% above the real rate).")
+                }
+            }
+        }
+    }
+}

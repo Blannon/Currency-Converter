@@ -1,0 +1,59 @@
+# MonitoRate website
+
+The marketing site for the MonitoRate Android app, written in Kotlin.
+
+- **Spring Boot** serves every page while you work on it. Pages are type-safe Kotlin (kotlinx.html), with
+  one inlined stylesheet and one small script, so there's no frontend build step.
+- **Ktor client** downloads the day's mid-market rates while building, then crawls the running site and
+  writes every page to static files. Any broken internal link fails the build.
+- **GitHub Pages** hosts the static files for free. `.github/workflows/website.yml` tests, renders and
+  deploys on every push to `master` that touches `website/`, and again every night to refresh the rates.
+
+It's also a PWA: installable from the browser and readable offline (`sw.js`, `site.webmanifest`).
+
+## Run it
+
+Needs JDK 21. The Android SDK isn't needed.
+
+```sh
+cd website
+./gradlew bootRun        # http://localhost:8080/Currency-Converter/
+./gradlew test           # SEO, accessibility and link checks, and the true-cost formula
+./gradlew exportSite     # static site in build/site
+```
+
+## Where things live
+
+| What | Where |
+| --- | --- |
+| Pages and sections | `src/main/kotlin/.../views/Pages.kt` |
+| Calculators | `views/Widgets.kt` (server render) and `resources/static/assets/site.js` (live) |
+| Currency pages (USD to KES and so on) | `content/Pairs.kt`. Add a `Pair` and it's built, linked and added to the sitemap |
+| Fees | `resources/routes.json`, a copy of the app's `app/src/main/assets/routes.json`. Keep them in step |
+| Pro prices | `Pro` in `views/Pages.kt`. Match them to Play Console |
+| Styles | `resources/site.css` (brand orange `#FF6D00`, deep orange `#C43600`) |
+| Privacy policy | `views/Privacy.kt`, published at `/privacy.html` for the Play Store listing |
+
+## Writing a blog post (no code)
+
+Posts are Markdown files in `website/content/blog/`. The easiest way to write one is **Pages CMS**, which is free:
+
+1. Go to https://app.pagescms.org and sign in with GitHub.
+2. Open this repository and allow Pages CMS access when GitHub asks.
+3. Choose **Blog posts**, then **Add an entry**. Fill in the title, a short description and the date, write the post, and **Save**.
+
+Saving commits to `master`, and the Website workflow publishes the post in about two minutes. Tick **Draft** to save
+without publishing. A post with a future date waits until that day's nightly rebuild.
+
+## Referral links (how the site earns)
+
+The cheapest route in every calculator shows an **Open Wise** / **Open Payoneer** button. Paste your referral
+or affiliate links in Pages CMS under **Referral links** (or in `website/content/partners.yml`). Until a link is set,
+the button opens the provider's normal site. Referral buttons are marked `rel="sponsored"` and disclosed next to
+the button. They never change the ranking.
+
+## Custom domain later
+
+Set `site.origin` to the domain and `site.base-path` to empty in `application.properties`.
+
+Fonts: Inter and Space Grotesk, self-hosted, under the SIL Open Font License (`static/assets/fonts/OFL.txt`).

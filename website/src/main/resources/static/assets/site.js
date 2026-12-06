@@ -1,0 +1,263 @@
+// MonitoRate website: makes the server-rendered calculators live and shows each visitor their own currency.
+// Same formula as the app (TrueCost.kt). The currency guess uses only the device's time zone: no IP lookup,
+// no cookies. A manual choice is remembered in this browser's localStorage.
+(function () {
+  "use strict";
+  var el = document.getElementById("mr-data");
+  if (!el) return;
+  var D = JSON.parse(el.textContent);
+
+  function rate(from, to) { return D.rates[to] / D.rates[from]; }
+  function num(s) { var n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; }
+  function fmt(v, code) {
+    var d = v >= 10000 ? 0 : (D.decimals[code] != null ? D.decimals[code] : 2);
+    return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function money(v, code) {
+    try { return v.toLocaleString("en-US", { style: "currency", currency: code, maximumFractionDigits: 0 }); }
+    catch (e) { return code + " " + Math.round(v).toLocaleString("en-US"); }
+  }
+  function symbol(code) {
+    try { return (0).toLocaleString("en-US", { style: "currency", currency: code }).replace(/[\d.,\s]/g, ""); }
+    catch (e) { return code; }
+  }
+  function pct(v) { return v.toFixed(1) + "%"; }
+  function h(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  /** 3,672 -> 3,500; 750 -> 750; 155,000 -> 150,000 */
+  function nice(x) {
+    var mag = Math.pow(10, Math.floor(Math.log10(x))), step = mag / 2;
+    return Math.max(step, Math.round(x / step) * step);
+  }
+
+  function compare(amount, from, to, scenario) {
+    var r = rate(from, to), usdFrom = rate("USD", from), usdTo = rate("USD", to), ideal = amount * r;
+    if (!(ideal > 0)) return [];
+    return D.routes.filter(function (x) { return x.scenario === scenario; }).map(function (x) {
+      var afterFees = (amount - (x.fixedFeeUsd || 0) * usdFrom) * (1 - (x.percentFee || 0) / 100);
+      var converted = afterFees * r * (1 - (x.fxMarkupPercent || 0) / 100);
+      var received = Math.max(0, converted - (x.lastMileFeeUsd || 0) * usdTo);
+      return { id: x.id, name: x.name, received: received, lost: (ideal - received) / ideal * 100 };
+    }).sort(function (a, b) { return b.received - a.received; });
+  }
+
+  // ---------- Whose money is this? ----------
+
+  var ZONES = {
+    "Africa/Nairobi": "KES", "Africa/Kampala": "UGX", "Africa/Dar_es_Salaam": "TZS", "Africa/Kigali": "RWF",
+    "Africa/Lagos": "NGN", "Africa/Johannesburg": "ZAR", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR",
+    "Asia/Qatar": "QAR", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Tokyo": "JPY",
+    "Europe/London": "GBP", "Europe/Zurich": "CHF", "America/Toronto": "CAD", "America/Vancouver": "CAD",
+    "America/Edmonton": "CAD", "America/Winnipeg": "CAD", "America/Halifax": "CAD", "America/St_Johns": "CAD",
+    "America/Regina": "CAD"
+  };
+  // Not in the euro: fall back to the dollar story rather than guess wrong.
+  var NON_EURO = /^Europe\/(London|Zurich|Oslo|Stockholm|Copenhagen|Warsaw|Prague|Budapest|Bucharest|Sofia|Istanbul|Moscow|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Chisinau|Gibraltar|Guernsey|Jersey|Isle_of_Man)$/;
+  // Currencies whose people mostly receive money from abroad: tell the freelancer story.
+  var RECEIVERS = { KES: 1, UGX: 1, TZS: 1, RWF: 1, NGN: 1, ZAR: 1, INR: 1 };
+
+  function guessHome() {
+    try {
+      var saved = localStorage.getItem("mr-home");
+      if (saved && D.rates[saved]) return saved;
+    } catch (e) { /* storage blocked */ }
+    var z = "";
+    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
+    if (ZONES[z]) return ZONES[z];
+    if (/^Europe\//.test(z) && !NON_EURO.test(z)) return "EUR";
+    if (/^Australia\//.test(z)) return "AUD";
+    if (/^(America|Pacific\/Honolulu)/.test(z)) return "USD";
+    return null;
+  }
+
+  /** The example that fits this visitor: getting paid in dollars, or spending abroad. */
+  function story(home) {
+    if (RECEIVERS[home]) return { sc: "RECEIVE", from: "USD", to: home, amount: 500 };
+    var dest = home === "EUR" ? "USD" : "EUR";
+    return { sc: "TRAVEL", from: home, to: dest, amount: home === "USD" ? 1000 : nice(1000 * rate("USD", home)) };
+  }
+
+  function tabDefaults(home, sc) {
+    if (sc === "RECEIVE") return ["USD", RECEIVERS[home] ? home : "KES", 500];
+    if (sc === "SEND") {
+      var from = RECEIVERS[home] ? "GBP" : home, to = RECEIVERS[home] ? home : "KES";
+      if (from === to) from = "USD";
+      return [from, to, from === "USD" ? 300 : nice(300 * rate("USD", from))];
+    }
+    var s = story(RECEIVERS[home] ? "USD" : home);
+    if (RECEIVERS[home]) return ["USD", "EUR", 1000];
+    return [s.from, s.to, s.amount];
+  }
+
+  // ---------- True-cost calculator ----------
+
+  var calcs = [];
+  document.querySelectorAll("[data-calc]").forEach(function (form) {
+    var list = form.querySelector("[data-routes]"), mid = form.querySelector("[data-mid]");
+    function scenario() { var c = form.querySelector("input[name=scenario]:checked"); return c ? c.value : "RECEIVE"; }
+    function render() {
+      var amount = num(form.amount.value), from = form.from.value, to = form.to.value;
+      var ideal = amount * rate(from, to);
+      mid.textContent = "";
+      mid.append("Mid-market: ", h("strong", null, to + " " + fmt(ideal, to)), ", the most anyone could ever get.");
+      var rows = compare(amount, from, to, scenario());
+      list.textContent = "";
+      rows.forEach(function (r, i) {
+        var li = h("li", i === 0 ? "route best" : "route");
+        var top = h("div", "r-top");
+        top.append(h("span", "r-name", r.name));
+        if (i === 0) top.append(h("span", "badge", "Most arrives"));
+        var bar = h("div", "bar"); bar.setAttribute("aria-hidden", "true");
+        var fill = h("span"); fill.style.setProperty("--kept", Math.max(0, 100 - r.lost).toFixed(1) + "%"); bar.append(fill);
+        li.append(top, h("div", "r-amt", to + " " + fmt(r.received, to)), bar,
+          h("div", "r-lost", "You lose " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
+        var link = D.links && D.links[r.id];
+        if (i === 0 && link) {
+          var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", "Open " + link.name);
+          btn.href = link.url; btn.target = "_blank"; btn.rel = link.referral ? "sponsored noopener" : "noopener";
+          go.append(btn);
+          if (link.referral) go.append(h("span", "r-note", "Partner link. We may earn a fee; the ranking is never paid."));
+          li.append(go);
+        }
+        list.append(li);
+      });
+    }
+    function set(sc, from, to, amount) {
+      var radio = form.querySelector("input[name=scenario][value=" + sc + "]");
+      if (radio) radio.checked = true;
+      form.from.value = from; form.to.value = to; form.amount.value = String(amount);
+      render();
+    }
+    form.addEventListener("input", function (e) {
+      if (e.target.name === "scenario") {
+        var d = tabDefaults(currentHome || "KES", e.target.value);
+        form.from.value = d[0]; form.to.value = d[1]; form.amount.value = String(d[2]);
+      }
+      render();
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    var swap = form.querySelector("[data-swap]");
+    if (swap) swap.addEventListener("click", function () {
+      var f = form.from.value; form.from.value = form.to.value; form.to.value = f; render();
+    });
+    calcs.push({ personal: form.hasAttribute("data-personal"), set: set });
+  });
+
+  // ---------- Card machine check ----------
+
+  document.querySelectorAll("[data-card]").forEach(function (form) {
+    var out = form.querySelector("[data-verdict]");
+    var tLocal = form.querySelector("[data-t-local]"), tHome = form.querySelector("[data-t-home]");
+    function render() {
+      var bill = num(form.bill.value), offered = num(form.offered.value), local = form.local.value, home = form.home.value;
+      tLocal.textContent = local + " " + fmt(bill, local);
+      tHome.textContent = home + " " + fmt(offered, home);
+      out.textContent = "";
+      if (!(bill > 0) || !(offered > 0) || local === home) {
+        out.append(h("strong", null, "Enter both prices"), "Type the bill amount and what the machine offers in your currency.");
+        tLocal.className = tHome.className = "t-opt";
+        return;
+      }
+      var fair = bill * rate(local, home), extra = offered - fair, markup = extra / fair * 100;
+      var payLocal = extra > 0;
+      tLocal.className = "t-opt" + (payLocal ? " win" : "");
+      tHome.className = "t-opt" + (payLocal ? "" : " win");
+      if (payLocal) {
+        out.append(h("strong", null, "Pay in " + local + "."), "Paying in " + home + " costs " + home + " " + fmt(extra, home) +
+          " more (" + pct(markup) + " above the real rate).");
+      } else {
+        out.append(h("strong", null, "Paying in " + home + " is fine here."), "The machine's offer is " +
+          pct(-markup) + " better than the real rate, which is rare. Check the amount again before you tap.");
+      }
+    }
+    form.addEventListener("input", render);
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    form.setHome = function (home) {
+      var local = home === "EUR" ? "USD" : "EUR";
+      if (form.home.value === home) return;
+      var bill = 50, fair = bill * rate(local, home);
+      form.local.value = local; form.home.value = home; form.bill.value = "50";
+      form.offered.value = fmt(fair * 1.07, home).replace(/,/g, "");
+      render();
+    };
+    render();
+  });
+
+  // ---------- Hero phone and the big statement ----------
+
+  var heroIn = document.querySelector("[data-hero-in]"), heroOut = document.querySelector("[data-hero-out]");
+  var hero = { from: "USD", to: "KES" };
+  function q(sel) { return document.querySelector(sel); }
+  function heroRender() {
+    if (heroIn && heroOut) heroOut.textContent = fmt(num(heroIn.value) * rate(hero.from, hero.to), hero.to);
+  }
+  if (heroIn) heroIn.addEventListener("input", heroRender);
+
+  var currentHome = null;
+  function apply(home) {
+    currentHome = home;
+    var s = story(home), r = rate(s.from, s.to);
+    // Phone mockup
+    if (heroIn) {
+      hero = { from: s.from, to: s.to };
+      q("[data-ph-from]").textContent = s.from; q("[data-ph-to]").textContent = s.to;
+      q("[data-ph-sym-from]").textContent = symbol(s.from); q("[data-ph-sym-to]").textContent = symbol(s.to);
+      heroIn.value = String(s.amount);
+      q("[data-ph-rate]").textContent = "1 " + s.from + " = " + (r >= 100 ? r.toFixed(2) : r.toFixed(4)) + " " + s.to;
+      var target = r >= 10 ? Math.ceil(r * 1.01) : (r * 1.01).toFixed(r >= 1 ? 2 : 4);
+      q("[data-ph-alert]").textContent = "1 " + s.from + " hit " + target + " " + s.to;
+      var favs = q("[data-ph-favs]");
+      if (favs) {
+        favs.textContent = "";
+        ["EUR", "GBP", "USD", "AED", "KES", "CAD", "INR"].filter(function (c) { return c !== s.from && c !== s.to; })
+          .slice(0, 4).forEach(function (c) {
+            var f = h("div", "ph-fav"); f.append(h("span", null, c), h("strong", null, fmt(s.amount * rate(s.from, c), c)));
+            favs.append(f);
+          });
+      }
+      heroRender();
+    }
+    // Statement
+    var stmt = q("[data-stmt]");
+    if (stmt) {
+      var rows = compare(s.amount, s.from, s.to, s.sc);
+      var gap = rows[0].received - rows[rows.length - 1].received;
+      stmt.textContent = "";
+      if (s.sc === "RECEIVE") {
+        stmt.append("A client pays you " + money(s.amount, s.from) + ". Depending on the route, up to ",
+          h("span", "hl", money(gap, s.to)), " (about " + money(gap * rate(s.to, s.from), s.from) + ") never reaches you. ");
+      } else {
+        stmt.append("You take " + money(s.amount, s.from) + " on a trip abroad. Depending on how you pay, up to ",
+          h("span", "hl", money(gap * rate(s.to, s.from), s.from)), " of it quietly disappears in fees and bad rates. ");
+      }
+      stmt.append(h("span", "soft", "Nobody shows you that number. We do."));
+    }
+    calcs.forEach(function (c) { if (c.personal) c.set(s.sc, s.from, s.to, s.amount); });
+    document.querySelectorAll("[data-card]").forEach(function (f) { if (f.setHome && home !== "USD") f.setHome(home); });
+    var pick = q("[data-home]");
+    if (pick) pick.value = home;
+  }
+
+  var pick = q("[data-home]");
+  if (pick) {
+    var guessed = guessHome();
+    if (guessed && guessed !== "KES") apply(guessed); else currentHome = guessed || "KES";
+    pick.value = currentHome;
+    pick.addEventListener("change", function () {
+      try { localStorage.setItem("mr-home", pick.value); } catch (e) { /* storage blocked */ }
+      apply(pick.value);
+    });
+  }
+})();
+
+// Installable and offline: register the service worker that sits next to the home page.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    var home = document.querySelector("link[rel=manifest]").href.replace(/site\.webmanifest$/, "");
+    navigator.serviceWorker.register(home + "sw.js", { scope: home });
+  });
+}
