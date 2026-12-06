@@ -53,21 +53,13 @@ kotlin {
 ktlint {
     android.set(true)
     outputColorName.set("RED")
-    additionalEditorconfig.set(
-        mapOf(
-            "ktlint_standard_function-naming" to "disabled",
-            "ktlint_standard_parameter-list-wrapping" to "disabled",
-            "ktlint_standard_argument-list-wrapping" to "disabled",
-            "ktlint_standard_max-line-length" to "disabled",
-        ),
-    )
 }
 
 detekt {
     buildUponDefaultConfig = true
     allRules = false
-    config.setFrom(files("${rootDir}\\detekt.yml"))
-    baseline = file("${rootDir}\\detekt-baseline.xml")
+    config.setFrom(files("$rootDir/detekt.yml"))
+    baseline = file("$rootDir/detekt-baseline.xml")
 }
 
 dependencies {

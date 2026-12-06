@@ -56,8 +56,11 @@ jobs:
       - name: KtLint
         run: ./gradlew ktlintCheck
 
-#      - name: Detekt
-#        run: ./gradlew detekt
+      - name: Detekt
+        run: ./gradlew detekt
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
 
       - name: Build Debug APK
         id: build_apk

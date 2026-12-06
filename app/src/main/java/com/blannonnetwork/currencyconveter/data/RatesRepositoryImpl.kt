@@ -32,6 +32,7 @@ class RatesRepositoryImpl(
     private val _rateTable = MutableStateFlow(store.read())
     override val rateTable: StateFlow<RateTable?> = _rateTable.asStateFlow()
 
+    @Suppress("TooGenericExceptionCaught") // Network, parsing and I/O errors are all reported as a failed Result.
     override suspend fun refresh(force: Boolean): Result<RateTable> =
         mutex.withLock {
             val current = _rateTable.value

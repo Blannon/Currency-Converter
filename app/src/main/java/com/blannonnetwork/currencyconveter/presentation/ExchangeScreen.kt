@@ -257,7 +257,6 @@ private fun ExchangeScreen(
                     items(getQuickAccessCurrencies(state.allCurrencies, state.favoriteCurrencies)) { currency ->
                         quickCurrencyItem(
                             currency = currency,
-                            fromCurrency = state.from,
                             conversionRate = state.quickAccessRates[currency.code] ?: "",
                             isFavorite = state.favoriteCurrencies.contains(currency.code),
                             onClick = {
@@ -510,7 +509,6 @@ fun currencyDisplayCard(
 @Composable
 fun quickCurrencyItem(
     currency: AppCurrency,
-    fromCurrency: AppCurrency,
     conversionRate: String,
     isFavorite: Boolean,
     onClick: () -> Unit,

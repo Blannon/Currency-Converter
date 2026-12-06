@@ -16,7 +16,7 @@ object WidgetRepository {
         val table =
             ratesRepository.refresh().getOrNull()
                 ?: ratesRepository.rateTable.value
-                ?: throw IllegalStateException("No exchange rates downloaded yet")
+                ?: error("No exchange rates downloaded yet")
         return table.convert(fromCurrency, toCurrency, amount)
             ?: throw IllegalArgumentException("Unsupported currency: $fromCurrency or $toCurrency")
     }

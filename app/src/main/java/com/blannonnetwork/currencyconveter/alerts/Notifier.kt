@@ -39,13 +39,13 @@ object Notifier {
         id: Int,
         title: String,
         text: String,
-    ) = show(context, CHANNEL_ALERTS, id, title, text, NotificationCompat.PRIORITY_HIGH)
+    ) = show(context, CHANNEL_ALERTS, id, title, text)
 
     fun showDaily(
         context: Context,
         title: String,
         text: String,
-    ) = show(context, CHANNEL_DAILY, DAILY_ID, title, text, NotificationCompat.PRIORITY_LOW)
+    ) = show(context, CHANNEL_DAILY, DAILY_ID, title, text)
 
     private fun show(
         context: Context,
@@ -53,8 +53,8 @@ object Notifier {
         id: Int,
         title: String,
         text: String,
-        priority: Int,
     ) {
+        val priority = if (channel == CHANNEL_ALERTS) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW
         if (!canNotify(context)) return
         val intent =
             PendingIntent.getActivity(
@@ -74,7 +74,7 @@ object Notifier {
                 .build()
         try {
             NotificationManagerCompat.from(context).notify(id, notification)
-        } catch (e: SecurityException) {
+        } catch (ignored: SecurityException) {
             // Permission revoked between the check and the call; nothing to do.
         }
     }

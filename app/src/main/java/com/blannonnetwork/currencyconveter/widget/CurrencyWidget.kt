@@ -52,44 +52,14 @@ class CurrencyGlanceWidget : GlanceAppWidget() {
         val amountStr = widgetPrefs.getAmount(appWidgetId)
         val isLoading = widgetPrefs.isLoading(appWidgetId)
 
-        var convertedAmount: String
-        var currentlyLoading = isLoading
         val ratesRepository = org.koin.core.context.GlobalContext.get().get<com.blannonnetwork.currencyconveter.domain.RatesRepository>()
-
-        try {
-            val amt = amountStr.toDoubleOrNull() ?: 1.0
-
-            if (!isLoading) {
-                widgetPrefs.setLoadingState(appWidgetId, true)
-                currentlyLoading = true
-
-                val result =
-                    withContext(Dispatchers.IO) {
-                        WidgetRepository.convert(fromCurrency, toCurrency, amt)
-                    }
-
-                convertedAmount = String.format(Locale.US, "%.4f", result)
-                widgetPrefs.setLastConversion(appWidgetId, convertedAmount)
-                widgetPrefs.setLoadingState(appWidgetId, false)
-                currentlyLoading = false
+        val convertedAmount =
+            if (isLoading) {
+                widgetPrefs.getLastConvertedAmount(appWidgetId) ?: "Loading..."
             } else {
-                convertedAmount = widgetPrefs.getLastConvertedAmount(appWidgetId) ?: "Loading..."
+                convertOrFallback(widgetPrefs, appWidgetId, fromCurrency, toCurrency, amountStr)
             }
-        } catch (e: Exception) {
-            widgetPrefs.setLoadingState(appWidgetId, false)
-            currentlyLoading = false
-
-            val lastConverted = widgetPrefs.getLastConvertedAmount(appWidgetId)
-            val lastTimestamp = widgetPrefs.getLastConvertedTimestamp(appWidgetId)
-            val isStale = System.currentTimeMillis() - lastTimestamp > 3600000 // 1 hour
-
-            convertedAmount =
-                when {
-                    lastConverted != null && !isStale -> lastConverted
-                    lastConverted != null && isStale -> "$lastConverted*"
-                    else -> "Unavailable"
-                }
-        }
+        val currentlyLoading = false
 
         val table = ratesRepository.rateTable.value
         val changeText =
@@ -113,6 +83,39 @@ class CurrencyGlanceWidget : GlanceAppWidget() {
             )
         }
     }
+
+    /** Converts with the stored rates; falls back to the last result (marked * when old). */
+    @Suppress("TooGenericExceptionCaught") // A widget must never crash the home screen.
+    private suspend fun convertOrFallback(
+        widgetPrefs: com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs,
+        appWidgetId: Int,
+        fromCurrency: String,
+        toCurrency: String,
+        amountStr: String,
+    ): String =
+        try {
+            widgetPrefs.setLoadingState(appWidgetId, true)
+            val result =
+                withContext(Dispatchers.IO) {
+                    WidgetRepository.convert(fromCurrency, toCurrency, amountStr.toDoubleOrNull() ?: 1.0)
+                }
+            String.format(Locale.US, "%.4f", result).also { widgetPrefs.setLastConversion(appWidgetId, it) }
+        } catch (e: Exception) {
+            android.util.Log.w("CurrencyWidget", "Conversion failed, showing last value", e)
+            val lastConverted = widgetPrefs.getLastConvertedAmount(appWidgetId)
+            val isStale = System.currentTimeMillis() - widgetPrefs.getLastConvertedTimestamp(appWidgetId) > STALE_AFTER_MS
+            when {
+                lastConverted == null -> "Unavailable"
+                isStale -> "$lastConverted*"
+                else -> lastConverted
+            }
+        } finally {
+            widgetPrefs.setLoadingState(appWidgetId, false)
+        }
+
+    private companion object {
+        const val STALE_AFTER_MS = 60 * 60 * 1000L
+    }
 }
 
 @Composable
@@ -127,7 +130,6 @@ private fun CurrencyWidgetContent(
     updatedText: String = "-",
 ) {
     val white = ColorProvider(day = Color.White, night = Color.White)
-    val dimWhite30 = ColorProvider(day = Color.White.copy(alpha = 0.3f), night = Color.White.copy(alpha = 0.3f))
     val dimWhite10 = ColorProvider(day = Color.White.copy(alpha = 0.1f), night = Color.White.copy(alpha = 0.1f))
     val dimBlack20 = ColorProvider(day = Color.Black.copy(alpha = 0.2f), night = Color.Black.copy(alpha = 0.2f))
     val textGreen = ColorProvider(day = Color(0xFF4CAF50), night = Color(0xFF4CAF50))

@@ -23,10 +23,29 @@ style:
     active: false
   UnusedImports:
     active: true
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+  ReturnCount:
+    excludeGuardClauses: true
 
 naming:
   MatchingDeclarationName:
     active: false
   VariableNaming:
     active: true
-    ignoreOverridden: true
+  # Jetpack Compose convention: @Composable functions are PascalCase.
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+# Compose-friendly settings (recommended by detekt for Jetpack Compose projects).
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable', 'Preview']

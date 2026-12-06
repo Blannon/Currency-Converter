@@ -30,4 +30,32 @@
     <string name="alert_delete">Delete alert</string>
     <string name="daily_toggle">Daily %1$s/%2$s rate notification</string>
     <string name="notifications_denied">Notifications are off for MonitoRate. Turn them on in Settings to get alerts.</string>
+    <string name="tab_convert">Convert</string>
+    <string name="tab_true_cost">True cost</string>
+    <string name="tab_check">Check a rate</string>
+    <string name="true_cost_title">What you really get</string>
+    <string name="scenario_receive">Get paid</string>
+    <string name="scenario_send">Send money</string>
+    <string name="scenario_travel">Travel cash</string>
+    <string name="true_cost_amount">Amount in %1$s</string>
+    <string name="true_cost_mid">Mid-market: %1$s %2$s, the most you could get</string>
+    <string name="true_cost_checked">Cheapest first · fee estimates checked %1$s</string>
+    <string name="true_cost_best">BEST</string>
+    <string name="true_cost_lose">you lose %1$s%%</string>
+    <string name="true_cost_open">Open %1$s</string>
+    <string name="true_cost_partner_note">May be a partner link. The ranking is never paid for.</string>
+    <string name="true_cost_disclaimer">Fees are estimates and change often. Check the provider before you send.</string>
+    <string name="check_title">Check a rate</string>
+    <string name="check_pair">Home currency %1$s, local currency %2$s. Change them on the Convert tab.</string>
+    <string name="check_card_heading">Card machine: pay in %1$s or %2$s?</string>
+    <string name="check_card_local">Price in %1$s</string>
+    <string name="check_card_offered">Amount the machine offers in %1$s</string>
+    <string name="check_pay_local">Pay in %1$s</string>
+    <string name="check_pay_home">Paying in %1$s is fine</string>
+    <string name="check_card_body">Markup %1$s%%. Difference %2$s %3$s. Fair price %2$s %4$s.</string>
+    <string name="check_board_heading">Exchange board or bank rate</string>
+    <string name="check_board_label">Their rate: 1 %1$s = ? %2$s</string>
+    <string name="check_board_fair">Fair rate (%1$s%% below mid-market)</string>
+    <string name="check_board_high">High markup: %1$s%% below mid-market</string>
+    <string name="check_board_body">Mid-market today: 1 %1$s = %2$s %3$s</string>
 </resources>

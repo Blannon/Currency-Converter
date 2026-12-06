@@ -71,13 +71,6 @@ class ExchangeViewModel(
         return from to to
     }
 
-    private fun localCurrencyCode(): String? =
-        try {
-            java.util.Currency.getInstance(Locale.getDefault()).currencyCode
-        } catch (e: IllegalArgumentException) {
-            null
-        }
-
     private fun refreshRates(force: Boolean) {
         viewModelScope.launch {
             val result = ratesRepository.refresh(force)
@@ -98,73 +91,70 @@ class ExchangeViewModel(
 
     fun onAction(action: ExchangeAction) {
         when (action) {
-            ExchangeAction.Clear -> {
-                conversionJob?.cancel()
-                state = state.copy(amount = "", result = "", quickAccessRates = emptyMap())
-                userPrefs.amount = ""
-            }
-            ExchangeAction.Delete -> {
-                if (state.amount.isBlank()) return
-                setAmount(state.amount.dropLast(1))
-            }
-            is ExchangeAction.Input -> {
-                val candidate = state.amount + action.value
-                if (AMOUNT_PATTERN.matches(candidate)) setAmount(candidate)
-            }
-            is ExchangeAction.SetAmount -> {
-                if (action.amount.isEmpty() || AMOUNT_PATTERN.matches(action.amount)) setAmount(action.amount)
-            }
-            is ExchangeAction.SelectedFrom -> {
-                val currency = state.allCurrencies.getOrNull(action.index) ?: return
-                state = state.copy(from = currency)
-                userPrefs.fromCode = currency.code
-                convert()
-            }
-            is ExchangeAction.SelectedTo -> {
-                val currency = state.allCurrencies.getOrNull(action.index) ?: return
-                state = state.copy(to = currency)
-                userPrefs.toCode = currency.code
-                convert()
-            }
-            ExchangeAction.Swap -> {
-                state = state.copy(from = state.to, to = state.from)
-                userPrefs.fromCode = state.from.code
-                userPrefs.toCode = state.to.code
-                convert()
-            }
+            ExchangeAction.Clear, ExchangeAction.Delete, is ExchangeAction.Input, is ExchangeAction.SetAmount -> onAmountAction(action)
+            is ExchangeAction.SelectedFrom -> state.allCurrencies.getOrNull(action.index)?.let { setPair(it, state.to) }
+            is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(state.from, it) }
+            ExchangeAction.Swap -> setPair(state.to, state.from)
             ExchangeAction.RefreshRates -> {
                 refreshRates(force = true)
                 state = state.copy(alerts = alertStore.alerts())
             }
-            is ExchangeAction.AddAlert -> {
-                val target = action.target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: return
-                alertStore.add(state.from.code, state.to.code, target, action.above) ?: return
-                state = state.copy(alerts = alertStore.alerts())
-            }
-            is ExchangeAction.RemoveAlert -> {
-                alertStore.remove(listOf(action.id))
-                state = state.copy(alerts = alertStore.alerts())
-            }
-            ExchangeAction.ToggleDailyRate -> {
-                val pair = pairKey()
-                alertStore.dailyPair = if (alertStore.dailyPair == pair) null else pair
-                alertStore.lastDailyUpdateEpochSec = 0
-                state = state.copy(dailyEnabledForPair = alertStore.dailyPair == pair)
-            }
-            is ExchangeAction.ToggleFavorite -> {
-                val favorites = state.favoriteCurrencies.toMutableList()
-                if (!favorites.remove(action.currencyCode) && favorites.size < MAX_FAVORITES) {
-                    favorites.add(action.currencyCode)
-                }
-                state = state.copy(favoriteCurrencies = favorites)
-                userPrefs.favorites = favorites
-                convert()
-            }
+            is ExchangeAction.AddAlert, is ExchangeAction.RemoveAlert, ExchangeAction.ToggleDailyRate -> onAlertAction(action)
+            is ExchangeAction.ToggleFavorite -> toggleFavorite(action.currencyCode)
             is ExchangeAction.ReorderFavorites -> {
                 state = state.copy(favoriteCurrencies = action.newOrder)
                 userPrefs.favorites = action.newOrder
             }
         }
+    }
+
+    private fun onAmountAction(action: ExchangeAction) {
+        val newAmount =
+            when (action) {
+                ExchangeAction.Clear -> ""
+                ExchangeAction.Delete -> state.amount.dropLast(1)
+                is ExchangeAction.Input -> (state.amount + action.value).takeIf { AMOUNT_PATTERN.matches(it) }
+                is ExchangeAction.SetAmount -> action.amount.takeIf { it.isEmpty() || AMOUNT_PATTERN.matches(it) }
+                else -> null
+            }
+        newAmount?.let { setAmount(it) }
+    }
+
+    private fun setPair(
+        from: Currency,
+        to: Currency,
+    ) {
+        state = state.copy(from = from, to = to)
+        userPrefs.fromCode = from.code
+        userPrefs.toCode = to.code
+        convert()
+    }
+
+    private fun onAlertAction(action: ExchangeAction) {
+        when (action) {
+            is ExchangeAction.AddAlert -> {
+                val target = action.target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+                if (target != null) alertStore.add(state.from.code, state.to.code, target, action.above)
+            }
+            is ExchangeAction.RemoveAlert -> alertStore.remove(listOf(action.id))
+            ExchangeAction.ToggleDailyRate -> {
+                val pair = pairKey
+                alertStore.dailyPair = if (alertStore.dailyPair == pair) null else pair
+                alertStore.lastDailyUpdateEpochSec = 0
+            }
+            else -> Unit
+        }
+        state = state.copy(alerts = alertStore.alerts(), dailyEnabledForPair = alertStore.dailyPair == pairKey)
+    }
+
+    private fun toggleFavorite(code: String) {
+        val favorites = state.favoriteCurrencies.toMutableList()
+        if (!favorites.remove(code) && favorites.size < MAX_FAVORITES) {
+            favorites.add(code)
+        }
+        state = state.copy(favoriteCurrencies = favorites)
+        userPrefs.favorites = favorites
+        convert()
     }
 
     private fun setAmount(amount: String) {
@@ -198,15 +188,23 @@ class ExchangeViewModel(
                         rate = rate,
                         changePercent = change,
                         quickAccessRates = quick,
-                        dailyEnabledForPair = alertStore.dailyPair == pairKey(),
+                        dailyEnabledForPair = alertStore.dailyPair == pairKey,
                     )
             }
     }
 
-    private fun pairKey(): String = "${state.from.code}:${state.to.code}"
+    private val pairKey: String get() = "${state.from.code}:${state.to.code}"
 
     private companion object {
         val AMOUNT_PATTERN = Regex("^(\\d{0,9})(?:\\.(\\d{0,2}))?$")
         const val MAX_FAVORITES = 8
     }
 }
+
+/** The currency of the phone's region (e.g. KES in Kenya), if known. */
+private fun localCurrencyCode(): String? =
+    try {
+        java.util.Currency.getInstance(Locale.getDefault()).currencyCode
+    } catch (ignored: IllegalArgumentException) {
+        null
+    }

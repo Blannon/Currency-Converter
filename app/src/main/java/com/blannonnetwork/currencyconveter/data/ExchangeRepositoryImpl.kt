@@ -15,12 +15,12 @@ class ExchangeRepositoryImpl(
         toCurrency: String,
         amount: Double,
     ): Result<Double> {
-        val table = ratesRepository.rateTable.value ?: ratesRepository.refresh().getOrNull()
-        if (table == null) return Result.failure(NoRatesException())
-        val result =
-            table.convert(fromCurrency, toCurrency, amount)
-                ?: return Result.failure(IllegalArgumentException("Unsupported currency: $fromCurrency or $toCurrency"))
-        return Result.success(result)
+        val table =
+            ratesRepository.rateTable.value ?: ratesRepository.refresh().getOrNull()
+                ?: return Result.failure(NoRatesException())
+        return table.convert(fromCurrency, toCurrency, amount)
+            ?.let { Result.success(it) }
+            ?: Result.failure(IllegalArgumentException("Unsupported currency: $fromCurrency or $toCurrency"))
     }
 
     override suspend fun getAllCurrencies(): List<Currency> {
@@ -45,7 +45,7 @@ class ExchangeRepositoryImpl(
         ): String =
             try {
                 java.util.Currency.getInstance(code).getDisplayName(locale)
-            } catch (e: IllegalArgumentException) {
+            } catch (ignored: IllegalArgumentException) {
                 code
             }
     }

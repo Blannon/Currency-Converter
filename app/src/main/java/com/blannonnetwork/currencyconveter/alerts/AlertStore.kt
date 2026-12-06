@@ -14,7 +14,8 @@ class AlertStore(context: Context) {
     fun alerts(): List<RateAlert> =
         try {
             prefs.getString(KEY_ALERTS, null)?.let { json.decodeFromString(serializer, it) } ?: emptyList()
-        } catch (e: Exception) {
+        } catch (ignored: IllegalArgumentException) {
+            // Corrupt or outdated data (SerializationException is an IllegalArgumentException).
             emptyList()
         }
 

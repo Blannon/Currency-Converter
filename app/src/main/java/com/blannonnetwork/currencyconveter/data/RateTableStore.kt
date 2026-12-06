@@ -13,7 +13,10 @@ class RateTableStore(
     fun read(): RateTable? =
         try {
             if (file.exists()) json.decodeFromString(RateTable.serializer(), file.readText()) else null
-        } catch (e: Exception) {
+        } catch (ignored: java.io.IOException) {
+            null
+        } catch (ignored: IllegalArgumentException) {
+            // Corrupt or outdated file (SerializationException is an IllegalArgumentException).
             null
         }
 
