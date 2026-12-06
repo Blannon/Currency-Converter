@@ -99,6 +99,9 @@ dependencies {
 
 //    WorkManager (background rate checks)
     implementation(libs.androidx.work.runtime.ktx)
+
+    // Google Play Billing for MonitoRate Pro
+    implementation(libs.billing)
 //    glance
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)

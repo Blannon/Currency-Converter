@@ -58,4 +58,29 @@
     <string name="check_board_fair">Fair rate (%1$s%% below mid-market)</string>
     <string name="check_board_high">High markup: %1$s%% below mid-market</string>
     <string name="check_board_body">Mid-market today: 1 %1$s = %2$s %3$s</string>
+    <!-- Pro -->
+    <string name="close">Close</string>
+    <string name="pro_title">MonitoRate Pro</string>
+    <string name="pro_pitch">Keep MonitoRate independent and get a cleaner, more powerful app.</string>
+    <string name="pro_active">You\'re Pro. Thank you for supporting MonitoRate!</string>
+    <string name="pro_manage">Manage subscription in Google Play</string>
+    <string name="pro_benefit_ads">No ads</string>
+    <string name="pro_benefit_alerts">Up to 25 rate alerts (free: 3)</string>
+    <string name="pro_benefit_support">Support an independent developer</string>
+    <string name="pro_benefit_free_tools">True cost and rate checks stay free for everyone</string>
+    <string name="pro_unavailable">Pro isn\'t available right now. Check your connection and that Google Play is signed in, then try again.</string>
+    <string name="pro_plan_yearly">Yearly</string>
+    <string name="pro_plan_monthly">Monthly</string>
+    <string name="pro_plan_lifetime">Lifetime</string>
+    <string name="pro_best_value">BEST VALUE</string>
+    <string name="pro_price_year">%1$s a year</string>
+    <string name="pro_price_month">%1$s a month</string>
+    <string name="pro_price_once">%1$s once, yours for good</string>
+    <string name="pro_trial">%1$d days free, then charged automatically</string>
+    <string name="pro_start_trial">Start %1$d-day free trial</string>
+    <string name="pro_continue">Continue</string>
+    <string name="pro_fine_print">Subscriptions renew automatically until you cancel. Cancel anytime in Google Play. No weekly plans, no hidden fees.</string>
+    <string name="pro_restore">Restore purchases</string>
+    <string name="pro_get">Get Pro</string>
+    <string name="alert_limit_free">The free version allows %1$d alerts. Pro allows up to %2$d.</string>
 </resources>

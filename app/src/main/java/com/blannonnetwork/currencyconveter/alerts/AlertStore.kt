@@ -24,9 +24,10 @@ class AlertStore(context: Context) {
         to: String,
         target: Double,
         above: Boolean,
+        maxAlerts: Int,
     ): RateAlert? {
         val current = alerts()
-        if (current.size >= MAX_ALERTS) return null
+        if (current.size >= maxAlerts) return null
         val alert = RateAlert(System.currentTimeMillis(), from, to, target, above)
         save(current + alert)
         return alert
@@ -47,7 +48,6 @@ class AlertStore(context: Context) {
         set(value) = prefs.edit().putLong(KEY_LAST_DAILY, value).apply()
 
     companion object {
-        const val MAX_ALERTS = 10
         private const val PREFS_NAME = "rate_alerts"
         private const val KEY_ALERTS = "alerts"
         private const val KEY_DAILY_PAIR = "daily_pair"

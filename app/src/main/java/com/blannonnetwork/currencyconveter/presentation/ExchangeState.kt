@@ -2,6 +2,7 @@ package com.blannonnetwork.currencyconveter.presentation
 
 import com.blannonnetwork.currencyconveter.domain.Currency
 import com.blannonnetwork.currencyconveter.domain.RateAlert
+import com.blannonnetwork.currencyconveter.pro.ProLimits
 
 data class ExchangeState(
     val allCurrencies: List<Currency> = emptyList(),
@@ -16,6 +17,8 @@ data class ExchangeState(
     /** Percent change of [rate] since the provider's previous update; null if unknown. */
     val changePercent: Double? = null,
     val alerts: List<RateAlert> = emptyList(),
+    val isPro: Boolean = false,
+    val alertLimit: Int = ProLimits.FREE_ALERTS,
     /** True when the daily notification is on for the current from/to pair. */
     val dailyEnabledForPair: Boolean = false,
     /** When the provider last updated the stored rates (epoch seconds); null before the first download. */

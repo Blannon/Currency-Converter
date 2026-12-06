@@ -12,6 +12,8 @@ import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.Currency
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
+import com.blannonnetwork.currencyconveter.pro.ProLimits
+import com.blannonnetwork.currencyconveter.pro.ProRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -22,6 +24,7 @@ class ExchangeViewModel(
     private val ratesRepository: RatesRepository,
     private val userPrefs: UserPrefs,
     private val alertStore: AlertStore,
+    private val proRepository: ProRepository,
 ) : ViewModel() {
     var state by mutableStateOf(
         ExchangeState(
@@ -38,6 +41,11 @@ class ExchangeViewModel(
     init {
         viewModelScope.launch {
             ratesRepository.rateTable.filterNotNull().collect { onRateTable(it) }
+        }
+        viewModelScope.launch {
+            proRepository.isPro.collect { isPro ->
+                state = state.copy(isPro = isPro, alertLimit = ProLimits.maxAlerts(isPro))
+            }
         }
         refreshRates(force = false)
     }
@@ -134,7 +142,7 @@ class ExchangeViewModel(
         when (action) {
             is ExchangeAction.AddAlert -> {
                 val target = action.target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
-                if (target != null) alertStore.add(state.from.code, state.to.code, target, action.above)
+                if (target != null) alertStore.add(state.from.code, state.to.code, target, action.above, state.alertLimit)
             }
             is ExchangeAction.RemoveAlert -> alertStore.remove(listOf(action.id))
             ExchangeAction.ToggleDailyRate -> {

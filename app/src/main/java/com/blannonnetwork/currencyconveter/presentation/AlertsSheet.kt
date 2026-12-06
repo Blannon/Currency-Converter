@@ -25,6 +25,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,9 +38,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.blannonnetwork.currencyconveter.R
-import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.alerts.Notifier
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
+import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
+import com.blannonnetwork.currencyconveter.pro.ProLimits
 
 /** Bottom sheet to manage rate alerts and the daily rate notification for the current pair. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +110,7 @@ fun alertsSheet(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
-            val atLimit = state.alerts.size >= AlertStore.MAX_ALERTS
+            val atLimit = state.alerts.size >= state.alertLimit
             Button(
                 onClick = { runWithPermission(ExchangeAction.AddAlert(target, above)) },
                 enabled = !atLimit && target.replace(',', '.').toDoubleOrNull()?.let { it > 0 } == true,
@@ -116,8 +118,15 @@ fun alertsSheet(
             ) {
                 Text(stringResource(R.string.alert_add))
             }
-            if (atLimit) {
-                Text(stringResource(R.string.alert_limit, AlertStore.MAX_ALERTS), style = MaterialTheme.typography.bodySmall)
+            if (atLimit && state.isPro) {
+                Text(stringResource(R.string.alert_limit, state.alertLimit), style = MaterialTheme.typography.bodySmall)
+            } else if (atLimit) {
+                val openPro = LocalOpenPro.current
+                Text(
+                    stringResource(R.string.alert_limit_free, ProLimits.FREE_ALERTS, ProLimits.PRO_ALERTS),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                TextButton(onClick = openPro) { Text(stringResource(R.string.pro_get)) }
             }
             if (permissionDenied) {
                 Text(

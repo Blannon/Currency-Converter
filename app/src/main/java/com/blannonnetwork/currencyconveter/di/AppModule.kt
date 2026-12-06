@@ -10,6 +10,7 @@ import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.ExchangeRepository
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.presentation.ExchangeViewModel
+import com.blannonnetwork.currencyconveter.pro.ProRepository
 import com.blannonnetwork.currencyconveter.truecost.RoutesRepository
 import com.blannonnetwork.currencyconveter.truecost.ToolsViewModel
 import org.koin.android.ext.koin.androidContext
@@ -26,6 +27,7 @@ val appModule =
         single<ExchangeRepository> { ExchangeRepositoryImpl(get()) }
         single { UserPrefs(androidContext()) }
         single { AlertStore(androidContext()) }
+        single { ProRepository(androidContext()) }
         single {
             RoutesRepository(get(), File(androidContext().filesDir, "routes.json")) {
                 androidContext().assets.open("routes.json").bufferedReader().use { it.readText() }
@@ -34,6 +36,6 @@ val appModule =
 
         single { ConvertUseCase(get()) }
 
-        viewModel { ExchangeViewModel(get(), get(), get(), get()) }
+        viewModel { ExchangeViewModel(get(), get(), get(), get(), get()) }
         viewModel { ToolsViewModel(get(), get(), get()) }
     }

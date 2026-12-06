@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -140,6 +141,16 @@ private fun ExchangeScreen(
                     )
                 },
                 actions = {
+                    if (!state.isPro) {
+                        val openPro = com.blannonnetwork.currencyconveter.pro.LocalOpenPro.current
+                        IconButton(onClick = openPro) {
+                            Icon(
+                                Icons.Filled.WorkspacePremium,
+                                contentDescription = androidx.compose.ui.res.stringResource(com.blannonnetwork.currencyconveter.R.string.pro_get),
+                                tint = com.blannonnetwork.currencyconveter.truecost.DeepOrange,
+                            )
+                        }
+                    }
                     val context = androidx.compose.ui.platform.LocalContext.current
                     IconButton(onClick = {
                         tryPinWidget(context)
