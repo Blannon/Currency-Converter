@@ -1,4 +1,6 @@
-// MonitoRate website: makes the server-rendered calculators live. Same formula as the app (TrueCost.kt).
+// MonitoRate website: makes the server-rendered calculators live and shows each visitor their own currency.
+// Same formula as the app (TrueCost.kt). The currency guess uses only the device's time zone: no IP lookup,
+// no cookies. A manual choice is remembered in this browser's localStorage.
 (function () {
   "use strict";
   var el = document.getElementById("mr-data");
@@ -11,12 +13,25 @@
     var d = v >= 10000 ? 0 : (D.decimals[code] != null ? D.decimals[code] : 2);
     return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  function money(v, code) {
+    try { return v.toLocaleString("en-US", { style: "currency", currency: code, maximumFractionDigits: 0 }); }
+    catch (e) { return code + " " + Math.round(v).toLocaleString("en-US"); }
+  }
+  function symbol(code) {
+    try { return (0).toLocaleString("en-US", { style: "currency", currency: code }).replace(/[\d.,\s]/g, ""); }
+    catch (e) { return code; }
+  }
   function pct(v) { return v.toFixed(1) + "%"; }
   function h(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
+  }
+  /** 3,672 -> 3,500; 750 -> 750; 155,000 -> 150,000 */
+  function nice(x) {
+    var mag = Math.pow(10, Math.floor(Math.log10(x))), step = mag / 2;
+    return Math.max(step, Math.round(x / step) * step);
   }
 
   function compare(amount, from, to, scenario) {
@@ -30,9 +45,57 @@
     }).sort(function (a, b) { return b.received - a.received; });
   }
 
-  // Sensible starting pair for each scenario, used when the visitor switches tabs.
-  var DEFAULTS = { RECEIVE: ["USD", "KES", 500], SEND: ["GBP", "KES", 300], TRAVEL: ["USD", "EUR", 1000] };
+  // ---------- Whose money is this? ----------
 
+  var ZONES = {
+    "Africa/Nairobi": "KES", "Africa/Kampala": "UGX", "Africa/Dar_es_Salaam": "TZS", "Africa/Kigali": "RWF",
+    "Africa/Lagos": "NGN", "Africa/Johannesburg": "ZAR", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR",
+    "Asia/Qatar": "QAR", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Tokyo": "JPY",
+    "Europe/London": "GBP", "Europe/Zurich": "CHF", "America/Toronto": "CAD", "America/Vancouver": "CAD",
+    "America/Edmonton": "CAD", "America/Winnipeg": "CAD", "America/Halifax": "CAD", "America/St_Johns": "CAD",
+    "America/Regina": "CAD"
+  };
+  // Not in the euro: fall back to the dollar story rather than guess wrong.
+  var NON_EURO = /^Europe\/(London|Zurich|Oslo|Stockholm|Copenhagen|Warsaw|Prague|Budapest|Bucharest|Sofia|Istanbul|Moscow|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Chisinau|Gibraltar|Guernsey|Jersey|Isle_of_Man)$/;
+  // Currencies whose people mostly receive money from abroad: tell the freelancer story.
+  var RECEIVERS = { KES: 1, UGX: 1, TZS: 1, RWF: 1, NGN: 1, ZAR: 1, INR: 1 };
+
+  function guessHome() {
+    try {
+      var saved = localStorage.getItem("mr-home");
+      if (saved && D.rates[saved]) return saved;
+    } catch (e) { /* storage blocked */ }
+    var z = "";
+    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
+    if (ZONES[z]) return ZONES[z];
+    if (/^Europe\//.test(z) && !NON_EURO.test(z)) return "EUR";
+    if (/^Australia\//.test(z)) return "AUD";
+    if (/^(America|Pacific\/Honolulu)/.test(z)) return "USD";
+    return null;
+  }
+
+  /** The example that fits this visitor: getting paid in dollars, or spending abroad. */
+  function story(home) {
+    if (RECEIVERS[home]) return { sc: "RECEIVE", from: "USD", to: home, amount: 500 };
+    var dest = home === "EUR" ? "USD" : "EUR";
+    return { sc: "TRAVEL", from: home, to: dest, amount: home === "USD" ? 1000 : nice(1000 * rate("USD", home)) };
+  }
+
+  function tabDefaults(home, sc) {
+    if (sc === "RECEIVE") return ["USD", RECEIVERS[home] ? home : "KES", 500];
+    if (sc === "SEND") {
+      var from = RECEIVERS[home] ? "GBP" : home, to = RECEIVERS[home] ? home : "KES";
+      if (from === to) from = "USD";
+      return [from, to, from === "USD" ? 300 : nice(300 * rate("USD", from))];
+    }
+    var s = story(RECEIVERS[home] ? "USD" : home);
+    if (RECEIVERS[home]) return ["USD", "EUR", 1000];
+    return [s.from, s.to, s.amount];
+  }
+
+  // ---------- True-cost calculator ----------
+
+  var calcs = [];
   document.querySelectorAll("[data-calc]").forEach(function (form) {
     var list = form.querySelector("[data-routes]"), mid = form.querySelector("[data-mid]");
     function scenario() { var c = form.querySelector("input[name=scenario]:checked"); return c ? c.value : "RECEIVE"; }
@@ -55,10 +118,16 @@
         list.append(li);
       });
     }
+    function set(sc, from, to, amount) {
+      var radio = form.querySelector("input[name=scenario][value=" + sc + "]");
+      if (radio) radio.checked = true;
+      form.from.value = from; form.to.value = to; form.amount.value = String(amount);
+      render();
+    }
     form.addEventListener("input", function (e) {
       if (e.target.name === "scenario") {
-        var d = DEFAULTS[e.target.value];
-        form.from.value = d[0]; form.to.value = d[1]; form.amount.value = d[2];
+        var d = tabDefaults(currentHome || "KES", e.target.value);
+        form.from.value = d[0]; form.to.value = d[1]; form.amount.value = String(d[2]);
       }
       render();
     });
@@ -67,7 +136,10 @@
     if (swap) swap.addEventListener("click", function () {
       var f = form.from.value; form.from.value = form.to.value; form.to.value = f; render();
     });
+    calcs.push({ personal: form.hasAttribute("data-personal"), set: set });
   });
+
+  // ---------- Card machine check ----------
 
   document.querySelectorAll("[data-card]").forEach(function (form) {
     var out = form.querySelector("[data-verdict]");
@@ -96,13 +168,81 @@
     }
     form.addEventListener("input", render);
     form.addEventListener("submit", function (e) { e.preventDefault(); });
+    form.setHome = function (home) {
+      var local = home === "EUR" ? "USD" : "EUR";
+      if (form.home.value === home) return;
+      var bill = 50, fair = bill * rate(local, home);
+      form.local.value = local; form.home.value = home; form.bill.value = "50";
+      form.offered.value = fmt(fair * 1.07, home).replace(/,/g, "");
+      render();
+    };
     render();
   });
 
+  // ---------- Hero phone and the big statement ----------
+
   var heroIn = document.querySelector("[data-hero-in]"), heroOut = document.querySelector("[data-hero-out]");
-  if (heroIn && heroOut) {
-    var r = parseFloat(heroIn.getAttribute("data-rate"));
-    heroIn.addEventListener("input", function () { heroOut.textContent = fmt(num(heroIn.value) * r, "KES"); });
+  var hero = { from: "USD", to: "KES" };
+  function q(sel) { return document.querySelector(sel); }
+  function heroRender() {
+    if (heroIn && heroOut) heroOut.textContent = fmt(num(heroIn.value) * rate(hero.from, hero.to), hero.to);
+  }
+  if (heroIn) heroIn.addEventListener("input", heroRender);
+
+  var currentHome = null;
+  function apply(home) {
+    currentHome = home;
+    var s = story(home), r = rate(s.from, s.to);
+    // Phone mockup
+    if (heroIn) {
+      hero = { from: s.from, to: s.to };
+      q("[data-ph-from]").textContent = s.from; q("[data-ph-to]").textContent = s.to;
+      q("[data-ph-sym-from]").textContent = symbol(s.from); q("[data-ph-sym-to]").textContent = symbol(s.to);
+      heroIn.value = String(s.amount);
+      q("[data-ph-rate]").textContent = "1 " + s.from + " = " + (r >= 100 ? r.toFixed(2) : r.toFixed(4)) + " " + s.to;
+      var target = r >= 10 ? Math.ceil(r * 1.01) : (r * 1.01).toFixed(r >= 1 ? 2 : 4);
+      q("[data-ph-alert]").textContent = "1 " + s.from + " hit " + target + " " + s.to;
+      var favs = q("[data-ph-favs]");
+      if (favs) {
+        favs.textContent = "";
+        ["EUR", "GBP", "USD", "AED", "KES", "CAD", "INR"].filter(function (c) { return c !== s.from && c !== s.to; })
+          .slice(0, 4).forEach(function (c) {
+            var f = h("div", "ph-fav"); f.append(h("span", null, c), h("strong", null, fmt(s.amount * rate(s.from, c), c)));
+            favs.append(f);
+          });
+      }
+      heroRender();
+    }
+    // Statement
+    var stmt = q("[data-stmt]");
+    if (stmt) {
+      var rows = compare(s.amount, s.from, s.to, s.sc);
+      var gap = rows[0].received - rows[rows.length - 1].received;
+      stmt.textContent = "";
+      if (s.sc === "RECEIVE") {
+        stmt.append("A client pays you " + money(s.amount, s.from) + ". Depending on the route, up to ",
+          h("span", "hl", money(gap, s.to)), " (about " + money(gap * rate(s.to, s.from), s.from) + ") never reaches you. ");
+      } else {
+        stmt.append("You take " + money(s.amount, s.from) + " on a trip abroad. Depending on how you pay, up to ",
+          h("span", "hl", money(gap * rate(s.to, s.from), s.from)), " of it quietly disappears in fees and bad rates. ");
+      }
+      stmt.append(h("span", "soft", "Nobody shows you that number. We do."));
+    }
+    calcs.forEach(function (c) { if (c.personal) c.set(s.sc, s.from, s.to, s.amount); });
+    document.querySelectorAll("[data-card]").forEach(function (f) { if (f.setHome && home !== "USD") f.setHome(home); });
+    var pick = q("[data-home]");
+    if (pick) pick.value = home;
+  }
+
+  var pick = q("[data-home]");
+  if (pick) {
+    var guessed = guessHome();
+    if (guessed && guessed !== "KES") apply(guessed); else currentHome = guessed || "KES";
+    pick.value = currentHome;
+    pick.addEventListener("change", function () {
+      try { localStorage.setItem("mr-home", pick.value); } catch (e) { /* storage blocked */ }
+      apply(pick.value);
+    });
   }
 })();
 
