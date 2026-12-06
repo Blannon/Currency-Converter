@@ -72,7 +72,12 @@ class RateCheckWorker(
         private const val WORK_NAME = "rate_check"
 
         fun formatChange(percent: Double): String {
-            val arrow = if (percent > 0) "▲" else if (percent < 0) "▼" else ""
+            val arrow =
+                when {
+                    percent > 0 -> "▲"
+                    percent < 0 -> "▼"
+                    else -> ""
+                }
             return arrow + String.format(Locale.US, "%.2f%%", kotlin.math.abs(percent))
         }
 
