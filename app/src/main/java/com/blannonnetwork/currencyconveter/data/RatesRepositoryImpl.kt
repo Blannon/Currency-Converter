@@ -5,8 +5,8 @@ import com.blannonnetwork.currencyconveter.data.network.dto.OpenRatesResponse
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +14,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Downloads the whole rate table from the free ExchangeRate-API open access endpoint
@@ -27,6 +35,7 @@ class RatesRepositoryImpl(
     private val store: RateTableStore,
     private val clock: () -> Long = System::currentTimeMillis,
     private val minFetchIntervalMs: Long = MIN_FETCH_INTERVAL_MS,
+    private val minFallbackCurrencies: Int = MIN_FALLBACK_CURRENCIES,
 ) : RatesRepository {
     private val mutex = Mutex()
     private val _rateTable = MutableStateFlow(store.read())
@@ -65,8 +74,27 @@ class RatesRepositoryImpl(
             else -> current.previousRates
         }
 
-    private suspend fun download(now: Long): RateTable {
-        val response: OpenRatesResponse = httpClient.get("$BASE_URL/$BASE_CURRENCY").body()
+    @Suppress("TooGenericExceptionCaught") // Any failure of the main source means: try the backup source.
+    private suspend fun download(now: Long): RateTable =
+        try {
+            downloadPrimary(now)
+        } catch (primary: Exception) {
+            FALLBACK_URLS.firstNotNullOfOrNull { url ->
+                try {
+                    downloadFallback(url, now)
+                } catch (fallback: Exception) {
+                    primary.addSuppressed(fallback)
+                    null
+                }
+            } ?: throw primary
+        }
+
+    /**
+     * The body is read as text and parsed here, so the result doesn't depend on the
+     * Content-Type header the server or a mobile network proxy sends.
+     */
+    private suspend fun downloadPrimary(now: Long): RateTable {
+        val response = json.decodeFromString(OpenRatesResponse.serializer(), httpClient.get("$BASE_URL/$BASE_CURRENCY").bodyAsText())
         if (response.result != "success" || response.rates.isEmpty()) {
             throw ApiErrorException(response.errorType ?: "unknown-error")
         }
@@ -79,10 +107,52 @@ class RatesRepositoryImpl(
         )
     }
 
+    /** Backup source: the free, public-domain currency-api (daily, no key), USD based. */
+    private suspend fun downloadFallback(
+        url: String,
+        now: Long,
+    ): RateTable {
+        val root = json.parseToJsonElement(httpClient.get(url).bodyAsText()).jsonObject
+        val rates =
+            root["usd"]
+                ?.jsonObject
+                ?.mapNotNull { (code, value) ->
+                    val rate = value.jsonPrimitive.doubleOrNull
+                    val upper = code.uppercase()
+                    if (rate != null && rate > 0 && upper in isoCodes) upper to rate else null
+                }?.toMap()
+                .orEmpty()
+        if (rates.size < minFallbackCurrencies) throw ApiErrorException("fallback-empty")
+        val dayStart =
+            root["date"]?.jsonPrimitive?.contentOrNull?.let {
+                runCatching { dayFormat().parse(it)?.time?.div(MILLIS_PER_SECOND) }.getOrNull()
+            } ?: (now / MILLIS_PER_SECOND)
+        return RateTable(
+            base = BASE_CURRENCY,
+            rates = rates + (BASE_CURRENCY to 1.0),
+            updatedAtEpochSec = dayStart,
+            nextUpdateAtEpochSec = dayStart + SECONDS_PER_DAY,
+            fetchedAtEpochMs = now,
+        )
+    }
+
     companion object {
         const val BASE_URL = "https://open.er-api.com/v6/latest"
         const val BASE_CURRENCY = "USD"
         const val MIN_FETCH_INTERVAL_MS = 60 * 60 * 1000L
         const val ATTRIBUTION_URL = "https://www.exchangerate-api.com"
+        val FALLBACK_URLS =
+            listOf(
+                "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+                "https://latest.currency-api.pages.dev/v1/currencies/usd.json",
+            )
+        private const val MIN_FALLBACK_CURRENCIES = 50
+        private const val SECONDS_PER_DAY = 86_400L
+        private const val MILLIS_PER_SECOND = 1000L
+        private val json = Json { ignoreUnknownKeys = true }
+
+        private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+
+        private val isoCodes by lazy { java.util.Currency.getAvailableCurrencies().map { it.currencyCode }.toSet() }
     }
 }

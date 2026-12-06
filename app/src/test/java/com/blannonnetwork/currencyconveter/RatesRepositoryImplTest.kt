@@ -6,13 +6,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,21 +25,26 @@ class RatesRepositoryImplTest {
     private var calls = 0
     private var responseBody: String? = null
     private var failNetwork = false
+    private var failPrimaryOnly = false
+    private var primaryContentType = "application/json"
+    private val fallbackBody = """{"date":"2026-12-06","usd":{"usd":1,"kes":129.1,"eur":0.86,"btc":0.00001}}"""
 
     private fun client() =
         HttpClient(
             MockEngine { request ->
-                calls++
-                assertEquals("/v6/latest/USD", request.url.encodedPath)
-                if (failNetwork) {
-                    respondError(HttpStatusCode.ServiceUnavailable)
-                } else {
-                    respond(responseBody ?: body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                val primary = request.url.host == "open.er-api.com"
+                if (primary) {
+                    calls++
+                    assertEquals("/v6/latest/USD", request.url.encodedPath)
+                }
+                when {
+                    failNetwork || (primary && failPrimaryOnly) -> respondError(HttpStatusCode.ServiceUnavailable)
+                    primary -> respond(responseBody ?: body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, primaryContentType))
+                    else -> respond(fallbackBody, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
                 }
             },
         ) {
             expectSuccess = true
-            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         }
 
     private fun store() = RateTableStore(File(kotlin.io.path.createTempDirectory("rates").toFile(), "rates.json"))
@@ -97,5 +99,24 @@ class RatesRepositoryImplTest {
             val result = repo.refresh()
             assertTrue(result.isFailure)
             assertEquals(129.5, repo.rateTable.value!!.rates["KES"]!!, 0.0)
+        }
+
+    @Test
+    fun parsesRatesWhateverTheContentType() =
+        runBlocking {
+            primaryContentType = "text/plain"
+            val table = RatesRepositoryImpl(client(), store(), clock = { 1_500_000L }).refresh().getOrThrow()
+            assertEquals(129.5, table.rates["KES"]!!, 0.0)
+        }
+
+    @Test
+    fun usesBackupSourceWhenMainSourceFails() =
+        runBlocking {
+            failPrimaryOnly = true
+            val table = RatesRepositoryImpl(client(), store(), clock = { 1_500_000L }, minFallbackCurrencies = 2).refresh().getOrThrow()
+            assertEquals(129.1, table.rates["KES"]!!, 0.0)
+            assertEquals(1.0, table.rates["USD"]!!, 0.0)
+            assertTrue("crypto is dropped", "BTC" !in table.rates)
+            assertEquals(1_796_515_200L, table.updatedAtEpochSec) // 2026-12-06T00:00Z
         }
 }
