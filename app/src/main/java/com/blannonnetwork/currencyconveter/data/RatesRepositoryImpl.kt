@@ -43,13 +43,25 @@ class RatesRepositoryImpl(
                 }
             }
             try {
-                val table = withContext(Dispatchers.IO) { download(now) }
+                val downloaded = withContext(Dispatchers.IO) { download(now) }
+                val table = downloaded.copy(previousRates = previousRatesFor(current, downloaded))
                 withContext(Dispatchers.IO) { store.write(table) }
                 _rateTable.value = table
                 Result.success(table)
             } catch (e: Exception) {
                 Result.failure(e)
             }
+        }
+
+    /** Keeps the rates from before the provider's latest update so the change can be shown. */
+    private fun previousRatesFor(
+        current: RateTable?,
+        downloaded: RateTable,
+    ): Map<String, Double> =
+        when {
+            current == null || current.base != downloaded.base -> emptyMap()
+            current.updatedAtEpochSec != downloaded.updatedAtEpochSec -> current.rates
+            else -> current.previousRates
         }
 
     private suspend fun download(now: Long): RateTable {

@@ -92,10 +92,19 @@ private fun ExchangeScreen(
 ) {
     var isSelectingFromCurrency by rememberSaveable { mutableStateOf(true) }
     var showBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var showAlertsSheet by rememberSaveable { mutableStateOf(false) }
 
-    val exchangeRateText by remember(state.rate, state.from, state.to) {
+    if (showAlertsSheet) {
+        alertsSheet(state = state, onAction = onAction, onDismiss = { showAlertsSheet = false })
+    }
+
+    val exchangeRateText by remember(state.rate, state.changePercent, state.from, state.to) {
         derivedStateOf {
-            "1 ${state.from.code} = ${calculateExchangeRate(state)} ${state.to.code}"
+            val change =
+                state.changePercent?.let {
+                    "  " + com.blannonnetwork.currencyconveter.alerts.RateCheckWorker.formatChange(it)
+                } ?: ""
+            "1 ${state.from.code} = ${calculateExchangeRate(state)} ${state.to.code}$change"
         }
     }
 
@@ -137,8 +146,11 @@ private fun ExchangeScreen(
                     }) {
                         Icon(Icons.Default.Add, contentDescription = "Add widget")
                     }
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Default.Notifications, contentDescription = null)
+                    IconButton(onClick = { showAlertsSheet = true }) {
+                        Icon(
+                            Icons.Default.Notifications,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.blannonnetwork.currencyconveter.R.string.alerts_title),
+                        )
                     }
                 },
                 colors =

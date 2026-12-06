@@ -105,6 +105,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
+//    WorkManager (background rate checks)
+    implementation(libs.androidx.work.runtime.ktx)
 //    glance
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)

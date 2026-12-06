@@ -19,5 +19,11 @@ sealed interface ExchangeAction {
 
     data class ToggleFavorite(val currencyCode: String) : ExchangeAction
 
+    data class AddAlert(val target: String, val above: Boolean) : ExchangeAction
+
+    data class RemoveAlert(val id: Long) : ExchangeAction
+
+    data object ToggleDailyRate : ExchangeAction
+
     data class ReorderFavorites(val newOrder: List<String>) : ExchangeAction
 }

@@ -13,4 +13,21 @@
     <string name="offline_suffix">" (offline)"</string>
     <string name="loading_currencies">Loading currencies...</string>
     <string name="last_updated">Last updated: %1$s</string>
+    <string name="channel_alerts">Rate alerts</string>
+    <string name="channel_daily">Daily rate</string>
+    <string name="alert_rose">rose above</string>
+    <string name="alert_fell">fell below</string>
+    <string name="alert_body">Now 1 %1$s = %2$s %3$s. Tap to open MonitoRate.</string>
+    <string name="daily_title">Today\'s %1$s/%2$s rate</string>
+    <string name="alerts_title">Rate alerts</string>
+    <string name="alerts_empty">No alerts yet. Get a notification when a rate hits your target, no account needed.</string>
+    <string name="alert_when">Alert me when 1 %1$s is</string>
+    <string name="alert_above">Above</string>
+    <string name="alert_below">Below</string>
+    <string name="alert_target_hint">Target rate in %1$s</string>
+    <string name="alert_add">Add alert</string>
+    <string name="alert_limit">You can have up to %1$d alerts.</string>
+    <string name="alert_delete">Delete alert</string>
+    <string name="daily_toggle">Daily %1$s/%2$s rate notification</string>
+    <string name="notifications_denied">Notifications are off for MonitoRate. Turn them on in Settings to get alerts.</string>
 </resources>

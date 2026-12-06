@@ -1,6 +1,7 @@
 package com.blannonnetwork.currencyconveter.presentation
 
 import com.blannonnetwork.currencyconveter.domain.Currency
+import com.blannonnetwork.currencyconveter.domain.RateAlert
 
 data class ExchangeState(
     val allCurrencies: List<Currency> = emptyList(),
@@ -12,6 +13,11 @@ data class ExchangeState(
     val result: String = "",
     /** Units of [to] for one unit of [from], from the stored rate table. */
     val rate: Double? = null,
+    /** Percent change of [rate] since the provider's previous update; null if unknown. */
+    val changePercent: Double? = null,
+    val alerts: List<RateAlert> = emptyList(),
+    /** True when the daily notification is on for the current from/to pair. */
+    val dailyEnabledForPair: Boolean = false,
     /** When the provider last updated the stored rates (epoch seconds); null before the first download. */
     val ratesUpdatedAtEpochSec: Long? = null,
     /** True when the last attempt to download new rates failed and stored rates are shown. */

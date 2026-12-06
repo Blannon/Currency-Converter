@@ -54,6 +54,7 @@ class CurrencyGlanceWidget : GlanceAppWidget() {
 
         var convertedAmount: String
         var currentlyLoading = isLoading
+        val ratesRepository = org.koin.core.context.GlobalContext.get().get<com.blannonnetwork.currencyconveter.domain.RatesRepository>()
 
         try {
             val amt = amountStr.toDoubleOrNull() ?: 1.0
@@ -90,8 +91,19 @@ class CurrencyGlanceWidget : GlanceAppWidget() {
                 }
         }
 
+        val table = ratesRepository.rateTable.value
+        val changeText =
+            table?.changePercent(fromCurrency, toCurrency)
+                ?.let { com.blannonnetwork.currencyconveter.alerts.RateCheckWorker.formatChange(it) }
+        val updatedText =
+            table?.updatedAtEpochSec?.takeIf { it > 0 }?.let {
+                java.text.SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(java.util.Date(it * 1000))
+            } ?: "-"
+
         provideContent {
             CurrencyWidgetContent(
+                changeText = changeText,
+                updatedText = updatedText,
                 fromCurrency = fromCurrency,
                 toCurrency = toCurrency,
                 amount = amountStr,
@@ -111,6 +123,8 @@ private fun CurrencyWidgetContent(
     convertedAmount: String,
     isLoading: Boolean,
     hasStaleData: Boolean = false,
+    changeText: String? = null,
+    updatedText: String = "-",
 ) {
     val white = ColorProvider(day = Color.White, night = Color.White)
     val dimWhite30 = ColorProvider(day = Color.White.copy(alpha = 0.3f), night = Color.White.copy(alpha = 0.3f))
@@ -268,6 +282,17 @@ private fun CurrencyWidgetContent(
         }
 
         Spacer(modifier = GlanceModifier.height(6.dp))
+        if (changeText != null) {
+            Text(
+                text = changeText,
+                style =
+                    TextStyle(
+                        color = if (changeText.startsWith("\u25BC")) textAmber else textGreen,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+            )
+        }
         if (hasStaleData) {
             Text(
                 text = "* Recent Rate",
@@ -282,7 +307,7 @@ private fun CurrencyWidgetContent(
             text =
                 LocalContext.current.getString(
                     com.blannonnetwork.currencyconveter.R.string.last_updated,
-                    java.text.SimpleDateFormat("dd MMM yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date()),
+                    updatedText,
                 ),
             style =
                 TextStyle(

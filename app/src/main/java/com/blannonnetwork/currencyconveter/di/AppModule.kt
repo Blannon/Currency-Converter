@@ -1,5 +1,6 @@
 package com.blannonnetwork.currencyconveter.di
 
+import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
 import com.blannonnetwork.currencyconveter.data.RateTableStore
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
@@ -22,8 +23,9 @@ val appModule =
         single<RatesRepository> { RatesRepositoryImpl(get(), get()) }
         single<ExchangeRepository> { ExchangeRepositoryImpl(get()) }
         single { UserPrefs(androidContext()) }
+        single { AlertStore(androidContext()) }
 
         single { ConvertUseCase(get()) }
 
-        viewModel { ExchangeViewModel(get(), get(), get()) }
+        viewModel { ExchangeViewModel(get(), get(), get(), get()) }
     }

@@ -26,6 +26,7 @@ class RatesRepositoryImplTest {
         """.trimIndent()
 
     private var calls = 0
+    private var responseBody: String? = null
     private var failNetwork = false
 
     private fun client() =
@@ -36,7 +37,7 @@ class RatesRepositoryImplTest {
                 if (failNetwork) {
                     respondError(HttpStatusCode.ServiceUnavailable)
                 } else {
-                    respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                    respond(responseBody ?: body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
                 }
             },
         ) {
@@ -69,6 +70,19 @@ class RatesRepositoryImplTest {
             now = 2_100_000L // provider has newer rates
             repo.refresh()
             assertEquals(2, calls)
+        }
+
+    @Test
+    fun keepsPreviousRatesWhenProviderUpdates() =
+        runBlocking {
+            var now = 1_500_000L
+            val repo = RatesRepositoryImpl(client(), store(), clock = { now }, minFetchIntervalMs = 0)
+            repo.refresh()
+            responseBody = body.replace("129.5", "131.0").replace(":1000,", ":2500,").replace(":2000,", ":3000,")
+            now = 2_100_000L
+            val table = repo.refresh().getOrThrow()
+            assertEquals(131.0, table.rates["KES"]!!, 0.0)
+            assertEquals(129.5, table.previousRates["KES"]!!, 0.0)
         }
 
     @Test

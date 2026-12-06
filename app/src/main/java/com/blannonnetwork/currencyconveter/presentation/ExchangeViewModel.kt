@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
 import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
@@ -20,11 +21,13 @@ class ExchangeViewModel(
     private val convertUseCase: ConvertUseCase,
     private val ratesRepository: RatesRepository,
     private val userPrefs: UserPrefs,
+    private val alertStore: AlertStore,
 ) : ViewModel() {
     var state by mutableStateOf(
         ExchangeState(
             favoriteCurrencies = userPrefs.favorites ?: ExchangeState().favoriteCurrencies,
             amount = userPrefs.amount ?: "",
+            alerts = alertStore.alerts(),
             isLoading = true,
         ),
     )
@@ -129,7 +132,25 @@ class ExchangeViewModel(
                 userPrefs.toCode = state.to.code
                 convert()
             }
-            ExchangeAction.RefreshRates -> refreshRates(force = true)
+            ExchangeAction.RefreshRates -> {
+                refreshRates(force = true)
+                state = state.copy(alerts = alertStore.alerts())
+            }
+            is ExchangeAction.AddAlert -> {
+                val target = action.target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: return
+                alertStore.add(state.from.code, state.to.code, target, action.above) ?: return
+                state = state.copy(alerts = alertStore.alerts())
+            }
+            is ExchangeAction.RemoveAlert -> {
+                alertStore.remove(listOf(action.id))
+                state = state.copy(alerts = alertStore.alerts())
+            }
+            ExchangeAction.ToggleDailyRate -> {
+                val pair = pairKey()
+                alertStore.dailyPair = if (alertStore.dailyPair == pair) null else pair
+                alertStore.lastDailyUpdateEpochSec = 0
+                state = state.copy(dailyEnabledForPair = alertStore.dailyPair == pair)
+            }
             is ExchangeAction.ToggleFavorite -> {
                 val favorites = state.favoriteCurrencies.toMutableList()
                 if (!favorites.remove(action.currencyCode) && favorites.size < MAX_FAVORITES) {
@@ -159,6 +180,7 @@ class ExchangeViewModel(
         val snapshot = state
         if (snapshot.from.code.isEmpty() || snapshot.to.code.isEmpty()) return
         val rate = table.rate(snapshot.from.code, snapshot.to.code)
+        val change = table.changePercent(snapshot.from.code, snapshot.to.code)
         conversionJob =
             viewModelScope.launch {
                 val result =
@@ -170,9 +192,18 @@ class ExchangeViewModel(
                         table.convert(snapshot.from.code, code, amountValue)
                             ?.let { ConvertUseCase.formatAmount(it) } ?: ""
                     }
-                state = state.copy(result = result, rate = rate, quickAccessRates = quick)
+                state =
+                    state.copy(
+                        result = result,
+                        rate = rate,
+                        changePercent = change,
+                        quickAccessRates = quick,
+                        dailyEnabledForPair = alertStore.dailyPair == pairKey(),
+                    )
             }
     }
+
+    private fun pairKey(): String = "${state.from.code}:${state.to.code}"
 
     private companion object {
         val AMOUNT_PATTERN = Regex("^(\\d{0,9})(?:\\.(\\d{0,2}))?$")

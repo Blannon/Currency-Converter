@@ -39,5 +39,18 @@ class ConvertUseCase(
                 }
             return rounded.toPlainString()
         }
+
+        /** Exchange rates get 4 decimals, or 4 significant digits when very small. */
+        fun formatRate(rate: Double): String {
+            if (!rate.isFinite()) return ""
+            val bd = BigDecimal.valueOf(rate)
+            val rounded =
+                if (bd.abs() >= BigDecimal("0.01")) {
+                    bd.setScale(4, RoundingMode.HALF_UP)
+                } else {
+                    bd.round(MathContext(4, RoundingMode.HALF_UP))
+                }
+            return rounded.toPlainString()
+        }
     }
 }
