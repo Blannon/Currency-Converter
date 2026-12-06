@@ -1,0 +1,61 @@
+package com.blannonnetwork.monitorate.site.views
+
+import kotlinx.html.FlowContent
+import kotlinx.html.a
+import kotlinx.html.h1
+import kotlinx.html.h2
+import kotlinx.html.p
+
+/** The app's privacy policy. Play Console links to /privacy.html, so the path must not change. */
+object Privacy {
+    fun render(c: FlowContent) = with(c) {
+        h1 { +"MonitoRate privacy policy" }
+        p("muted") { +"Last updated: 6 December 2026" }
+        p { +"MonitoRate is a currency converter for Android made by Blannon Network. This policy explains what data the app uses and why." }
+        h2 { +"Data kept on your phone" }
+        p {
+            +("Your currency choices, favourites, rate alerts, saved exchange rates and Pro status are stored only on " +
+                "your phone. We have no server and no accounts, so we never receive this data.")
+        }
+        h2 { +"Exchange rates" }
+        p {
+            +("The app downloads exchange rates from ExchangeRate-API (open.er-api.com) and fee estimates from GitHub " +
+                "(raw.githubusercontent.com). Like any website, these services see your IP address when the app " +
+                "downloads from them. No personal data is sent.")
+        }
+        h2 { +"Ads (free version)" }
+        p {
+            +("The free version shows one banner ad from Google AdMob. AdMob may collect your device's advertising ID, " +
+                "IP address and information about ad interactions to show and measure ads. In the EEA, UK, " +
+                "Switzerland and other places where the law requires it, the app asks for your consent first through " +
+                "Google's consent tool, and you can change your choice at any time under \"Ad privacy choices\" on the " +
+                "Pro screen. Read ")
+            a(href = "https://policies.google.com/technologies/partner-sites") { +"how Google uses data from apps that use its services" }
+            +". Pro users see no ads."
+        }
+        h2 { +"Purchases" }
+        p {
+            +("MonitoRate Pro is bought through Google Play. Google handles payment details, and we only learn whether " +
+                "your Google account owns Pro. See the ")
+            a(href = "https://policies.google.com/privacy") { +"Google Privacy Policy" }
+            +"."
+        }
+        h2 { +"Links to other services" }
+        p {
+            +("The true-cost calculator can open a provider's website, such as Wise. Some of these links are referral " +
+                "links, which may earn us a fee if you sign up. They never change the ranking. Those sites have their " +
+                "own privacy policies.")
+        }
+        h2 { +"Notifications" }
+        p {
+            +("If you set a rate alert or the daily rate, the app checks rates in the background on your phone and " +
+                "shows a notification. Nothing is sent to us.")
+        }
+        h2 { +"This website" }
+        p { +"This website uses no cookies, no analytics and no trackers. It is hosted on GitHub Pages, which keeps standard server logs." }
+        h2 { +"Children" }
+        p { +"MonitoRate is not directed at children under 13." }
+        h2 { +"Contact" }
+        p { +"Questions about privacy: use the developer contact email on the app's Google Play page." }
+    }
+}
