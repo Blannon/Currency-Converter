@@ -41,7 +41,7 @@
       var afterFees = (amount - (x.fixedFeeUsd || 0) * usdFrom) * (1 - (x.percentFee || 0) / 100);
       var converted = afterFees * r * (1 - (x.fxMarkupPercent || 0) / 100);
       var received = Math.max(0, converted - (x.lastMileFeeUsd || 0) * usdTo);
-      return { name: x.name, received: received, lost: (ideal - received) / ideal * 100 };
+      return { id: x.id, name: x.name, received: received, lost: (ideal - received) / ideal * 100 };
     }).sort(function (a, b) { return b.received - a.received; });
   }
 
@@ -115,6 +115,14 @@
         var fill = h("span"); fill.style.setProperty("--kept", Math.max(0, 100 - r.lost).toFixed(1) + "%"); bar.append(fill);
         li.append(top, h("div", "r-amt", to + " " + fmt(r.received, to)), bar,
           h("div", "r-lost", "You lose " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
+        var link = D.links && D.links[r.id];
+        if (i === 0 && link) {
+          var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", "Open " + link.name);
+          btn.href = link.url; btn.target = "_blank"; btn.rel = link.referral ? "sponsored noopener" : "noopener";
+          go.append(btn);
+          if (link.referral) go.append(h("span", "r-note", "Partner link. We may earn a fee; the ranking is never paid."));
+          li.append(go);
+        }
         list.append(li);
       });
     }

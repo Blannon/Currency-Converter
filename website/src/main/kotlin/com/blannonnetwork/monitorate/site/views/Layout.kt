@@ -2,6 +2,7 @@ package com.blannonnetwork.monitorate.site.views
 
 import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.PartnerLink
 import com.blannonnetwork.monitorate.site.content.Route
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Rates
@@ -40,12 +41,14 @@ data class PageMeta(
     val description: String,
     val jsonLd: List<String> = emptyList(),
     val indexable: Boolean = true,
+    val image: String? = null,
+    val type: String = "website",
 )
 
 /** The page shell: head, metadata, navigation and footer. All CSS is inlined; one small deferred script. */
 class Layout(private val site: SiteProperties, private val css: String) {
 
-    fun page(meta: PageMeta, rates: Rates, content: BODY.() -> Unit): String = "<!DOCTYPE html>" +
+    fun page(meta: PageMeta, rates: Rates, links: Map<String, PartnerLink> = emptyMap(), content: BODY.() -> Unit): String = "<!DOCTYPE html>" +
         createHTML(prettyPrint = false).html {
             lang = "en"
             head { headTags(meta) }
@@ -56,7 +59,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                 siteFooter(rateLine(rates))
                 script(type = "application/json") {
                     id = "mr-data"
-                    unsafe { +clientData(rates) }
+                    unsafe { +clientData(rates, links) }
                 }
                 script(src = site.href("assets/site.js")) { defer = true }
             }
@@ -74,17 +77,18 @@ class Layout(private val site: SiteProperties, private val css: String) {
         link(rel = "icon", href = site.href("favicon.svg"), type = "image/svg+xml")
         link(rel = "apple-touch-icon", href = site.href("icon-192.png"))
         link(rel = "manifest", href = site.href("site.webmanifest"))
+        link(rel = "alternate", href = site.href("blog/feed.xml"), type = "application/rss+xml") { attributes["title"] = "MonitoRate blog" }
         link(rel = "preload", href = site.href("assets/fonts/space-grotesk.woff2")) {
             attributes["as"] = "font"
             attributes["type"] = "font/woff2"
             attributes["crossorigin"] = ""
         }
-        meta { attributes["property"] = "og:type"; content = "website" }
+        meta { attributes["property"] = "og:type"; content = meta.type }
         meta { attributes["property"] = "og:site_name"; content = "MonitoRate" }
         meta { attributes["property"] = "og:title"; content = meta.title }
         meta { attributes["property"] = "og:description"; content = meta.description }
         meta { attributes["property"] = "og:url"; content = site.url(meta.path) }
-        meta { attributes["property"] = "og:image"; content = site.url("og.png") }
+        meta { attributes["property"] = "og:image"; content = meta.image ?: site.url("og.png") }
         meta { attributes["property"] = "og:image:width"; content = "1200" }
         meta { attributes["property"] = "og:image:height"; content = "630" }
         meta { attributes["property"] = "og:image:alt"; content = "MonitoRate: know what you really get" }
@@ -113,6 +117,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                         li { a(href = site.href("#true-cost")) { +"True cost" } }
                         li { a(href = site.href("#features")) { +"Features" } }
                         li { a(href = site.href("#pro")) { +"Pro" } }
+                        li { a(href = site.href("blog/")) { +"Blog" } }
                         li { a(href = site.href("#faq")) { +"FAQ" } }
                     }
                 }
@@ -139,6 +144,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     attributes["aria-label"] = "Footer"
                     ul {
                         li { a(href = site.playUrl) { +"Google Play" } }
+                        li { a(href = site.href("blog/")) { +"Blog" } }
                         li { a(href = site.href("privacy.html")) { +"Privacy policy" } }
                         li { a(href = "https://github.com/Blannon/Currency-Converter") { +"Source on GitHub" } }
                     }
@@ -158,10 +164,19 @@ class Layout(private val site: SiteProperties, private val css: String) {
             if (r.live) "Mid-market rates from ${r.date}." else "Sample rates shown; the app always uses today's."
 
         /** Rates, currencies and routes for site.js, so the browser runs the same numbers as the page. */
-        fun clientData(r: Rates): String = buildJsonObject {
+        fun clientData(r: Rates, links: Map<String, PartnerLink>): String = buildJsonObject {
             putJsonObject("rates") { r.perUsd.forEach { (k, v) -> put(k, v) } }
             putJsonObject("decimals") { Currencies.all.forEach { put(it.code, it.decimals) } }
             put("routes", RouteBook.json.encodeToJsonElement(ListSerializer(Route.serializer()), RouteBook.catalog.routes))
+            putJsonObject("links") {
+                links.forEach { (id, l) ->
+                    putJsonObject(id) {
+                        put("name", l.name)
+                        put("url", l.url)
+                        put("referral", l.referral)
+                    }
+                }
+            }
         }.toString().replace("</", "<\\/")
 
         /** Reads a classpath text file, stripping CSS comments and extra whitespace. */

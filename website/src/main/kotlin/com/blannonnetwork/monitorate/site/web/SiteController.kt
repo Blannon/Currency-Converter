@@ -1,7 +1,9 @@
 package com.blannonnetwork.monitorate.site.web
 
 import com.blannonnetwork.monitorate.site.SiteProperties
+import com.blannonnetwork.monitorate.site.blog.Blog
 import com.blannonnetwork.monitorate.site.content.Pairs
+import com.blannonnetwork.monitorate.site.content.Partners
 import com.blannonnetwork.monitorate.site.rates.RateService
 import com.blannonnetwork.monitorate.site.views.Layout
 import com.blannonnetwork.monitorate.site.views.Pages
@@ -14,17 +16,18 @@ import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
 
 @RestController
-class SiteController(private val site: SiteProperties, rates: RateService) {
-    private val pages = Pages(site, Layout(site, Layout.minifiedCss("/site.css")), rates::rates)
+class SiteController(private val site: SiteProperties, rates: RateService, private val blog: Blog, partners: Partners) {
+    val pages = Pages(site, Layout(site, Layout.minifiedCss("/site.css")), rates::rates, partners::links)
 
     /** Every public page, in sitemap order. The exporter starts from these and follows links. */
-    val publicPaths: List<String> = listOf("") + Pairs.all.map { it.path } + "privacy.html"
+    fun publicPaths(): List<String> =
+        listOf("") + Pairs.all.map { it.path } + "blog/" + blog.posts().map { it.path } + "privacy.html"
 
     private fun html(body: String, status: HttpStatus = HttpStatus.OK) =
         ResponseEntity.status(status).contentType(MediaType("text", "html", Charsets.UTF_8)).body(body)
 
     @GetMapping("/")
-    fun home() = html(pages.home())
+    fun home() = html(pages.home(blog.posts().take(3)))
 
     @GetMapping("/{slug:[a-z]{3}-to-[a-z]{3}}/")
     fun pair(@PathVariable slug: String): ResponseEntity<String> =
@@ -39,7 +42,7 @@ class SiteController(private val site: SiteProperties, rates: RateService) {
     @GetMapping("/sitemap.xml", produces = ["application/xml"])
     fun sitemap(): String {
         val today = LocalDate.now()
-        val urls = publicPaths.joinToString("") { p ->
+        val urls = publicPaths().joinToString("") { p ->
             val priority = when {
                 p.isEmpty() -> "1.0"
                 p.endsWith("/") -> "0.8"

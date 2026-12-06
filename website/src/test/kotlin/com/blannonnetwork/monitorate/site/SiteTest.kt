@@ -1,5 +1,6 @@
 package com.blannonnetwork.monitorate.site
 
+import com.blannonnetwork.monitorate.site.blog.Blog
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
@@ -21,7 +22,11 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     private fun page(path: String): String =
         mvc.get(path).andExpect { status { isOk() } }.andReturn().response.contentAsString
 
-    private val pages = listOf("/", "/privacy.html", "/404.html") + Pairs.all.map { "/${it.path}" }
+    @Autowired
+    private lateinit var blog: Blog
+
+    private val pages get() = listOf("/", "/privacy.html", "/404.html", "/blog/") +
+        Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" }
 
     @Test
     fun `every page has one h1, a title, a description and a canonical link`() {
@@ -65,6 +70,19 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         val xml = page("/sitemap.xml")
         assertTrue(xml.contains("<loc>https://blannon.github.io/Currency-Converter/</loc>"))
         Pairs.all.forEach { assertTrue(xml.contains(it.path), it.slug) }
+    }
+
+    @Test
+    fun `blog has the starter posts, an RSS feed and lists them in the sitemap`() {
+        val posts = blog.posts()
+        assertTrue(posts.size >= 2)
+        val feed = page("/blog/feed.xml")
+        val xml = page("/sitemap.xml")
+        posts.forEach {
+            assertTrue(feed.contains(it.path), it.slug)
+            assertTrue(xml.contains(it.path), it.slug)
+        }
+        assertTrue(page("/" + posts.first().path).contains("\"@type\":\"BlogPosting\""))
     }
 
     @Test

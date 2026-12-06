@@ -1,12 +1,14 @@
 package com.blannonnetwork.monitorate.site.views
 
 import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.PartnerLink
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Rates
 import com.blannonnetwork.monitorate.site.content.Scenario
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
+import kotlinx.html.a
 import kotlinx.html.button
 import kotlinx.html.div
 import kotlinx.html.fieldSet
@@ -75,6 +77,7 @@ object Widgets {
         amount: Double,
         idPrefix: String = "tc",
         personal: Boolean = false,
+        links: Map<String, PartnerLink> = emptyMap(),
     ) {
         form(classes = "calc") {
             attributes["data-calc"] = ""
@@ -128,9 +131,22 @@ object Widgets {
                         div("r-lost") {
                             +"You lose ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
                         }
+                        val link = links[r.route.id]
+                        if (i == 0 && link != null) partnerButton(link)
                     }
                 }
             }
+        }
+    }
+
+    /** "Open Wise" on the cheapest route. Referral links are marked sponsored and disclosed next to the button. */
+    fun FlowContent.partnerButton(link: PartnerLink) {
+        div("r-go") {
+            a(href = link.url, classes = "btn btn-deep btn-sm", target = "_blank") {
+                rel = if (link.referral) "sponsored noopener" else "noopener"
+                +"Open ${link.name}"
+            }
+            if (link.referral) span("r-note") { +"Partner link. We may earn a fee; the ranking is never paid." }
         }
     }
 
