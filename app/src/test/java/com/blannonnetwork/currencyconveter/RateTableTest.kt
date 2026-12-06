@@ -100,7 +100,6 @@ class RateTableTest {
         private val flow = MutableStateFlow(table)
         override val rateTable: StateFlow<RateTable?> = flow
 
-        override suspend fun refresh(force: Boolean): Result<RateTable> =
-            flow.value?.let { Result.success(it) } ?: Result.failure(IllegalStateException("offline"))
+        override suspend fun refresh(force: Boolean): Result<RateTable> = flow.value?.let { Result.success(it) } ?: Result.failure(IllegalStateException("offline"))
     }
 }
