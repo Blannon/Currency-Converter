@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.lifecycleScope
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.ads.AdsManager
 import com.blannonnetwork.currencyconveter.ads.bannerAd
@@ -34,6 +35,8 @@ import com.blannonnetwork.currencyconveter.pro.ProRepository
 import com.blannonnetwork.currencyconveter.pro.proDialog
 import com.blannonnetwork.currencyconveter.truecost.rateCheckScreen
 import com.blannonnetwork.currencyconveter.truecost.trueCostScreen
+import com.blannonnetwork.currencyconveter.widget.family.refreshAllWidgets
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
@@ -95,6 +98,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Widgets follow the pair, amount and favorites chosen in the app.
+        lifecycleScope.launch { refreshAllWidgets(applicationContext) }
     }
 
     override fun onResume() {

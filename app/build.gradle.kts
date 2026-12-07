@@ -35,6 +35,14 @@ android {
     }
 
     buildTypes {
+        // Installable next to the Play Store version: different package id, so no signature clash
+        // ("App not installed"). CI uploads this APK for testing.
+        create("preview") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            matchingFallbacks += listOf("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

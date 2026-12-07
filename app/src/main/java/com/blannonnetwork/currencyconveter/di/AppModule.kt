@@ -3,6 +3,7 @@ package com.blannonnetwork.currencyconveter.di
 import com.blannonnetwork.currencyconveter.ads.AdsManager
 import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
+import com.blannonnetwork.currencyconveter.data.RateHistoryStore
 import com.blannonnetwork.currencyconveter.data.RateTableStore
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
 import com.blannonnetwork.currencyconveter.data.UserPrefs
@@ -24,7 +25,8 @@ val appModule =
         single { KtorClientProvider.create() }
 
         single { RateTableStore(File(androidContext().filesDir, "rates.json")) }
-        single<RatesRepository> { RatesRepositoryImpl(get(), get()) }
+        single { RateHistoryStore(File(androidContext().filesDir, "rate_history.json")) }
+        single<RatesRepository> { RatesRepositoryImpl(get(), get(), history = get()) }
         single<ExchangeRepository> { ExchangeRepositoryImpl(get()) }
         single { UserPrefs(androidContext()) }
         single { AlertStore(androidContext()) }
