@@ -2,17 +2,19 @@ package com.blannonnetwork.currencyconveter.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
@@ -21,6 +23,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -29,278 +32,146 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
+import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
+import com.blannonnetwork.currencyconveter.domain.RateTable
+import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.presentation.MainActivity
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs
+import org.koin.core.context.GlobalContext
 import java.util.Locale
+
+/** What one widget shows, worked out from its settings and the stored rate table. */
+data class WidgetData(
+    val from: String,
+    val to: String,
+    val amount: String,
+    val converted: String,
+    val rateLine: String,
+    val change: Double?,
+    val updated: String,
+)
 
 class CurrencyGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
     ) {
-        val glanceManager = androidx.glance.appwidget.GlanceAppWidgetManager(context)
-        val appWidgetId = glanceManager.getAppWidgetId(id)
-        val widgetPrefs = com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs(context)
-
-        val fromCurrency = widgetPrefs.getFrom(appWidgetId)
-        val toCurrency = widgetPrefs.getTo(appWidgetId)
-        val amountStr = widgetPrefs.getAmount(appWidgetId)
-        val isLoading = widgetPrefs.isLoading(appWidgetId)
-
-        var convertedAmount: String
-        var currentlyLoading = isLoading
-
-        try {
-            val amt = amountStr.toDoubleOrNull() ?: 1.0
-
-            if (!isLoading) {
-                widgetPrefs.setLoadingState(appWidgetId, true)
-                currentlyLoading = true
-
-                val result =
-                    withContext(Dispatchers.IO) {
-                        WidgetRepository.convert(fromCurrency, toCurrency, amt)
-                    }
-
-                convertedAmount = String.format(Locale.US, "%.4f", result)
-                widgetPrefs.setLastConversion(appWidgetId, convertedAmount)
-                widgetPrefs.setLoadingState(appWidgetId, false)
-                currentlyLoading = false
-            } else {
-                convertedAmount = widgetPrefs.getLastConvertedAmount(appWidgetId) ?: "Loading..."
-            }
-        } catch (e: Exception) {
-            widgetPrefs.setLoadingState(appWidgetId, false)
-            currentlyLoading = false
-
-            val lastConverted = widgetPrefs.getLastConvertedAmount(appWidgetId)
-            val lastTimestamp = widgetPrefs.getLastConvertedTimestamp(appWidgetId)
-            val isStale = System.currentTimeMillis() - lastTimestamp > 3600000 // 1 hour
-
-            convertedAmount =
-                when {
-                    lastConverted != null && !isStale -> lastConverted
-                    lastConverted != null && isStale -> "$lastConverted*"
-                    else -> "Unavailable"
-                }
-        }
+        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
+        val prefs = WidgetPrefs(context)
+        val ratesRepository = GlobalContext.get().get<RatesRepository>()
 
         provideContent {
-            CurrencyWidgetContent(
-                fromCurrency = fromCurrency,
-                toCurrency = toCurrency,
-                amount = amountStr,
-                convertedAmount = convertedAmount,
-                isLoading = currentlyLoading,
-                hasStaleData = convertedAmount.endsWith("*"),
+            // Re-read the settings whenever Swap/Refresh bump this stamp, and redraw whenever the
+            // stored rates change. Reading them once before provideContent left the buttons dead.
+            currentState(longPreferencesKey(WidgetKeys.STATE_REFRESH_TIME))
+            val table by ratesRepository.rateTable.collectAsState()
+            widgetContent(widgetData(prefs, appWidgetId, table))
+        }
+    }
+
+    companion object {
+        /** Redraws one widget after its settings changed. */
+        suspend fun refresh(
+            context: Context,
+            glanceId: GlanceId,
+        ) {
+            updateAppWidgetState(context, glanceId) { prefs ->
+                prefs[longPreferencesKey(WidgetKeys.STATE_REFRESH_TIME)] = System.currentTimeMillis()
+            }
+            CurrencyGlanceWidget().update(context, glanceId)
+        }
+
+        fun widgetData(
+            prefs: WidgetPrefs,
+            appWidgetId: Int,
+            table: RateTable?,
+        ): WidgetData {
+            val from = prefs.getFrom(appWidgetId)
+            val to = prefs.getTo(appWidgetId)
+            val amountText = prefs.getAmount(appWidgetId)
+            val amount = amountText.toDoubleOrNull() ?: 1.0
+            val converted = table?.convert(from, to, amount)
+            val rate = table?.rate(from, to)
+            return WidgetData(
+                from = from,
+                to = to,
+                amount = ConvertUseCase.formatAmount(amount),
+                converted = converted?.let { ConvertUseCase.formatAmount(it) } ?: "-",
+                rateLine = rate?.let { "1 $from = ${ConvertUseCase.formatRate(it)} $to" } ?: "",
+                change = table?.changePercent(from, to),
+                updated =
+                    table?.updatedAtEpochSec?.takeIf { it > 0 }?.let {
+                        java.text.SimpleDateFormat("d MMM HH:mm", Locale.getDefault()).format(java.util.Date(it * MILLIS))
+                    } ?: "",
             )
         }
+
+        private const val MILLIS = 1000L
     }
 }
 
-@Composable
-private fun CurrencyWidgetContent(
-    fromCurrency: String,
-    toCurrency: String,
-    amount: String,
-    convertedAmount: String,
-    isLoading: Boolean,
-    hasStaleData: Boolean = false,
-) {
-    val white = ColorProvider(day = Color.White, night = Color.White)
-    val dimWhite30 = ColorProvider(day = Color.White.copy(alpha = 0.3f), night = Color.White.copy(alpha = 0.3f))
-    val dimWhite10 = ColorProvider(day = Color.White.copy(alpha = 0.1f), night = Color.White.copy(alpha = 0.1f))
-    val dimBlack20 = ColorProvider(day = Color.Black.copy(alpha = 0.2f), night = Color.Black.copy(alpha = 0.2f))
-    val textGreen = ColorProvider(day = Color(0xFF4CAF50), night = Color(0xFF4CAF50))
-    val textAmber = ColorProvider(day = Color(0xFFFF9800), night = Color(0xFFFF9800))
-    val bg = ColorProvider(day = Color(0xFF1C1C1E), night = Color(0xFF1C1C1E))
+private fun color(value: Long) = ColorProvider(day = Color(value), night = Color(value))
 
+@Composable
+private fun widgetContent(data: WidgetData) {
+    val cream = color(0xFFE8D5C6)
+    val white = color(0xFFFFFFFF)
+    val orange = color(0xFFFF8A3D)
     Column(
         modifier =
             GlanceModifier
                 .fillMaxSize()
-                .background(bg)
-                .cornerRadius(16.dp)
-                .padding(10.dp)
+                .background(color(0xFF1F140C))
+                .cornerRadius(24.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp)
                 .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = LocalContext.current.getString(com.blannonnetwork.currencyconveter.R.string.currency_converter),
-                style =
-                    TextStyle(
-                        color = white,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
+                "MONITORATE",
+                style = TextStyle(color = orange, fontSize = 11.sp, fontWeight = FontWeight.Bold),
                 modifier = GlanceModifier.defaultWeight(),
             )
-
             Text(
-                text = LocalContext.current.getString(com.blannonnetwork.currencyconveter.R.string.refresh),
-                style =
-                    TextStyle(
-                        color = white,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                modifier =
-                    GlanceModifier
-                        .padding(end = 8.dp)
-                        .clickable(actionRunCallback<RefreshAction>()),
+                "⇅",
+                style = TextStyle(color = white, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                modifier = GlanceModifier.padding(horizontal = 8.dp).clickable(actionRunCallback<SwapAction>()),
+            )
+            Text(
+                "↻",
+                style = TextStyle(color = white, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                modifier = GlanceModifier.padding(start = 8.dp).clickable(actionRunCallback<RefreshAction>()),
             )
         }
-
-        Spacer(modifier = GlanceModifier.height(12.dp))
-
-        Row(
-            modifier =
-                GlanceModifier
-                    .fillMaxWidth()
-                    .background(dimWhite10)
-                    .cornerRadius(8.dp)
-                    .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = fromCurrency,
-                style =
-                    TextStyle(
-                        color = white,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                modifier =
-                    GlanceModifier
-                        .background(dimBlack20)
-                        .cornerRadius(4.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
-            Spacer(modifier = GlanceModifier.width(8.dp))
-            Text(
-                text = amount,
-                style =
-                    TextStyle(
-                        color = white,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-            )
-        }
-
-        Spacer(modifier = GlanceModifier.height(8.dp))
-
+        Spacer(GlanceModifier.height(4.dp))
+        Text("${data.amount} ${data.from} =", style = TextStyle(color = cream, fontSize = 13.sp))
         Text(
-            text = LocalContext.current.getString(com.blannonnetwork.currencyconveter.R.string.swap),
-            style =
-                TextStyle(
-                    color = white,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-            modifier =
-                GlanceModifier
-                    .padding(2.dp)
-                    .clickable(actionRunCallback<SwapAction>()),
+            "${data.converted} ${data.to}",
+            style = TextStyle(color = white, fontSize = 24.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1,
         )
-
-        Spacer(modifier = GlanceModifier.height(8.dp))
-
-        Row(
-            modifier =
-                GlanceModifier
-                    .fillMaxWidth()
-                    .background(dimWhite10)
-                    .cornerRadius(8.dp)
-                    .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = toCurrency,
-                style =
-                    TextStyle(
-                        color = white,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                modifier =
-                    GlanceModifier
-                        .background(dimBlack20)
-                        .cornerRadius(4.dp)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
-
-            Spacer(modifier = GlanceModifier.width(8.dp))
-
-            Text(
-                text =
-                    when {
-                        isLoading -> LocalContext.current.getString(com.blannonnetwork.currencyconveter.R.string.loading)
-                        convertedAmount == "Unavailable" -> "Unavailable"
-                        else -> convertedAmount.replace("*", "")
-                    },
-                style =
-                    TextStyle(
-                        color =
-                            when {
-                                isLoading -> white
-                                convertedAmount == "Unavailable" -> textAmber
-                                hasStaleData -> textAmber
-                                else -> textGreen
-                            },
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-            )
+        Row(modifier = GlanceModifier.fillMaxWidth()) {
+            Text(data.rateLine, style = TextStyle(color = cream, fontSize = 11.sp), modifier = GlanceModifier.defaultWeight(), maxLines = 1)
+            data.change?.let { change ->
+                Text(
+                    RateCheckWorker.formatChange(change),
+                    style =
+                        TextStyle(
+                            color = color(if (change < 0) 0xFFFF8A80 else 0xFF7FD483),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                )
+            }
         }
-
-        Spacer(modifier = GlanceModifier.height(6.dp))
-        if (hasStaleData) {
-            Text(
-                text = "* Recent Rate",
-                style =
-                    TextStyle(
-                        color = ColorProvider(day = Color.White.copy(alpha = 0.6f), night = Color.White.copy(alpha = 0.6f)),
-                        fontSize = 9.sp,
-                    ),
-            )
+        if (data.updated.isNotEmpty()) {
+            Text("updated ${data.updated}", style = TextStyle(color = cream, fontSize = 10.sp), maxLines = 1)
         }
-        Text(
-            text =
-                LocalContext.current.getString(
-                    com.blannonnetwork.currencyconveter.R.string.last_updated,
-                    java.text.SimpleDateFormat("dd MMM yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date()),
-                ),
-            style =
-                TextStyle(
-                    color = ColorProvider(day = Color.White.copy(alpha = 0.7f), night = Color.White.copy(alpha = 0.7f)),
-                    fontSize = 10.sp,
-                ),
-        )
-
-        Spacer(modifier = GlanceModifier.height(2.dp))
-
-        Text(
-            text = LocalContext.current.getString(com.blannonnetwork.currencyconveter.R.string.tap_to_open_app),
-            style =
-                TextStyle(
-                    color = ColorProvider(day = Color.White.copy(alpha = 0.7f), night = Color.White.copy(alpha = 0.7f)),
-                    fontSize = 10.sp,
-                ),
-        )
     }
 }
 
@@ -310,16 +181,9 @@ class RefreshAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        val glanceManager = androidx.glance.appwidget.GlanceAppWidgetManager(context)
-        val appWidgetId = glanceManager.getAppWidgetId(glanceId)
-        val widgetPrefs = com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs(context)
-
-        widgetPrefs.setLoadingState(appWidgetId, false)
-
-        updateAppWidgetState(context, glanceId) { prefs ->
-            prefs[longPreferencesKey(WidgetKeys.STATE_REFRESH_TIME)] = System.currentTimeMillis()
-        }
-        CurrencyGlanceWidget().update(context, glanceId)
+        // Downloads only if the provider has published newer rates; the widget redraws from the table.
+        GlobalContext.get().get<RatesRepository>().refresh(force = true)
+        CurrencyGlanceWidget.refresh(context, glanceId)
     }
 }
 
@@ -329,18 +193,10 @@ class SwapAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        val glanceManager = androidx.glance.appwidget.GlanceAppWidgetManager(context)
-        val appWidgetId = glanceManager.getAppWidgetId(glanceId)
-        val prefs = com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs(context)
-
-        val from = prefs.getFrom(appWidgetId)
-        val to = prefs.getTo(appWidgetId)
-
-        // Swap currencies and clear cache to force refresh
-        prefs.setConfig(appWidgetId, to, from, prefs.getAmount(appWidgetId))
-        prefs.setLoadingState(appWidgetId, false)
-
-        CurrencyGlanceWidget().update(context, glanceId)
+        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        val prefs = WidgetPrefs(context)
+        prefs.setConfig(appWidgetId, prefs.getTo(appWidgetId), prefs.getFrom(appWidgetId), prefs.getAmount(appWidgetId))
+        CurrencyGlanceWidget.refresh(context, glanceId)
     }
 }
 

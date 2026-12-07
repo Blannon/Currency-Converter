@@ -1,28 +1,43 @@
 package com.blannonnetwork.currencyconveter.di
 
-import com.blannonnetwork.currencyconveter.BuildConfig
+import com.blannonnetwork.currencyconveter.ads.AdsManager
+import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
+import com.blannonnetwork.currencyconveter.data.RateTableStore
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
+import com.blannonnetwork.currencyconveter.data.UserPrefs
+import com.blannonnetwork.currencyconveter.data.network.KtorClientProvider
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.ExchangeRepository
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.presentation.ExchangeViewModel
-import org.koin.core.module.dsl.singleOf
+import com.blannonnetwork.currencyconveter.pro.ProRepository
+import com.blannonnetwork.currencyconveter.truecost.RoutesRepository
+import com.blannonnetwork.currencyconveter.truecost.ToolsViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
-import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.io.File
 
 val appModule =
     module {
+        single { KtorClientProvider.create() }
 
-        single { ApiConfig(baseUrl = "https://v6.exchangerate-api.com/v6", apiKey = com.blannonnetwork.currencyconveter.BuildConfig.API_KEY) }
-
-        single { com.blannonnetwork.currencyconveter.data.network.KtorClientProvider.create() }
-
-        singleOf(::ExchangeRepositoryImpl).bind<ExchangeRepository>()
-        singleOf(::RatesRepositoryImpl).bind<RatesRepository>()
+        single { RateTableStore(File(androidContext().filesDir, "rates.json")) }
+        single<RatesRepository> { RatesRepositoryImpl(get(), get()) }
+        single<ExchangeRepository> { ExchangeRepositoryImpl(get()) }
+        single { UserPrefs(androidContext()) }
+        single { AlertStore(androidContext()) }
+        single { ProRepository(androidContext()) }
+        single { AdsManager(androidContext()) }
+        single {
+            RoutesRepository(get(), File(androidContext().filesDir, "routes.json")) {
+                androidContext().assets.open("routes.json").bufferedReader().use { it.readText() }
+            }
+        }
 
         single { ConvertUseCase(get()) }
 
-        viewModel { ExchangeViewModel(get(), get()) }
+        viewModel { ExchangeViewModel(get(), get(), get(), get(), get()) }
+        viewModel { ToolsViewModel(get(), get(), get()) }
     }

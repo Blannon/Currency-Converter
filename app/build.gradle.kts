@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
@@ -20,19 +18,19 @@ android {
         applicationId = "com.blannonnetwork.currencyconveter"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+
+        // AdMob ids are public, not secrets. Google's test ids are used until real ones are set
+        // in gradle.properties (ADMOB_APP_ID, ADMOB_BANNER_ID). Never click your own live ads.
+        val admobAppId = (project.findProperty("ADMOB_APP_ID") as String?) ?: "ca-app-pub-3940256099942544~3347511713"
+        val admobBannerId = (project.findProperty("ADMOB_BANNER_ID") as String?) ?: "ca-app-pub-3940256099942544/9214589741"
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
-        }
-    }
-    val localProperties = Properties()
-    val localPropertiesFile = File(rootDir, "secret.properties")
-    if (localPropertiesFile.exists() && localPropertiesFile.isFile) {
-        localPropertiesFile.inputStream().use {
-            localProperties.load(it)
         }
     }
 
@@ -42,19 +40,6 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
-            )
-            buildConfigField(
-                "String",
-                "EXCHANGE_RATE_API_KEY",
-                "\"${localProperties.getProperty("EXCHANGE_RATE_API_KEY") ?: ""}\"",
-            )
-        }
-
-        debug {
-            buildConfigField(
-                "String",
-                "API_KEY",
-                "\"${localProperties.getProperty("API_KEY") ?: ""}\"",
             )
         }
     }
@@ -75,21 +60,13 @@ kotlin {
 ktlint {
     android.set(true)
     outputColorName.set("RED")
-    additionalEditorconfig.set(
-        mapOf(
-            "ktlint_standard_function-naming" to "disabled",
-            "ktlint_standard_parameter-list-wrapping" to "disabled",
-            "ktlint_standard_argument-list-wrapping" to "disabled",
-            "ktlint_standard_max-line-length" to "disabled",
-        ),
-    )
 }
 
 detekt {
     buildUponDefaultConfig = true
     allRules = false
-    config.setFrom(files("${rootDir}\\detekt.yml"))
-    baseline = file("${rootDir}\\detekt-baseline.xml")
+    config.setFrom(files("$rootDir/detekt.yml"))
+    baseline = file("$rootDir/detekt-baseline.xml")
 }
 
 dependencies {
@@ -107,6 +84,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.compose.material3)
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -126,6 +104,15 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
+//    WorkManager (background rate checks)
+    implementation(libs.androidx.work.runtime.ktx)
+
+    // Google Play Billing for MonitoRate Pro
+    implementation(libs.billing)
+
+    // One banner ad for free users, with Google's free consent tool (GDPR/US states)
+    implementation(libs.play.services.ads)
+    implementation(libs.ump)
 //    glance
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)

@@ -5,235 +5,220 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.blannonnetwork.currencyconveter.alerts.AlertStore
+import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
+import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
-import com.blannonnetwork.currencyconveter.domain.ExchangeRepository
+import com.blannonnetwork.currencyconveter.domain.Currency
+import com.blannonnetwork.currencyconveter.domain.RateTable
+import com.blannonnetwork.currencyconveter.domain.RatesRepository
+import com.blannonnetwork.currencyconveter.pro.ProLimits
+import com.blannonnetwork.currencyconveter.pro.ProRepository
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class ExchangeViewModel(
     private val convertUseCase: ConvertUseCase,
-    private val exchangeRepository: ExchangeRepository,
+    private val ratesRepository: RatesRepository,
+    private val userPrefs: UserPrefs,
+    private val alertStore: AlertStore,
+    private val proRepository: ProRepository,
 ) : ViewModel() {
-    var state by mutableStateOf(ExchangeState())
+    var state by mutableStateOf(
+        ExchangeState(
+            favoriteCurrencies = userPrefs.favorites ?: ExchangeState().favoriteCurrencies,
+            amount = userPrefs.amount ?: "",
+            alerts = alertStore.alerts(),
+            isLoading = true,
+        ),
+    )
         private set
 
     private var conversionJob: Job? = null
 
     init {
-        loadCurrencies()
+        viewModelScope.launch {
+            ratesRepository.rateTable.filterNotNull().collect { onRateTable(it) }
+        }
+        viewModelScope.launch {
+            proRepository.isPro.collect { isPro ->
+                state = state.copy(isPro = isPro, alertLimit = ProLimits.maxAlerts(isPro))
+            }
+        }
+        refreshRates(force = false)
     }
 
-    private fun loadCurrencies() {
-        viewModelScope.launch {
-            try {
-                val currencies = exchangeRepository.getAllCurrencies()
-                // Set defaults based on device country (fallback USD -> EUR)
-                val country = java.util.Locale.getDefault().country
-                val countryToCurrency =
-                    mapOf(
-                        "US" to "USD", "GB" to "GBP", "EU" to "EUR", "DE" to "EUR", "FR" to "EUR",
-                        "IT" to "EUR", "ES" to "EUR", "NL" to "EUR", "BE" to "EUR", "IE" to "EUR",
-                        "PT" to "EUR", "AT" to "EUR", "FI" to "EUR", "GR" to "EUR", "SK" to "EUR",
-                        "SI" to "EUR", "EE" to "EUR", "LV" to "EUR", "LT" to "EUR", "CY" to "EUR",
-                        "MT" to "EUR", "LU" to "EUR",
-                        "CA" to "CAD", "AU" to "AUD", "NZ" to "NZD", "JP" to "JPY", "CN" to "CNY",
-                        "IN" to "INR", "RU" to "RUB", "BR" to "BRL", "ZA" to "ZAR", "MX" to "MXN",
-                        "CH" to "CHF", "SE" to "SEK", "NO" to "NOK", "DK" to "DKK", "PL" to "PLN",
-                    )
-                val detectedFromCode = countryToCurrency[country] ?: "USD"
-                val defaultFrom = currencies.firstOrNull { it.code == detectedFromCode } ?: currencies.firstOrNull { it.code == "USD" } ?: currencies.first()
-                val defaultTo = currencies.firstOrNull { it.code == "EUR" } ?: currencies.getOrElse(1) { currencies.first() }
-
-                state =
-                    state.copy(
-                        allCurrencies = currencies,
-                        from = defaultFrom,
-                        to = defaultTo,
-                        isLoading = false,
-                    )
-
-                // Now we can safely convert if there's an amount
-                if (state.amount.isNotBlank()) {
-                    debouncedConvert()
-                }
-            } catch (e: Exception) {
-                state =
-                    state.copy(
-                        allCurrencies = emptyList(),
-                        error = "Failed to load currencies: ${e.message}",
-                        isLoading = false,
-                    )
+    private fun onRateTable(table: RateTable) {
+        val currencies =
+            if (state.allCurrencies.map { it.code }.toSet() == table.currencyCodes) {
+                state.allCurrencies
+            } else {
+                ExchangeRepositoryImpl.currenciesFor(table.currencyCodes)
             }
+        val (defaultFrom, defaultTo) = defaultPair(currencies)
+        // Save the starting pair so the other tabs use the same currencies.
+        if (userPrefs.fromCode == null) userPrefs.fromCode = (state.from.takeIf { it.code.isNotEmpty() } ?: defaultFrom).code
+        if (userPrefs.toCode == null) userPrefs.toCode = (state.to.takeIf { it.code.isNotEmpty() } ?: defaultTo).code
+        state =
+            state.copy(
+                allCurrencies = currencies,
+                from = state.from.takeIf { it.code.isNotEmpty() } ?: defaultFrom,
+                to = state.to.takeIf { it.code.isNotEmpty() } ?: defaultTo,
+                ratesUpdatedAtEpochSec = table.updatedAtEpochSec,
+                isLoading = false,
+                error = null,
+            )
+        convert()
+    }
+
+    private fun defaultPair(currencies: List<Currency>): Pair<Currency, Currency> {
+        fun find(code: String?) = code?.let { c -> currencies.firstOrNull { it.code == c } }
+        val localCode = localCurrencyCode()
+        val from = find(userPrefs.fromCode) ?: find(localCode) ?: find("USD") ?: currencies.first()
+        val fallbackTo = if (from.code == "USD") "EUR" else "USD"
+        val to = find(userPrefs.toCode) ?: find(fallbackTo) ?: currencies.getOrElse(1) { currencies.first() }
+        return from to to
+    }
+
+    private fun refreshRates(force: Boolean) {
+        viewModelScope.launch {
+            val result = ratesRepository.refresh(force)
+            state =
+                if (result.isSuccess) {
+                    state.copy(isOffline = false, isLoading = false)
+                } else if (ratesRepository.rateTable.value != null) {
+                    state.copy(isOffline = true, isLoading = false, refreshFailures = state.refreshFailures + if (force) 1 else 0)
+                } else {
+                    state.copy(
+                        isOffline = true,
+                        isLoading = false,
+                        refreshFailures = state.refreshFailures + if (force) 1 else 0,
+                        error = "Couldn't download exchange rates. Connect to the internet once and MonitoRate will work offline after that.",
+                    )
+                }
         }
     }
 
     fun onAction(action: ExchangeAction) {
         when (action) {
-            ExchangeAction.Clear -> {
-                state =
-                    state.copy(
-                        amount = "",
-                        result = "",
-                    )
-                // Cancel any pending conversion
-                conversionJob?.cancel()
+            ExchangeAction.Clear, ExchangeAction.Delete, is ExchangeAction.Input, is ExchangeAction.SetAmount -> onAmountAction(action)
+            is ExchangeAction.SelectedFrom -> state.allCurrencies.getOrNull(action.index)?.let { setPair(it, state.to) }
+            is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(state.from, it) }
+            ExchangeAction.Swap -> setPair(state.to, state.from)
+            ExchangeAction.RefreshRates -> {
+                state = state.copy(alerts = alertStore.alerts(), isLoading = true)
+                refreshRates(force = true)
             }
-            ExchangeAction.Delete -> {
-                if (state.amount.isBlank()) return
-                state =
-                    state.copy(
-                        amount = state.amount.dropLast(1),
-                    )
-                debouncedConvert()
-            }
-            is ExchangeAction.Input -> {
-                // Only allow a single decimal point and max 2 fraction digits
-                val candidate = state.amount + action.value
-                val pattern = Regex("^(\\d{0,9})(?:\\.(\\d{0,2}))?$")
-                if (pattern.matches(candidate)) {
-                    state = state.copy(amount = candidate)
-                    debouncedConvert()
-                }
-            }
-            is ExchangeAction.SelectedFrom -> {
-                if (action.index in state.allCurrencies.indices) {
-                    state =
-                        state.copy(
-                            from = state.allCurrencies[action.index],
-                        )
-                    debouncedConvert()
-                }
-            }
-            is ExchangeAction.SelectedTo -> {
-                if (action.index in state.allCurrencies.indices) {
-                    state =
-                        state.copy(
-                            to = state.allCurrencies[action.index],
-                        )
-                    debouncedConvert()
-                }
-            }
-            is ExchangeAction.SetAmount -> {
-                val pattern = Regex("^(\\d{0,9})(?:\\.(\\d{0,2}))?$")
-                if (action.amount.isEmpty() || pattern.matches(action.amount)) {
-                    state = state.copy(amount = action.amount)
-                    debouncedConvert()
-                }
-            }
-            is ExchangeAction.ToggleFavorite -> {
-                val currentFavorites = state.favoriteCurrencies.toMutableList()
-                if (currentFavorites.contains(action.currencyCode)) {
-                    currentFavorites.remove(action.currencyCode)
-                } else {
-                    if (currentFavorites.size < 8) { // Limit to 8 favorites
-                        currentFavorites.add(action.currencyCode)
-                    }
-                }
-                state = state.copy(favoriteCurrencies = currentFavorites)
-                updateQuickAccessRates()
-            }
+            is ExchangeAction.AddAlert, is ExchangeAction.RemoveAlert, ExchangeAction.ToggleDailyRate -> onAlertAction(action)
+            is ExchangeAction.ToggleFavorite -> toggleFavorite(action.currencyCode)
             is ExchangeAction.ReorderFavorites -> {
                 state = state.copy(favoriteCurrencies = action.newOrder)
+                userPrefs.favorites = action.newOrder
             }
         }
     }
 
-    private fun updateQuickAccessRates() {
-        if (state.amount.isEmpty() || state.amount.toDoubleOrNull() == null) return
-
-        viewModelScope.launch {
-            val amount = state.amount.toDoubleOrNull() ?: return@launch
-            try {
-                // Single call to Latest endpoint for base currency
-                // Limit API requests to avoid overuse; compute top favorites only
-                val limitedFavorites = state.favoriteCurrencies.take(5)
-                val temp = mutableMapOf<String, String>()
-                for (code in limitedFavorites) {
-                    val res = convertUseCase(state.from.code, code, state.amount)
-                    temp[code] = res.getOrElse { "Error" }
-                }
-                state = state.copy(quickAccessRates = temp)
-            } catch (e: Exception) {
-                // keep previous if fails
+    private fun onAmountAction(action: ExchangeAction) {
+        val newAmount =
+            when (action) {
+                ExchangeAction.Clear -> ""
+                ExchangeAction.Delete -> state.amount.dropLast(1)
+                is ExchangeAction.Input -> (state.amount + action.value).takeIf { AMOUNT_PATTERN.matches(it) }
+                is ExchangeAction.SetAmount -> action.amount.takeIf { it.isEmpty() || AMOUNT_PATTERN.matches(it) }
+                else -> null
             }
-        }
+        newAmount?.let { setAmount(it) }
     }
 
-    private fun debouncedConvert() {
-        // Cancel previous conversion job
+    private fun setPair(
+        from: Currency,
+        to: Currency,
+    ) {
+        state = state.copy(from = from, to = to)
+        userPrefs.fromCode = from.code
+        userPrefs.toCode = to.code
+        convert()
+    }
+
+    private fun onAlertAction(action: ExchangeAction) {
+        when (action) {
+            is ExchangeAction.AddAlert -> {
+                val target = action.target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+                if (target != null) alertStore.add(state.from.code, state.to.code, target, action.above, state.alertLimit)
+            }
+            is ExchangeAction.RemoveAlert -> alertStore.remove(listOf(action.id))
+            ExchangeAction.ToggleDailyRate -> {
+                val pair = pairKey
+                alertStore.dailyPair = if (alertStore.dailyPair == pair) null else pair
+                alertStore.lastDailyUpdateEpochSec = 0
+            }
+            else -> Unit
+        }
+        state = state.copy(alerts = alertStore.alerts(), dailyEnabledForPair = alertStore.dailyPair == pairKey)
+    }
+
+    private fun toggleFavorite(code: String) {
+        val favorites = state.favoriteCurrencies.toMutableList()
+        if (!favorites.remove(code) && favorites.size < MAX_FAVORITES) {
+            favorites.add(code)
+        }
+        state = state.copy(favoriteCurrencies = favorites)
+        userPrefs.favorites = favorites
+        convert()
+    }
+
+    private fun setAmount(amount: String) {
+        state = state.copy(amount = amount)
+        userPrefs.amount = amount
+        convert()
+    }
+
+    /** Conversion is local (no network), so it runs on every change without debouncing. */
+    private fun convert() {
         conversionJob?.cancel()
-
-        // Only convert if we have valid data
-        if (state.allCurrencies.isEmpty() || state.amount.isEmpty()) return
-
-        // Start new conversion job with delay
+        val table = ratesRepository.rateTable.value ?: return
+        val snapshot = state
+        if (snapshot.from.code.isEmpty() || snapshot.to.code.isEmpty()) return
+        val rate = table.rate(snapshot.from.code, snapshot.to.code)
+        val change = table.changePercent(snapshot.from.code, snapshot.to.code)
         conversionJob =
             viewModelScope.launch {
-                delay(500) // Wait 500ms before making API call
-                convert()
-            }
-    }
-
-    private fun convert() {
-        // Only convert if we have valid currencies and amount
-        if (state.allCurrencies.isEmpty() || state.amount.isEmpty()) return
-
-        viewModelScope.launch {
-            state =
-                state.copy(
-                    isLoading = true,
-                    error = null,
-                )
-
-            try {
                 val result =
-                    convertUseCase(
-                        fromCurrency = state.from.code,
-                        toCurrency = state.to.code,
-                        amount = state.amount,
-                    )
-                result.fold(
-                    onSuccess = { value ->
-                        state = state.copy(result = value)
-                    },
-                    onFailure = { error ->
-                        state = state.copy(error = mapError(error))
-                    },
-                )
-            } catch (e: Exception) {
+                    convertUseCase(snapshot.from.code, snapshot.to.code, snapshot.amount)
+                        .getOrElse { "" }
+                val amountValue = snapshot.amount.toDoubleOrNull() ?: 1.0
+                val changes = snapshot.favoriteCurrencies.associateWith { code -> table.changePercent(snapshot.from.code, code) }
+                val quick =
+                    snapshot.favoriteCurrencies.associateWith { code ->
+                        table.convert(snapshot.from.code, code, amountValue)
+                            ?.let { ConvertUseCase.formatAmount(it) } ?: ""
+                    }
                 state =
                     state.copy(
-                        error = "Conversion failed: ${e.message}",
-                    )
-            } finally {
-                state =
-                    state.copy(
-                        isLoading = false,
+                        result = result,
+                        rate = rate,
+                        changePercent = change,
+                        quickAccessRates = quick,
+                        quickAccessChanges = changes,
+                        dailyEnabledForPair = alertStore.dailyPair == pairKey,
                     )
             }
-        }
     }
 
-    private fun mapError(error: Throwable): String {
-        return when (error) {
-            is com.blannonnetwork.currencyconveter.data.network.ApiErrorException -> {
-                when (error.errorType) {
-                    "unsupported-code" -> "Unsupported currency code. Please select a valid ISO 4217 code."
-                    "malformed-request" -> "Malformed request. Please try again."
-                    "invalid-key" -> "Invalid API key. Please verify your key."
-                    "inactive-account" -> "Inactive account. Please confirm your email."
-                    "quota-reached" -> "API quota reached. Try again later."
-                    else -> "API error: ${error.errorType}"
-                }
-            }
-            is java.io.IOException -> "Network error. Check your connection."
-            is io.ktor.client.plugins.ServerResponseException -> "Server error. Please try again later."
-            is io.ktor.client.plugins.ClientRequestException -> {
-                val status = error.response.status.value
-                if (status == 429) "Too many requests. Please slow down." else "Request error ($status)."
-            }
-            else -> "Unexpected error: ${error.message ?: "Unknown"}"
-        }
+    private val pairKey: String get() = "${state.from.code}:${state.to.code}"
+
+    private companion object {
+        val AMOUNT_PATTERN = Regex("^(\\d{0,9})(?:\\.(\\d{0,2}))?$")
+        const val MAX_FAVORITES = 8
     }
 }
+
+/** The currency of the phone's region (e.g. KES in Kenya), if known. */
+private fun localCurrencyCode(): String? =
+    try {
+        java.util.Currency.getInstance(Locale.getDefault()).currencyCode
+    } catch (ignored: IllegalArgumentException) {
+        null
+    }

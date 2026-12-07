@@ -1,0 +1,17 @@
+{
+  "checked": "2026-12-06",
+  "routes": [
+    {"id": "wise_receive", "name": "Wise account to bank, then PesaLink", "scenario": "RECEIVE", "fxMarkupPercent": 0.6, "lastMileFeeUsd": 0.15, "note": "Estimate: Wise conversion fee", "partnerUrl": "https://wise.com"},
+    {"id": "payoneer_receive", "name": "Payoneer to bank or M-Pesa", "scenario": "RECEIVE", "fxMarkupPercent": 2.0, "note": "Estimate: withdrawal conversion above mid-market", "partnerUrl": "https://www.payoneer.com"},
+    {"id": "bank_wire_receive", "name": "Direct bank wire (SWIFT)", "scenario": "RECEIVE", "fixedFeeUsd": 15.0, "fxMarkupPercent": 2.5, "note": "Estimate: intermediary fee plus bank spread"},
+    {"id": "paypal_receive", "name": "PayPal to bank", "scenario": "RECEIVE", "fixedFeeUsd": 0.30, "percentFee": 4.4, "fxMarkupPercent": 3.5, "note": "Estimate: international commercial fee plus conversion", "partnerUrl": "https://www.paypal.com"},
+    {"id": "wise_send", "name": "Wise", "scenario": "SEND", "percentFee": 0.6, "note": "Estimate", "partnerUrl": "https://wise.com"},
+    {"id": "worldremit_send", "name": "WorldRemit", "scenario": "SEND", "fixedFeeUsd": 2.99, "fxMarkupPercent": 1.5, "note": "Estimate", "partnerUrl": "https://www.worldremit.com"},
+    {"id": "bank_wire_send", "name": "Bank wire (SWIFT)", "scenario": "SEND", "fixedFeeUsd": 30.0, "fxMarkupPercent": 3.0, "note": "Estimate"},
+    {"id": "card_abroad", "name": "Pay by card in local currency", "scenario": "TRAVEL", "fxMarkupPercent": 3.0, "note": "Estimate: typical foreign transaction fee; 0% on travel cards"},
+    {"id": "city_bureau", "name": "City exchange bureau", "scenario": "TRAVEL", "fxMarkupPercent": 3.0, "note": "Estimate"},
+    {"id": "atm_abroad", "name": "ATM withdrawal abroad", "scenario": "TRAVEL", "fixedFeeUsd": 3.0, "fxMarkupPercent": 3.0, "note": "Estimate: ATM fee plus card FX fee"},
+    {"id": "card_home_currency", "name": "Card, paying in your home currency", "scenario": "TRAVEL", "fxMarkupPercent": 6.0, "note": "Estimate: dynamic currency conversion"},
+    {"id": "airport_bureau", "name": "Airport exchange bureau", "scenario": "TRAVEL", "fxMarkupPercent": 10.0, "note": "Estimate"}
+  ]
+}

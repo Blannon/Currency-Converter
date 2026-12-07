@@ -45,6 +45,8 @@ import kotlinx.coroutines.launch
 class GlanceWidgetConfigActivity : ComponentActivity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
+    // The config screen must always close cleanly (RESULT_CANCELED) on any failure.
+    @Suppress("TooGenericExceptionCaught")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -102,18 +104,13 @@ class GlanceWidgetConfigActivity : ComponentActivity() {
         toCurrency: String,
         amount: String,
     ) {
-        try {
-            val widgetPrefs = com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs(this)
-            widgetPrefs.setConfig(appWidgetId, fromCurrency, toCurrency, amount)
-            widgetPrefs.setLoadingState(appWidgetId, false)
-
-            Log.d("GlanceWidgetConfig", "Widget preferences saved successfully")
-        } catch (e: Exception) {
-            Log.e("GlanceWidgetConfig", "Error saving widget config", e)
-            throw e
-        }
+        val widgetPrefs = com.blannonnetwork.currencyconveter.widget.data.WidgetPrefs(this)
+        widgetPrefs.setConfig(appWidgetId, fromCurrency, toCurrency, amount)
+        widgetPrefs.setLoadingState(appWidgetId, false)
+        Log.d("GlanceWidgetConfig", "Widget preferences saved successfully")
     }
 
+    @Suppress("TooGenericExceptionCaught") // Same reason as onCreate.
     private fun updateGlanceWidget() {
         lifecycleScope.launch {
             try {
@@ -123,14 +120,14 @@ class GlanceWidgetConfigActivity : ComponentActivity() {
                     glanceIds.firstOrNull { gid ->
                         try {
                             glanceManager.getAppWidgetId(gid) == appWidgetId
-                        } catch (e: Exception) {
+                        } catch (ignored: IllegalArgumentException) {
                             false
                         }
                     }
 
                 if (glanceId != null) {
                     Log.d("GlanceWidgetConfig", "Updating Glance widget with ID: $glanceId")
-                    CurrencyGlanceWidget().update(this@GlanceWidgetConfigActivity, glanceId)
+                    CurrencyGlanceWidget.refresh(this@GlanceWidgetConfigActivity, glanceId)
                 } else {
                     Log.w("GlanceWidgetConfig", "Could not find matching Glance ID for app widget ID: $appWidgetId")
                 }

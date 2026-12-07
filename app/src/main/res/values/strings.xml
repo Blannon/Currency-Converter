@@ -9,6 +9,98 @@
     <string name="eur">EUR</string>
     <string name="add_currency">Add currency</string>
     <string name="mid_market_rates">Mid-market rates</string>
+    <string name="rates_attribution">Rates by Exchange Rate API</string>
+    <string name="offline_suffix">" (offline)"</string>
     <string name="loading_currencies">Loading currencies...</string>
     <string name="last_updated">Last updated: %1$s</string>
+    <string name="channel_alerts">Rate alerts</string>
+    <string name="channel_daily">Daily rate</string>
+    <string name="alert_rose">rose above</string>
+    <string name="alert_fell">fell below</string>
+    <string name="alert_body">Now 1 %1$s = %2$s %3$s. Tap to open MonitoRate.</string>
+    <string name="daily_title">Today\'s %1$s/%2$s rate</string>
+    <string name="alerts_title">Rate alerts</string>
+    <string name="alerts_empty">No alerts yet. Get a notification when a rate hits your target, no account needed.</string>
+    <string name="alert_when">Alert me when 1 %1$s is</string>
+    <string name="alert_above">Above</string>
+    <string name="alert_below">Below</string>
+    <string name="alert_target_hint">Target rate in %1$s</string>
+    <string name="alert_add">Add alert</string>
+    <string name="alert_limit">You can have up to %1$d alerts.</string>
+    <string name="alert_delete">Delete alert</string>
+    <string name="daily_toggle">Daily %1$s/%2$s rate notification</string>
+    <string name="notifications_denied">Notifications are off for MonitoRate. Turn them on in Settings to get alerts.</string>
+    <string name="tab_convert">Convert</string>
+    <string name="tab_true_cost">True cost</string>
+    <string name="tab_check">Check a rate</string>
+    <string name="true_cost_title">What you really get</string>
+    <string name="scenario_receive">Get paid</string>
+    <string name="scenario_send">Send money</string>
+    <string name="scenario_travel">Travel cash</string>
+    <string name="true_cost_amount">Amount in %1$s</string>
+    <string name="true_cost_mid">Mid-market: %1$s %2$s, the most you could get</string>
+    <string name="true_cost_checked">Cheapest first · fee estimates checked %1$s</string>
+    <string name="true_cost_best">BEST</string>
+    <string name="true_cost_lose">you lose %1$s%%</string>
+    <string name="true_cost_open">Open %1$s</string>
+    <string name="true_cost_partner_note">May be a partner link. The ranking is never paid for.</string>
+    <string name="true_cost_disclaimer">Fees are estimates and change often. Check the provider before you send.</string>
+    <string name="check_title">Check a rate</string>
+    <string name="check_pair">Home currency %1$s, local currency %2$s. Change them on the Convert tab.</string>
+    <string name="check_card_heading">Card machine: pay in %1$s or %2$s?</string>
+    <string name="check_card_local">Price in %1$s</string>
+    <string name="check_card_offered">Amount the machine offers in %1$s</string>
+    <string name="check_pay_local">Pay in %1$s</string>
+    <string name="check_pay_home">Paying in %1$s is fine</string>
+    <string name="check_card_body">Markup %1$s%%. Difference %2$s %3$s. Fair price %2$s %4$s.</string>
+    <string name="check_board_heading">Exchange board or bank rate</string>
+    <string name="check_board_label">Their rate: 1 %1$s = ? %2$s</string>
+    <string name="check_board_fair">Fair rate (%1$s%% below mid-market)</string>
+    <string name="check_board_high">High markup: %1$s%% below mid-market</string>
+    <string name="check_board_body">Mid-market today: 1 %1$s = %2$s %3$s</string>
+    <!-- Pro -->
+    <string name="close">Close</string>
+    <string name="pro_title">MonitoRate Pro</string>
+    <string name="pro_pitch">Keep MonitoRate independent and get a cleaner, more powerful app.</string>
+    <string name="pro_active">You\'re Pro. Thank you for supporting MonitoRate!</string>
+    <string name="pro_manage">Manage subscription in Google Play</string>
+    <string name="pro_benefit_ads">No ads</string>
+    <string name="pro_benefit_alerts">Up to 25 rate alerts (free: 3)</string>
+    <string name="pro_benefit_support">Support an independent developer</string>
+    <string name="pro_benefit_free_tools">True cost and rate checks stay free for everyone</string>
+    <string name="pro_unavailable">Pro isn\'t available right now. Check your connection and that Google Play is signed in, then try again.</string>
+    <string name="pro_plan_yearly">Yearly</string>
+    <string name="pro_plan_monthly">Monthly</string>
+    <string name="pro_plan_lifetime">Lifetime</string>
+    <string name="pro_best_value">BEST VALUE</string>
+    <string name="pro_price_year">%1$s a year</string>
+    <string name="pro_price_month">%1$s a month</string>
+    <string name="pro_price_once">%1$s once, yours for good</string>
+    <string name="pro_trial">%1$d days free, then charged automatically</string>
+    <string name="pro_start_trial">Start %1$d-day free trial</string>
+    <string name="pro_continue">Continue</string>
+    <string name="pro_fine_print">Subscriptions renew automatically until you cancel. Cancel anytime in Google Play. No weekly plans, no hidden fees.</string>
+    <string name="pro_restore">Restore purchases</string>
+    <string name="ads_privacy">Ad privacy choices</string>
+    <string name="pro_get">Get Pro</string>
+    <string name="alert_limit_free">The free version allows %1$d alerts. Pro allows up to %2$d.</string>
+    <!-- Convert screen -->
+    <string name="refresh_failed">Couldn\'t get new rates. Showing saved rates.</string>
+    <string name="status_no_rates">No rates yet</string>
+    <string name="status_online">Rates updated %1$s · works offline</string>
+    <string name="status_offline">Offline · rates from %1$s · tap to retry</string>
+    <string name="no_rates_title">Let\'s get today\'s rates</string>
+    <string name="no_rates_body">MonitoRate needs the internet once to download rates. After that it works offline.</string>
+    <string name="retry">Try again</string>
+    <string name="today">today</string>
+    <string name="select_currency">Choose currency</string>
+    <string name="add_widget">Add widget</string>
+    <string name="teaser_label">WHAT YOU REALLY GET</string>
+    <string name="teaser_body">Compare fees and find the cheapest way to send or get paid</string>
+    <string name="favorites_header">Favorites · %1$s %2$s</string>
+    <string name="edit_favorites">Add</string>
+    <string name="widget_preview_brand" translatable="false">MONITORATE</string>
+    <string name="widget_preview_from" translatable="false">100 USD =</string>
+    <string name="widget_preview_to" translatable="false">12,940 KES</string>
+    <string name="widget_preview_rate" translatable="false">1 USD = 129.40 KES</string>
 </resources>

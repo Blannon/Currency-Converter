@@ -9,11 +9,21 @@ sealed interface ExchangeAction {
 
     data object Delete : ExchangeAction
 
+    data object Swap : ExchangeAction
+
+    data object RefreshRates : ExchangeAction
+
     data class SelectedFrom(val index: Int) : ExchangeAction
 
     data class SelectedTo(val index: Int) : ExchangeAction
 
     data class ToggleFavorite(val currencyCode: String) : ExchangeAction
+
+    data class AddAlert(val target: String, val above: Boolean) : ExchangeAction
+
+    data class RemoveAlert(val id: Long) : ExchangeAction
+
+    data object ToggleDailyRate : ExchangeAction
 
     data class ReorderFavorites(val newOrder: List<String>) : ExchangeAction
 }
