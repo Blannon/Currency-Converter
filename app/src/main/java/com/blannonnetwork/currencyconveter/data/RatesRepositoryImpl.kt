@@ -36,6 +36,7 @@ class RatesRepositoryImpl(
     private val clock: () -> Long = System::currentTimeMillis,
     private val minFetchIntervalMs: Long = MIN_FETCH_INTERVAL_MS,
     private val minFallbackCurrencies: Int = MIN_FALLBACK_CURRENCIES,
+    private val history: RateHistoryStore? = null,
 ) : RatesRepository {
     private val mutex = Mutex()
     private val _rateTable = MutableStateFlow(store.read())
@@ -55,7 +56,10 @@ class RatesRepositoryImpl(
             try {
                 val downloaded = withContext(Dispatchers.IO) { download(now) }
                 val table = downloaded.copy(previousRates = previousRatesFor(current, downloaded))
-                withContext(Dispatchers.IO) { store.write(table) }
+                withContext(Dispatchers.IO) {
+                    store.write(table)
+                    history?.record(table)
+                }
                 _rateTable.value = table
                 Result.success(table)
             } catch (e: Exception) {

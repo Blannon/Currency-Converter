@@ -103,4 +103,22 @@
     <string name="widget_preview_from" translatable="false">100 USD =</string>
     <string name="widget_preview_to" translatable="false">12,940 KES</string>
     <string name="widget_preview_rate" translatable="false">1 USD = 129.40 KES</string>
+    <!-- Widget family -->
+    <string name="widget_quick_label">Quick convert</string>
+    <string name="widget_quick_desc">Your amount converted in one line, with a swap button.</string>
+    <string name="widget_pair_label">Rate tile</string>
+    <string name="widget_pair_desc">Today\'s rate and change for your pair, and your alert target.</string>
+    <string name="widget_trend_label">Rate and trend</string>
+    <string name="widget_trend_desc">Converter with a 7-day trend, Swap and Refresh.</string>
+    <string name="widget_favorites_label">Favorites</string>
+    <string name="widget_favorites_desc">Your amount in all your favorite currencies.</string>
+    <string name="widget_custom_label">Converter (choose pair)</string>
+    <string name="widget_preview_m" translatable="false">M</string>
+    <string name="widget_preview_change" translatable="false">▲0.31%</string>
+    <string name="widget_preview_pair" translatable="false">USD → KES</string>
+    <string name="widget_preview_rate_only" translatable="false">129.40</string>
+    <string name="widget_preview_change_today">▲0.31% today</string>
+    <string name="widget_preview_alert">Alert at 131.00</string>
+    <string name="widget_preview_actions">⇅  Swap        ↻  Refresh</string>
+    <string name="widget_preview_fav_header">100 USD in your favorites</string>
 </resources>

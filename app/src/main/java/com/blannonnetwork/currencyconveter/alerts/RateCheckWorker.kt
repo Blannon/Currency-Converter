@@ -1,7 +1,6 @@
 package com.blannonnetwork.currencyconveter.alerts
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -13,7 +12,7 @@ import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.domain.AlertChecker
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
-import com.blannonnetwork.currencyconveter.widget.CurrencyGlanceWidget
+import com.blannonnetwork.currencyconveter.widget.family.refreshAllWidgets
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.Locale
@@ -49,7 +48,7 @@ class RateCheckWorker(
 
         postDailyRate(table)
 
-        CurrencyGlanceWidget().updateAll(applicationContext)
+        refreshAllWidgets(applicationContext)
         return Result.success()
     }
 

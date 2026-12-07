@@ -68,6 +68,15 @@ jobs:
           ./gradlew assembleDebug
           echo "apk_path=app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_OUTPUT
 
+      - name: Build Preview APK (installs next to the Play version)
+        run: ./gradlew assemblePreview
+
+      - name: Upload Preview APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: MonitoRate-preview.apk
+          path: app/build/outputs/apk/preview/app-preview.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:

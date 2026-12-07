@@ -29,8 +29,53 @@
             </intent-filter>
         </activity>
         <receiver
+            android:name=".widget.family.QuickConvertWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_quick_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.family.PairTileWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pair_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pair_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.family.TrendWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_trend_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_trend_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.family.FavoritesWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_favorites_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favorites_info" />
+        </receiver>
+        <receiver
             android:name=".widget.CurrencyWidgetReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/widget_custom_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
 <!--                new-->
