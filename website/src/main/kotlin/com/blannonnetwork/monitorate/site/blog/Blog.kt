@@ -88,5 +88,12 @@ class Blog(private val site: SiteProperties) {
     }
 
     private fun fixImagePaths(html: String) =
-        Regex("""<img src="([^"]+)"""").replace(html) { m -> """<img loading="lazy" src="${imageUrl(m.groupValues[1])}"""" }
+        Regex("""<img src="([^"]+)"""").replace(fixLinks(html)) { m -> """<img loading="lazy" src="${imageUrl(m.groupValues[1])}"""" }
+
+    /**
+     * Posts link to site pages from the root, such as `[100 USD to JPY](/usd-to-jpy/100/)`, so writers never
+     * need to know the base path. The static export fails the build if any of these pages doesn't exist.
+     */
+    private fun fixLinks(html: String) =
+        Regex("""<a href="/(?!/)([^"]*)"""").replace(html) { m -> """<a href="${site.href(m.groupValues[1])}"""" }
 }
