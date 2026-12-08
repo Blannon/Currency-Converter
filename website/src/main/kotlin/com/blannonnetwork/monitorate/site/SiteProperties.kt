@@ -13,6 +13,8 @@ data class SiteProperties(
     val contentDir: String = "content",
     /** Google Analytics 4 measurement id (G-XXXXXXX). Empty: no analytics script at all. */
     val analyticsId: String = "",
+    /** Microsoft Clarity project id (heatmaps and session recordings). Empty: no Clarity script. */
+    val clarityId: String = "",
     /** Google Search Console "HTML tag" verification code (the content value only). */
     val googleVerification: String = "",
     /** Bing Webmaster Tools verification code (msvalidate.01). */
