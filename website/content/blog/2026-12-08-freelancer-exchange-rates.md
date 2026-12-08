@@ -16,6 +16,10 @@ When a client pays you 500 dollars, it usually passes through up to three deduct
 2. **A transfer or withdrawal fee**, flat or percentage.
 3. **A currency conversion markup**, built into the rate you get when dollars become naira, rupees, shillings or pesos. On some services this is 3 to 4% or more, and it's easy to miss because it isn't listed as a fee.
 
+## A real example: Kenya
+
+With a mid-market rate of 130 shillings per dollar, a **3% conversion margin** leaves you about 126. That's exactly PayPal's published 3.0% spread for receiving and converting in Africa, or Safaricom's 3% conversion fee on PayPal-to-M-Pesa withdrawals. A bank buying rate about 5% below mid-market leaves you about 123. [See the full breakdown with sources](/blog/why-paypal-rate-is-lower/).
+
 ## Compare against the real rate
 
 The rate Google shows is the mid-market rate. Use it as the benchmark and compare what actually lands:

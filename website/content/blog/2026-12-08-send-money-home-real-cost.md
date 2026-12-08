@@ -15,6 +15,8 @@ Millions of people send part of every paycheque home: from the UK to Kenya, from
 
 The only fair comparison is **how much arrives** at the other end for the same amount sent.
 
+A 3% margin sounds small, but at a real rate of 130 shillings per dollar it means your family is paid at about 126. [Here's how that works, with the providers' published terms](/blog/why-paypal-rate-is-lower/).
+
 ## A quick example
 
 Sending 300 pounds to Kenya, three common ways can land very different amounts in shillings, because one charges a fee and a small markup, one charges no fee but a larger markup, and a bank wire charges both. MonitoRate's true-cost calculator ranks them for today's rate: [300 GBP to KES compared](/gbp-to-kes/).

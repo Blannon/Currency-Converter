@@ -31,6 +31,8 @@ These are typical estimates for a $500 payment converted to shillings. Fees chan
 
 On $500, the gap between the best and the worst route is often **KES 4,000 or more**. Over a year of monthly payments, that's a month's rent.
 
+Why PayPal pays around 126 when the rate is 130: [the 3% conversion margin, explained with sources](/blog/why-paypal-rate-is-lower/).
+
 ## How to check your own numbers
 
 1. Open MonitoRate and go to **What you really get**.
