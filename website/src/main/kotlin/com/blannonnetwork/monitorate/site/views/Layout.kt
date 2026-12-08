@@ -167,7 +167,6 @@ class Layout(private val site: SiteProperties, private val css: String) {
                         li { a(href = site.playUrl) { +"Google Play" } }
                         li { a(href = site.href("blog/")) { +"Blog" } }
                         li { a(href = site.href("privacy.html")) { +"Privacy policy" } }
-                        li { a(href = "https://github.com/Blannon/Currency-Converter") { +"Source on GitHub" } }
                     }
                 }
                 p("muted small") {
