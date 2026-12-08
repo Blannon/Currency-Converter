@@ -52,6 +52,26 @@ or affiliate links in Pages CMS under **Referral links** (or in `website/content
 the button opens the provider's normal site. Referral buttons are marked `rel="sponsored"` and disclosed next to
 the button. They never change the ranking.
 
+## Search pages (how the site ranks)
+
+Every pair in `content/Markets.kt` gets a page such as `/usd-to-kes/`, plus one page per common amount, such as
+`/usd-to-kes/100/`, so searches like "100 usd to ksh" or "500 aed to inr" land on a page that answers them in the
+title, the heading and the first line. About 3,000 pages are built daily with fresh rates and listed in
+`sitemap.xml`. Add a pair to `Markets.kt` to get its pages; amounts depend on the currency's size.
+
+## Analytics and Google Search Console (free)
+
+Set these in `src/main/resources/application.properties` (they are public values, safe to commit):
+
+- `site.analytics-id=G-XXXXXXX`: Google Analytics 4. Tracks page views plus `true_cost`, `convert`,
+  `choose_currency`, `card_check`, `play_store_click` and `partner_click` events. Consent Mode keeps analytics
+  cookies off in the EEA, UK and Switzerland, and advertising signals off everywhere. The footer and privacy
+  policy update themselves when an id is set.
+- `site.google-verification=...`: the code from Search Console's "HTML tag" method.
+- `site.bing-verification=...`: the code from Bing Webmaster Tools.
+
+After deploying, submit `https://blannon.github.io/Currency-Converter/sitemap.xml` in Search Console.
+
 ## Custom domain later
 
 Set `site.origin` to the domain and `site.base-path` to empty in `application.properties`.

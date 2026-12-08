@@ -3,7 +3,8 @@ package com.blannonnetwork.monitorate.site.views
 import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.blog.Post
 import com.blannonnetwork.monitorate.site.content.Currencies
-import com.blannonnetwork.monitorate.site.content.Pair
+import com.blannonnetwork.monitorate.site.content.Market
+import com.blannonnetwork.monitorate.site.content.Markets
 import com.blannonnetwork.monitorate.site.content.PartnerLink
 import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
@@ -18,6 +19,7 @@ import kotlinx.html.article
 import kotlinx.html.details
 import kotlinx.html.div
 import kotlinx.html.em
+import kotlinx.html.form
 import kotlinx.html.h1
 import kotlinx.html.h2
 import kotlinx.html.h3
@@ -64,6 +66,13 @@ object Pro {
 }
 
 data class Faq(val q: String, val a: String)
+
+/** Currencies people mostly send money from, and those they mostly send it to: decides the default comparison. */
+private val SENDERS = setOf("USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "AED", "SAR", "QAR", "KWD", "SGD", "SEK", "NOK", "DKK", "JPY", "HKD")
+private val RECEIVERS = setOf(
+    "KES", "UGX", "TZS", "RWF", "ETB", "NGN", "GHS", "ZAR", "EGP", "MAD", "INR", "PKR", "BDT", "NPR", "LKR",
+    "PHP", "IDR", "VND", "MXN", "BRL", "COP", "TRY",
+)
 
 /** Every page of the site. */
 class Pages(
@@ -124,7 +133,7 @@ class Pages(
             title = "MonitoRate: currency converter that shows what you really get",
             description = "Free offline currency converter for Android. See what really arrives after fees and hidden " +
                 "exchange-rate markups, check card machines and set rate alerts.",
-            jsonLd = listOf(appLd(), faqLd(), orgLd()),
+            jsonLd = listOf(appLd(), faqListLd(faqs), orgLd()),
         )
         return layout.page(meta, r, links()) {
             main {
@@ -138,7 +147,7 @@ class Pages(
                 pro()
                 if (latest.isNotEmpty()) blogTeaser(latest)
                 faq()
-                pairLinks(null)
+                pairLinks()
                 finalCta()
             }
         }
@@ -462,14 +471,14 @@ class Pages(
         }
     }
 
-    private fun FlowContent.pairLinks(current: Pair?) {
+    private fun FlowContent.pairLinks() {
         section("sec pairs-sec") {
             div("wrap") {
                 h2("h3") { +"Popular conversions" }
                 nav {
                     attributes["aria-label"] = "Popular conversions"
                     ul("pairs") {
-                        Pairs.all.filter { it != current }.forEach { p ->
+                        Pairs.all.forEach { p ->
                             li {
                                 a(href = site.href(p.path)) {
                                     strong { +"${p.from} → ${p.to}" }
@@ -477,6 +486,14 @@ class Pages(
                                 }
                             }
                         }
+                    }
+                    ul("chips") {
+                        listOf("USD" to "KES", "USD" to "INR", "GBP" to "INR", "EUR" to "USD", "AED" to "INR", "USD" to "NGN", "USD" to "PHP", "GBP" to "KES")
+                            .forEach { (f, t) ->
+                                val m = Market(f, t)
+                                li { a(href = site.href(m.amountPath(100))) { +"100 $f to $t" } }
+                            }
+                        li { a(href = site.href("currencies/")) { +"All ${Currencies.all.size} currencies" } }
                     }
                 }
             }
@@ -636,23 +653,46 @@ class Pages(
         },
     )
 
-    // ---------- Pair pages ----------
+    // ---------- Pair and amount pages ----------
 
-    fun pair(p: Pair): String {
+    private fun scenarioFor(m: Market): Scenario = m.story?.scenario ?: when {
+        m.from in SENDERS && m.to in RECEIVERS -> Scenario.SEND
+        else -> Scenario.TRAVEL
+    }
+
+    private fun money(amount: Double, code: String) = "${Currencies.format(amount, code)} $code"
+
+    private fun count(amount: Long) = "%,d".format(Locale.US, amount)
+
+    /** Picks the first title that fits in a search result. */
+    private fun fit(vararg titles: String) = titles.firstOrNull { it.length <= 62 } ?: titles.last()
+
+    private fun clip(text: String) = if (text.length <= 160) text else text.take(157).substringBeforeLast(' ') + "…"
+
+    fun market(m: Market): String {
         val r = rates()
-        val rate = r.rate(p.from, p.to)
-        val fromName = Currencies[p.from].name
-        val toName = Currencies[p.to].name
-        val results = RouteBook.compare(p.amount, p.from, p.to, p.scenario, r)
-        val best = results.first()
-        val worst = results.last()
+        val rate = r.rate(m.from, m.to)
+        val f = Currencies[m.from]
+        val t = Currencies[m.to]
+        val story = m.story
+        val sc = scenarioFor(m)
+        val sample = story?.amount ?: Markets.amounts(m.from).let { it[it.size / 2].toDouble() }
+        val day = if (r.live) r.date else "today"
         val meta = PageMeta(
-            path = p.path,
-            title = "${p.from} to ${p.to}: what you really get after fees | MonitoRate",
-            description = "Convert $fromName to $toName at the real mid-market rate" +
-                (if (r.live) " (1 ${p.from} = ${Currencies.rate(rate)} ${p.to} on ${r.date})" else "") +
-                " and compare what arrives through each route after fees and hidden markups.",
-            jsonLd = listOf(breadcrumbLd(p)),
+            path = m.path,
+            title = fit(
+                "${m.from} to ${m.to}: convert ${f.plural} to ${t.plural} | MonitoRate",
+                "${m.from} to ${m.to}: convert ${f.plural} to ${t.plural}",
+                "${m.from} to ${m.to} exchange rate today | MonitoRate",
+            ),
+            description = clip(
+                "1 ${m.from} = ${Currencies.rate(rate)} ${m.to} ($day). Convert ${f.plural} to ${t.plural} at the " +
+                    "real mid-market rate and see what you really get after fees.",
+            ),
+            jsonLd = listOf(
+                crumbsLd(listOf("MonitoRate" to site.url(), "${m.from} to ${m.to}" to site.url(m.path))),
+                faqListLd(marketFaqs(m, r)),
+            ),
         )
         return layout.page(meta, r, links()) {
             main {
@@ -663,61 +703,324 @@ class Pages(
                             attributes["aria-label"] = "Breadcrumb"
                             a(href = site.href()) { +"MonitoRate" }
                             span { +" / " }
-                            span { +"${p.from} to ${p.to}" }
+                            a(href = site.href("currencies/")) { +"Currencies" }
+                            span { +" / " }
+                            span { +"${m.from} to ${m.to}" }
                         }
-                        p("pill") { span("dot") {}; +p.who }
+                        if (story != null) p("pill") { span("dot") {}; +story.who }
                         h1 {
-                            +"${p.from} to ${p.to}: what you "
-                            em { +"really" }
-                            +" get."
+                            +"${m.from} to ${m.to}: ${f.name} to ${t.name}"
                         }
-                        p("lead") { +p.intro }
-                        div("rate-card") {
-                            div {
-                                span("rc-label") { +"Mid-market rate" }
-                                strong("rc-rate") { +"1 ${p.from} = ${Currencies.rate(rate)} ${p.to}" }
-                                span("rc-sub") { +"1 ${p.to} = ${Currencies.rate(1 / rate)} ${p.from} · ${if (r.live) r.date else "sample rate"}" }
-                            }
-                            div("rc-gap") {
-                                span("rc-label") { +"On ${"%,.0f".format(Locale.US, p.amount)} ${p.from}, best vs worst route" }
-                                strong { +"${p.to} ${"%,.0f".format(Locale.US, best.received - worst.received)}" }
-                            }
+                        p("lead") {
+                            +(story?.intro ?: ("Today's real exchange rate from ${f.plural} to ${t.plural}, what common " +
+                                "amounts are worth, and what actually arrives once banks, cards and transfer services take their cut."))
                         }
+                        rateCard(m, r, sample, sc)
+                        quickConvert(m, rate)
+                        amountChips(m, r)
                     }
                 }
-                trueCostSection(r, p.scenario, p.from, p.to, p.amount, h = "Compare every route for ${p.from} to ${p.to}")
+                trueCostSection(r, sc, m.from, m.to, sample, h = "What you really get for ${m.from} to ${m.to}")
                 section("sec") {
                     div("wrap two") {
                         div {
-                            h2("h3") { +"${p.from} to ${p.to} at the real rate" }
-                            conversionTable(p.from, p.to, rate)
+                            h2("h3") { +"${m.from} to ${m.to} at the real rate" }
+                            conversionTable(m, rate)
                         }
                         div {
-                            h2("h3") { +"${p.to} to ${p.from} at the real rate" }
-                            conversionTable(p.to, p.from, 1 / rate)
+                            h2("h3") { +"${m.to} to ${m.from} at the real rate" }
+                            conversionTable(m.reverse, 1 / rate)
                         }
                     }
                     p("fine center") { +"${rateLine(r)} Banks, cards and bureaus add their own markup on top." }
                 }
-                cardSection(r)
-                pairLinks(p)
+                faqBlock(marketFaqs(m, r))
+                if (story != null) cardSection(r)
+                relatedLinks(m)
                 finalCta()
             }
         }
     }
 
-    private fun FlowContent.conversionTable(from: String, to: String, rate: Double) {
-        val amounts = if (rate > 20) listOf(1.0, 5.0, 10.0, 50.0, 100.0, 500.0, 1000.0) else listOf(1.0, 10.0, 100.0, 1000.0, 10_000.0, 50_000.0, 100_000.0)
+    fun amount(m: Market, amount: Long): String {
+        val r = rates()
+        val rate = r.rate(m.from, m.to)
+        val f = Currencies[m.from]
+        val t = Currencies[m.to]
+        val value = amount * rate
+        val sc = scenarioFor(m)
+        val day = if (r.live) r.date else "today"
+        val n = count(amount)
+        val routes = RouteBook.compare(amount.toDouble(), m.from, m.to, sc, r)
+        val meta = PageMeta(
+            path = m.amountPath(amount),
+            title = fit(
+                "$n ${m.from} to ${m.to}: $n ${f.plural} in ${t.plural}",
+                "$n ${m.from} to ${m.to} today: ${f.plural} in ${t.plural}",
+                "$n ${m.from} to ${m.to} today | MonitoRate",
+            ),
+            description = clip(
+                "$n ${m.from} = ${money(value, m.to)} at the mid-market rate ($day). See what $n ${f.plural} " +
+                    "really become in ${t.plural} after bank, card and transfer fees.",
+            ),
+            jsonLd = listOf(
+                crumbsLd(
+                    listOf(
+                        "MonitoRate" to site.url(),
+                        "${m.from} to ${m.to}" to site.url(m.path),
+                        "$n ${m.from}" to site.url(m.amountPath(amount)),
+                    ),
+                ),
+                faqListLd(amountFaqs(m, amount, r, routes)),
+            ),
+        )
+        return layout.page(meta, r, links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        nav("crumbs") {
+                            attributes["aria-label"] = "Breadcrumb"
+                            a(href = site.href()) { +"MonitoRate" }
+                            span { +" / " }
+                            a(href = site.href(m.path)) { +"${m.from} to ${m.to}" }
+                            span { +" / " }
+                            span { +"$n ${m.from}" }
+                        }
+                        h1 { +"$n ${m.from} to ${m.to}" }
+                        div("answer") {
+                            p("answer-big") {
+                                +"$n ${f.plural} = "
+                                strong { +"${Currencies.format(value, m.to)} ${t.plural}" }
+                            }
+                            p("answer-sub") {
+                                +"Mid-market rate ${if (r.live) "on ${r.date}" else "today"}: 1 ${m.from} = ${Currencies.rate(rate)} ${m.to} · "
+                                +"1 ${m.to} = ${Currencies.rate(1 / rate)} ${m.from}"
+                            }
+                        }
+                        if (routes.isNotEmpty()) {
+                            p("lead") {
+                                +("That is the most anyone could get. Through the ways people usually ${verb(sc)}, " +
+                                    "$n ${m.from} becomes between ${money(routes.last().received, m.to)} and " +
+                                    "${money(routes.first().received, m.to)}. The difference is fees and the markup hidden in the rate.")
+                            }
+                        }
+                        quickConvert(m, rate, amount.toDouble())
+                        amountChips(m, r, current = amount)
+                    }
+                }
+                trueCostSection(r, sc, m.from, m.to, amount.toDouble(), h = "Where your $n ${m.from} goes furthest")
+                faqBlock(amountFaqs(m, amount, r, routes))
+                relatedLinks(m)
+                finalCta()
+            }
+        }
+    }
+
+    /** Every pair, grouped by the currency you start with: one crawlable hub for all of them. */
+    fun currencies(): String {
+        val meta = PageMeta(
+            path = "currencies/",
+            title = "Currency converter for ${Currencies.all.size} currencies | MonitoRate",
+            description = "Every currency pair MonitoRate covers, from US dollars and euros to shillings, rupees and " +
+                "pesos. Real mid-market rates and what you really get after fees.",
+            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Currencies" to site.url("currencies/")))),
+        )
+        return layout.page(meta, rates(), links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        h1 { +"Convert any of ${Currencies.all.size} currencies" }
+                        p("lead") {
+                            +("Pick a pair for today's real rate, ready answers for common amounts and an honest " +
+                                "comparison of what actually arrives.")
+                        }
+                    }
+                }
+                section("sec") {
+                    div("wrap") {
+                        Markets.all.groupBy { it.from }.toSortedMap(compareBy { Currencies.all.indexOf(Currencies[it]) })
+                            .forEach { (from, list) ->
+                                h2("h3") { +"From ${Currencies[from].plural}" }
+                                ul("chips") {
+                                    list.forEach { m -> li { a(href = site.href(m.path)) { +"${m.from} to ${m.to}" } } }
+                                }
+                            }
+                    }
+                }
+                finalCta()
+            }
+        }
+    }
+
+    private fun verb(sc: Scenario) = when (sc) {
+        Scenario.RECEIVE -> "get paid"
+        Scenario.SEND -> "send money"
+        Scenario.TRAVEL -> "pay abroad"
+    }
+
+    private fun FlowContent.rateCard(m: Market, r: Rates, sample: Double, sc: Scenario) {
+        val rate = r.rate(m.from, m.to)
+        val results = RouteBook.compare(sample, m.from, m.to, sc, r)
+        div("rate-card") {
+            div {
+                span("rc-label") { +"Mid-market rate" }
+                strong("rc-rate") { +"1 ${m.from} = ${Currencies.rate(rate)} ${m.to}" }
+                span("rc-sub") { +"1 ${m.to} = ${Currencies.rate(1 / rate)} ${m.from} · ${if (r.live) r.date else "sample rate"}" }
+            }
+            if (results.size > 1) {
+                div("rc-gap") {
+                    span("rc-label") { +"On ${Currencies.format(sample, m.from).removeSuffix(".00")} ${m.from}, best vs worst route" }
+                    strong { +"${m.to} ${Currencies.format(results.first().received - results.last().received, m.to)}" }
+                }
+            }
+        }
+    }
+
+    /** A plain one-line converter for this pair. Rendered with real numbers; site.js makes it live. */
+    private fun FlowContent.quickConvert(m: Market, rate: Double, amount: Double = 1.0) {
+        form(classes = "quick") {
+            attributes["data-quick"] = ""
+            attributes["data-from"] = m.from
+            attributes["data-to"] = m.to
+            attributes["aria-label"] = "Convert ${m.from} to ${m.to}"
+            label("field field-amount") {
+                span("field-label") { +"Amount in ${m.from}" }
+                input(InputType.text) {
+                    name = "amount"
+                    id = "q-amount"
+                    value = Currencies.format(amount, m.from).removeSuffix(".00").removeSuffix(".000")
+                    attributes["inputmode"] = "decimal"
+                    attributes["autocomplete"] = "off"
+                }
+            }
+            output("quick-out") {
+                attributes["for"] = "q-amount"
+                attributes["data-quick-out"] = ""
+                +"= ${money(amount * rate, m.to)}"
+            }
+        }
+    }
+
+    private fun FlowContent.amountChips(m: Market, r: Rates, current: Long? = null) {
+        nav("amounts") {
+            attributes["aria-label"] = "Common amounts"
+            ul("chips") {
+                Markets.amounts(m.from).filter { it != current }.forEach { a ->
+                    li { a(href = site.href(m.amountPath(a))) { +"${count(a)} ${m.from} to ${m.to}" } }
+                }
+            }
+        }
+    }
+
+    private fun FlowContent.conversionTable(m: Market, rate: Double) {
+        val linked = m in Markets.all
+        val amounts = listOf(1L) + Markets.amounts(m.from)
         table("conv") {
-            thead { tr { th { +from }; th { +to } } }
+            thead { tr { th { +m.from }; th { +m.to } } }
             tbody {
                 amounts.forEach { a ->
                     tr {
-                        td { +Currencies.format(a, from) }
-                        td { +Currencies.format(a * rate, to) }
+                        td {
+                            if (linked && a != 1L) a(href = site.href(m.amountPath(a))) { +Currencies.format(a.toDouble(), m.from) }
+                            else +Currencies.format(a.toDouble(), m.from)
+                        }
+                        td { +Currencies.format(a * rate, m.to) }
                     }
                 }
             }
+        }
+    }
+
+    private fun FlowContent.relatedLinks(m: Market) {
+        section("sec pairs-sec") {
+            div("wrap") {
+                h2("h3") { +"More conversions" }
+                nav {
+                    attributes["aria-label"] = "More conversions"
+                    ul("chips") {
+                        Markets.related(m).forEach { o -> li { a(href = site.href(o.path)) { +"${o.from} to ${o.to}" } } }
+                        li { a(href = site.href("currencies/")) { +"All currencies" } }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun FlowContent.faqBlock(list: List<Faq>) {
+        section("sec") {
+            div("wrap faq-grid") {
+                div("sec-head") {
+                    p("eyebrow") { +"Questions" }
+                    h2 { +"Quick answers." }
+                }
+                div("faq") {
+                    list.forEach { f ->
+                        details {
+                            summary { +f.q }
+                            p { +f.a }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun marketFaqs(m: Market, r: Rates): List<Faq> {
+        val rate = r.rate(m.from, m.to)
+        val f = Currencies[m.from]
+        val t = Currencies[m.to]
+        val hundred = Markets.amounts(m.from).first { it >= 100 }
+        return listOf(
+            Faq(
+                "How much is 1 ${m.from} in ${m.to} today?",
+                "At the mid-market rate${if (r.live) " on ${r.date}" else ""}, 1 ${f.name} is ${money(rate, m.to)}, " +
+                    "and 1 ${t.name} is ${money(1 / rate, m.from)}.",
+            ),
+            Faq(
+                "How much is ${count(hundred)} ${m.from} in ${m.to}?",
+                "${count(hundred)} ${f.plural} is ${money(hundred * rate, m.to)} at the mid-market rate. Banks, cards " +
+                    "and transfer services usually give you less, because they add a markup to the rate.",
+            ),
+            Faq(
+                "Why is the rate I'm offered different?",
+                "This page shows the mid-market rate, the real rate between ${f.plural} and ${t.plural}. Most " +
+                    "providers add 1 to 10% on top, sometimes hidden as \"no fee\". The comparison above shows " +
+                    "what each way of paying really delivers.",
+            ),
+        )
+    }
+
+    private fun amountFaqs(m: Market, amount: Long, r: Rates, routes: List<com.blannonnetwork.monitorate.site.content.RouteResult>): List<Faq> {
+        val rate = r.rate(m.from, m.to)
+        val f = Currencies[m.from]
+        val t = Currencies[m.to]
+        val n = count(amount)
+        return buildList {
+            add(
+                Faq(
+                    "How much is $n ${m.from} in ${m.to}?",
+                    "$n ${f.plural} is ${money(amount * rate, m.to)} at the mid-market rate" +
+                        "${if (r.live) " on ${r.date}" else ""} (1 ${m.from} = ${Currencies.rate(rate)} ${m.to}).",
+                ),
+            )
+            if (routes.isNotEmpty()) {
+                add(
+                    Faq(
+                        "What is the cheapest way to convert $n ${m.from} to ${m.to}?",
+                        "Of the ways we compare, ${routes.first().route.name} leaves the most: about " +
+                            "${money(routes.first().received, m.to)}. ${routes.last().route.name} leaves the least: about " +
+                            "${money(routes.last().received, m.to)}. Fees are estimates, so confirm with the provider.",
+                    ),
+                )
+            }
+            add(
+                Faq(
+                    "How many ${f.plural} is ${Currencies.format(amount * rate, m.to)} ${m.to}?",
+                    "${money(amount * rate, m.to)} is $n ${m.from} at today's mid-market rate, before any fees.",
+                ),
+            )
         }
     }
 
@@ -732,7 +1035,7 @@ class Pages(
         return layout.page(meta, rates(), links()) {
             main("prose-page") {
                 id = "main"
-                article("wrap prose") { Privacy.render(this) }
+                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank()) }
             }
         }
     }
@@ -790,14 +1093,24 @@ class Pages(
         },
     )
 
-    private fun faqLd() = ld(
+    private fun crumbsLd(items: List<kotlin.Pair<String, String>>) = ld(
+        buildJsonObject {
+            put("@context", "https://schema.org")
+            put("@type", "BreadcrumbList")
+            putJsonArray("itemListElement") {
+                items.forEachIndexed { i, (name, url) -> add(crumb(i + 1, name, url)) }
+            }
+        },
+    )
+
+    private fun faqListLd(list: List<Faq>) = ld(
         buildJsonObject {
             put("@context", "https://schema.org")
             put("@type", "FAQPage")
             put(
                 "mainEntity",
                 JsonArray(
-                    faqs.map { f ->
+                    list.map { f ->
                         buildJsonObject {
                             put("@type", "Question")
                             put("name", f.q)
@@ -809,17 +1122,6 @@ class Pages(
                     },
                 ),
             )
-        },
-    )
-
-    private fun breadcrumbLd(p: Pair) = ld(
-        buildJsonObject {
-            put("@context", "https://schema.org")
-            put("@type", "BreadcrumbList")
-            putJsonArray("itemListElement") {
-                add(crumb(1, "MonitoRate", site.url()))
-                add(crumb(2, "${p.from} to ${p.to}", site.url(p.path)))
-            }
         },
     )
 

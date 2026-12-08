@@ -36,7 +36,9 @@ class PwaController(private val site: SiteProperties, private val pages: SiteCon
 
     @GetMapping("/sw.js")
     fun serviceWorker(): ResponseEntity<String> {
-        val precache = (pages.publicPaths() + listOf("404.html", "assets/site.js", "assets/fonts/space-grotesk.woff2", "assets/fonts/inter.woff2", "favicon.svg", "icon-192.png"))
+        // Only the core pages: the thousands of pair and amount pages are cached as they're visited.
+        val core = pages.publicPaths().filter { it.count { c -> c == '/' } <= 1 && !Regex("[a-z]{3}-to-[a-z]{3}/").matches(it) }
+        val precache = (core + listOf("404.html", "assets/site.js", "assets/fonts/space-grotesk.woff2", "assets/fonts/inter.woff2", "favicon.svg", "icon-192.png"))
             .joinToString(",") { "\"${site.href(it)}\"" }
         val js = """
             const CACHE = "mr-$version";

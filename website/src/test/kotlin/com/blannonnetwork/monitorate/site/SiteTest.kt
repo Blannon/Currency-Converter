@@ -6,6 +6,8 @@ import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Scenario
 import com.blannonnetwork.monitorate.site.export.links
+import com.blannonnetwork.monitorate.site.views.Layout
+import com.blannonnetwork.monitorate.site.views.PageMeta
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -26,7 +28,8 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     private lateinit var blog: Blog
 
     private val pages get() = listOf("/", "/privacy.html", "/404.html", "/blog/") +
-        Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" }
+        "/currencies/" + Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" } +
+        listOf("/usd-to-kes/100/", "/usd-to-kes/10000/", "/aed-to-inr/", "/aed-to-inr/1000/", "/eur-to-jpy/", "/idr-to-usd/1000000/", "/kwd-to-inr/50/")
 
     @Test
     fun `every page has one h1, a title, a description and a canonical link`() {
@@ -70,6 +73,34 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         val xml = page("/sitemap.xml")
         assertTrue(xml.contains("<loc>https://blannon.github.io/Currency-Converter/</loc>"))
         Pairs.all.forEach { assertTrue(xml.contains(it.path), it.slug) }
+        assertTrue(xml.contains("<loc>https://blannon.github.io/Currency-Converter/usd-to-kes/100/</loc>"))
+        assertTrue(Regex("<loc>").findAll(xml).count() > 1000, "amount pages in sitemap")
+    }
+
+    @Test
+    fun `amount page answers the search in the title, the h1 and structured data`() {
+        val html = page("/usd-to-kes/100/")
+        assertTrue(html.contains("<title>100 USD to KES: 100 US dollars in Kenyan shillings</title>"), "title")
+        assertTrue(html.contains("<h1>100 USD to KES</h1>"))
+        val expected = Currencies.format(100 * Currencies.sample.rate("USD", "KES"), "KES")
+        assertTrue(html.contains("$expected Kenyan shillings"), "answer")
+        assertTrue(html.contains("\"@type\":\"FAQPage\""))
+        assertTrue(html.contains("\"@type\":\"BreadcrumbList\""))
+        assertTrue(!html.contains("googletagmanager"), "no analytics without an id")
+    }
+
+    @Test
+    fun `amounts that are not listed return 404`() {
+        mvc.get("/usd-to-kes/123/").andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `analytics and verification tags appear only when configured`() {
+        val site = SiteProperties(analyticsId = "G-TEST1234", googleVerification = "abc123")
+        val html = Layout(site, "").page(PageMeta("", "Title of the page", "Description"), Currencies.sample) {}
+        assertTrue(html.contains("googletagmanager.com/gtag/js?id=G-TEST1234"))
+        assertTrue(html.contains("""<meta name="google-site-verification" content="abc123">"""))
+        assertTrue(html.contains("analytics_storage:'denied',region:"))
     }
 
     @Test

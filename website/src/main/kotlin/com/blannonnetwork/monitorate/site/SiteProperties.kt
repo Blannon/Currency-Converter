@@ -11,6 +11,12 @@ data class SiteProperties(
     val fetchRates: Boolean = true,
     /** Folder holding blog/ posts and blog/images, relative to the working directory (website/). */
     val contentDir: String = "content",
+    /** Google Analytics 4 measurement id (G-XXXXXXX). Empty: no analytics script at all. */
+    val analyticsId: String = "",
+    /** Google Search Console "HTML tag" verification code (the content value only). */
+    val googleVerification: String = "",
+    /** Bing Webmaster Tools verification code (msvalidate.01). */
+    val bingVerification: String = "",
 ) {
     /** Link inside the site, such as `href("usd-to-kes/")`. */
     fun href(path: String = ""): String = "$basePath/${path.removePrefix("/")}"
