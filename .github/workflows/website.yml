@@ -53,3 +53,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Tell Bing (which ChatGPT search draws on), Yandex and others about new and changed pages. Free, no account.
+      # Only on pushes, not the daily rate refresh, so the blog and hubs are pinged when they actually change.
+      - name: Ping IndexNow
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          BASE="https://blannon.github.io/Currency-Converter"
+          KEY="c7bb00da0165a1f633f9be76ceee3a1b"
+          URLS=$(curl -fsS "$BASE/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' \
+            | grep -E '/Currency-Converter/($|blog/|currencies/|[a-z]{3}-to-[a-z]{3}/$)' | head -n 9000 \
+            | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"blannon.github.io\",\"key\":\"$KEY\",\"keyLocation\":\"$BASE/$KEY.txt\",\"urlList\":$URLS}" \
+            -o /dev/null -w "IndexNow HTTP %{http_code}\n"

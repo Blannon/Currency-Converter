@@ -605,6 +605,8 @@ class Pages(
             main("prose-page") {
                 id = "main"
                 article("wrap prose post") {
+                    // site.js reports how far readers get (25/50/75/100%) and a "read" when they reach the end.
+                    attributes["data-post"] = post.slug
                     nav("crumbs") {
                         attributes["aria-label"] = "Breadcrumb"
                         a(href = site.href("blog/")) { +"Blog" }
@@ -642,7 +644,11 @@ class Pages(
             put("headline", p.title)
             put("description", p.description)
             put("datePublished", p.date.toString())
+            put("dateModified", p.date.toString())
             put("url", site.url(p.path))
+            put("mainEntityOfPage", site.url(p.path))
+            put("inLanguage", "en")
+            put("wordCount", JsonPrimitive(p.minutes * 220))
             p.cover?.let { put("image", if (it.startsWith("http")) it else site.origin + it) }
             putJsonObject("author") { put("@type", "Organization"); put("name", p.author) }
             putJsonObject("publisher") {
