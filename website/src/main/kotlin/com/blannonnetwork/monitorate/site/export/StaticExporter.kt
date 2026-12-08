@@ -33,7 +33,7 @@ fun main(args: Array<String>) {
         val assets = PathMatchingResourcePatternResolver().getResources("classpath:/static/**/*.*")
             .mapNotNull { it.url.toString().substringAfter("/static/", "").ifEmpty { null } }
         val seeds = ctx.getBean(SiteController::class.java).publicPaths() +
-            listOf("404.html", "blog/feed.xml", "sitemap.xml", "robots.txt", "site.webmanifest", "og.png", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable.png") + assets
+            listOf("404.html", "blog/feed.xml", "llms.txt", "sitemap.xml", "robots.txt", "site.webmanifest", "og.png", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable.png") + assets
 
         val queue = ArrayDeque(seeds)
         val seen = seeds.toMutableSet()

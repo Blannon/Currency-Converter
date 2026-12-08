@@ -228,6 +228,26 @@
     else if (a.closest(".r-go")) track("partner_click", { partner: a.textContent.replace("Open ", "").trim(), referral: /sponsored/.test(a.rel) });
   });
 
+  // ---------- Blog reading: how far people read, and whether they finish ----------
+
+  var post = document.querySelector("[data-post]");
+  if (post) {
+    var slug = post.getAttribute("data-post"), sent = {}, started = Date.now();
+    var check = function () {
+      var box = post.getBoundingClientRect();
+      var seen = Math.min(1, Math.max(0, (window.innerHeight - box.top) / box.height));
+      [25, 50, 75, 100].forEach(function (p) {
+        if (seen * 100 >= p && !sent[p]) { sent[p] = 1; track("read_progress", { post: slug, percent: p }); }
+      });
+      // Counted as read: reached the end after at least 30 seconds on the page.
+      if (seen >= 0.95 && !sent.done && Date.now() - started > 30000) {
+        sent.done = 1;
+        track("article_read", { post: slug, seconds: Math.round((Date.now() - started) / 1000) });
+      }
+    };
+    window.addEventListener("scroll", function () { clearTimeout(timers.read); timers.read = setTimeout(check, 250); }, { passive: true });
+  }
+
   // ---------- Quick converter on pair and amount pages ----------
 
   document.querySelectorAll("[data-quick]").forEach(function (form) {
