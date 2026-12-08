@@ -2,15 +2,17 @@ package com.blannonnetwork.currencyconveter.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
-
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
-
+// MonitoRate brand, the same values as the website (website/src/main/resources/site.css).
 val OrangePrimary = Color(0xFFFF6D00)
 val OrangeOnPrimary = Color.White
-val OrangePrimaryContainer = Color(0xFFFFD9B3)
 val OrangeSecondary = Color(0xFFC43600)
+val OrangeDeeper = Color(0xFF8F2700)
+val Paper = Color(0xFFFFF8F3)
+val Paper2 = Color(0xFFFFEFE3)
+val PeachSoft = Color(0xFFFFE6D1)
+val Glow = Color(0xFFFFB680)
+val Ink = Color(0xFF1F140C)
+val Mute = Color(0xFF6B5A4E)
+val LineColor = Color(0xFFF0E4DA)
+val Good = Color(0xFF2E7D32)
+val Bad = Color(0xFFB3261E)
