@@ -49,16 +49,34 @@
 
   var ZONES = {
     "Africa/Nairobi": "KES", "Africa/Kampala": "UGX", "Africa/Dar_es_Salaam": "TZS", "Africa/Kigali": "RWF",
-    "Africa/Lagos": "NGN", "Africa/Johannesburg": "ZAR", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR",
-    "Asia/Qatar": "QAR", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Tokyo": "JPY",
-    "Europe/London": "GBP", "Europe/Zurich": "CHF", "America/Toronto": "CAD", "America/Vancouver": "CAD",
-    "America/Edmonton": "CAD", "America/Winnipeg": "CAD", "America/Halifax": "CAD", "America/St_Johns": "CAD",
-    "America/Regina": "CAD"
+    "Africa/Addis_Ababa": "ETB", "Africa/Lagos": "NGN", "Africa/Accra": "GHS", "Africa/Johannesburg": "ZAR",
+    "Africa/Cairo": "EGP", "Africa/Casablanca": "MAD", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR", "Asia/Qatar": "QAR",
+    "Asia/Kuwait": "KWD", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT",
+    "Asia/Kathmandu": "NPR", "Asia/Katmandu": "NPR", "Asia/Colombo": "LKR", "Asia/Manila": "PHP", "Asia/Jakarta": "IDR",
+    "Asia/Kuala_Lumpur": "MYR", "Asia/Bangkok": "THB", "Asia/Ho_Chi_Minh": "VND", "Asia/Saigon": "VND",
+    "Asia/Singapore": "SGD", "Asia/Hong_Kong": "HKD", "Asia/Shanghai": "CNY", "Asia/Tokyo": "JPY", "Asia/Seoul": "KRW",
+    "Europe/London": "GBP", "Europe/Zurich": "CHF", "Europe/Stockholm": "SEK", "Europe/Oslo": "NOK",
+    "Europe/Copenhagen": "DKK", "Europe/Warsaw": "PLN", "Europe/Istanbul": "TRY", "Pacific/Auckland": "NZD",
+    "America/Mexico_City": "MXN", "America/Sao_Paulo": "BRL", "America/Bogota": "COP",
+    "America/Toronto": "CAD", "America/Vancouver": "CAD", "America/Edmonton": "CAD", "America/Winnipeg": "CAD",
+    "America/Halifax": "CAD", "America/St_Johns": "CAD", "America/Regina": "CAD"
+  };
+  // Browser language region, such as en-IN or fr-MA, when the time zone doesn't say.
+  var REGIONS = {
+    US: "USD", GB: "GBP", KE: "KES", UG: "UGX", TZ: "TZS", RW: "RWF", ET: "ETB", NG: "NGN", GH: "GHS", ZA: "ZAR",
+    EG: "EGP", MA: "MAD", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", IN: "INR", PK: "PKR", BD: "BDT", NP: "NPR",
+    LK: "LKR", PH: "PHP", ID: "IDR", MY: "MYR", TH: "THB", VN: "VND", SG: "SGD", HK: "HKD", CN: "CNY", JP: "JPY",
+    KR: "KRW", CA: "CAD", AU: "AUD", NZ: "NZD", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", TR: "TRY",
+    MX: "MXN", BR: "BRL", CO: "COP", DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR",
+    IE: "EUR", PT: "EUR", FI: "EUR", GR: "EUR"
   };
   // Not in the euro: fall back to the dollar story rather than guess wrong.
   var NON_EURO = /^Europe\/(London|Zurich|Oslo|Stockholm|Copenhagen|Warsaw|Prague|Budapest|Bucharest|Sofia|Istanbul|Moscow|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Chisinau|Gibraltar|Guernsey|Jersey|Isle_of_Man)$/;
   // Currencies whose people mostly receive money from abroad: tell the freelancer story.
-  var RECEIVERS = { KES: 1, UGX: 1, TZS: 1, RWF: 1, NGN: 1, ZAR: 1, INR: 1 };
+  var RECEIVERS = {
+    KES: 1, UGX: 1, TZS: 1, RWF: 1, ETB: 1, NGN: 1, GHS: 1, ZAR: 1, EGP: 1, MAD: 1, INR: 1, PKR: 1, BDT: 1, NPR: 1,
+    LKR: 1, PHP: 1, IDR: 1, VND: 1, MXN: 1, BRL: 1, COP: 1
+  };
 
   function guessHome() {
     try {
@@ -71,6 +89,11 @@
     if (/^Europe\//.test(z) && !NON_EURO.test(z)) return "EUR";
     if (/^Australia\//.test(z)) return "AUD";
     if (/^(America|Pacific\/Honolulu)/.test(z)) return "USD";
+    var langs = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < langs.length; i++) {
+      var m = /-([A-Z]{2})\b/.exec(langs[i] || "");
+      if (m && REGIONS[m[1]] && D.rates[REGIONS[m[1]]]) return REGIONS[m[1]];
+    }
     return null;
   }
 
@@ -138,6 +161,9 @@
         form.from.value = d[0]; form.to.value = d[1]; form.amount.value = String(d[2]);
       }
       render();
+      trackLater("calc", "true_cost", function () {
+        return { scenario: scenario(), pair: form.from.value + "_" + form.to.value, amount: num(form.amount.value) };
+      });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     var swap = form.querySelector("[data-swap]");
@@ -174,7 +200,7 @@
           pct(-markup) + " better than the real rate, which is rare. Check the amount again before you tap.");
       }
     }
-    form.addEventListener("input", render);
+    form.addEventListener("input", function () { render(); trackLater("card", "card_check", function () { return {}; }); });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     form.setHome = function (home) {
       var local = home === "EUR" ? "USD" : "EUR";
@@ -185,6 +211,33 @@
       render();
     };
     render();
+  });
+
+  // ---------- Analytics (only when the site has an analytics id) ----------
+
+  function track(name, params) { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }
+  var timers = {};
+  function trackLater(key, name, params) {
+    clearTimeout(timers[key]);
+    timers[key] = setTimeout(function () { track(name, params()); }, 1500);
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    if (/play\.google\.com/.test(a.href)) track("play_store_click", { link_text: a.textContent.trim() });
+    else if (a.closest(".r-go")) track("partner_click", { partner: a.textContent.replace("Open ", "").trim(), referral: /sponsored/.test(a.rel) });
+  });
+
+  // ---------- Quick converter on pair and amount pages ----------
+
+  document.querySelectorAll("[data-quick]").forEach(function (form) {
+    var from = form.getAttribute("data-from"), to = form.getAttribute("data-to");
+    var input = form.querySelector("input"), out = form.querySelector("[data-quick-out]");
+    input.addEventListener("input", function () {
+      out.textContent = "= " + fmt(num(input.value) * rate(from, to), to) + " " + to;
+      trackLater("quick", "convert", function () { return { pair: from + "_" + to, amount: num(input.value) }; });
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
   });
 
   // ---------- Hero phone and the big statement ----------
@@ -249,6 +302,7 @@
     pick.value = currentHome;
     pick.addEventListener("change", function () {
       try { localStorage.setItem("mr-home", pick.value); } catch (e) { /* storage blocked */ }
+      track("choose_currency", { currency: pick.value });
       apply(pick.value);
     });
   }

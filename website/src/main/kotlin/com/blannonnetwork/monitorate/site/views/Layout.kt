@@ -95,6 +95,27 @@ class Layout(private val site: SiteProperties, private val css: String) {
         meta(name = "twitter:card", content = "summary_large_image")
         style { unsafe { +(fontFaces() + css) } }
         meta.jsonLd.forEach { ld -> script(type = "application/ld+json") { unsafe { +ld } } }
+        if (site.googleVerification.isNotBlank()) meta(name = "google-site-verification", content = site.googleVerification)
+        if (site.bingVerification.isNotBlank()) meta(name = "msvalidate.01", content = site.bingVerification)
+        if (site.analyticsId.isNotBlank()) analytics(site.analyticsId)
+    }
+
+    /**
+     * Google Analytics 4 with Consent Mode: in the EEA, UK and Switzerland no analytics cookies are set (Google
+     * receives cookieless pings only); elsewhere analytics cookies are allowed. Advertising signals are always off.
+     */
+    private fun HEAD.analytics(id: String) {
+        require(Regex("G-[A-Z0-9]{4,20}").matches(id)) { "site.analytics-id must look like G-XXXXXXX" }
+        script(src = "https://www.googletagmanager.com/gtag/js?id=$id") { async = true }
+        script {
+            unsafe {
+                +("window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}" +
+                    "var no={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};" +
+                    "gtag('consent','default',Object.assign({analytics_storage:'denied',region:$CONSENT_REGIONS},no));" +
+                    "gtag('consent','default',Object.assign({analytics_storage:'granted'},no));" +
+                    "gtag('js',new Date());gtag('config','$id',{allow_google_signals:false});")
+            }
+        }
     }
 
     private fun fontFaces() =
@@ -153,13 +174,17 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     +rateSource
                     +" "
                     a(href = "https://www.exchangerate-api.com") { +"Rates by Exchange Rate API" }
-                    +". Fees are estimates; check with the provider before you send. No cookies, no trackers on this site."
+                    +(". Fees are estimates; check with the provider before you send. " +
+                        if (site.analyticsId.isBlank()) "No cookies, no trackers on this site." else "We count visits with Google Analytics; see the privacy policy.")
                 }
             }
         }
     }
 
     companion object {
+        private const val CONSENT_REGIONS = "['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT'," +
+            "'LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']"
+
         fun rateLine(r: Rates) =
             if (r.live) "Mid-market rates from ${r.date}." else "Sample rates shown; the app always uses today's."
 

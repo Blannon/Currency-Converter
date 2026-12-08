@@ -8,7 +8,7 @@ import kotlinx.html.p
 
 /** The app's privacy policy. Play Console links to /privacy.html, so the path must not change. */
 object Privacy {
-    fun render(c: FlowContent) = with(c) {
+    fun render(c: FlowContent, analytics: Boolean = false) = with(c) {
         h1 { +"MonitoRate privacy policy" }
         p("muted") { +"Last updated: 6 December 2026" }
         p { +"MonitoRate is a currency converter for Android made by Blannon Network. This policy explains what data the app uses and why." }
@@ -52,7 +52,18 @@ object Privacy {
                 "shows a notification. Nothing is sent to us.")
         }
         h2 { +"This website" }
-        p { +"This website uses no cookies, no analytics and no trackers. It is hosted on GitHub Pages, which keeps standard server logs." }
+        if (analytics) {
+            p {
+                +("This website uses Google Analytics to count visits and see which pages and tools are used, so we " +
+                    "can make them better. Your currency choice stays in your browser and is never sent with it. " +
+                    "In the EEA, UK and Switzerland, analytics cookies are not set. Advertising features are off. " +
+                    "The site is hosted on GitHub Pages, which keeps standard server logs. See ")
+                a(href = "https://policies.google.com/technologies/partner-sites") { +"how Google uses data from sites that use its services" }
+                +"."
+            }
+        } else {
+            p { +"This website uses no cookies, no analytics and no trackers. It is hosted on GitHub Pages, which keeps standard server logs." }
+        }
         h2 { +"Children" }
         p { +"MonitoRate is not directed at children under 13." }
         h2 { +"Contact" }
