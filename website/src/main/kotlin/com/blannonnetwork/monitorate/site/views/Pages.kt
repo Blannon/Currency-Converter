@@ -1041,7 +1041,7 @@ class Pages(
         return layout.page(meta, rates(), links()) {
             main("prose-page") {
                 id = "main"
-                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank()) }
+                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank()) }
             }
         }
     }

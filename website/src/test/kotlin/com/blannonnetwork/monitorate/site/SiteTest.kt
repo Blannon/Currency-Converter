@@ -96,11 +96,12 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
 
     @Test
     fun `analytics and verification tags appear only when configured`() {
-        val site = SiteProperties(analyticsId = "G-TEST1234", googleVerification = "abc123")
+        val site = SiteProperties(analyticsId = "G-TEST1234", googleVerification = "abc123", clarityId = "zpscy2qggk")
         val html = Layout(site, "").page(PageMeta("", "Title of the page", "Description"), Currencies.sample) {}
         assertTrue(html.contains("googletagmanager.com/gtag/js?id=G-TEST1234"))
         assertTrue(html.contains("""<meta name="google-site-verification" content="abc123">"""))
         assertTrue(html.contains("analytics_storage:'denied',region:"))
+        assertTrue(html.contains("clarity.ms/tag/") && html.contains("\"zpscy2qggk\"") && html.contains("consentv2"))
     }
 
     @Test

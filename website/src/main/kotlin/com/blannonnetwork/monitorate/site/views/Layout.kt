@@ -98,6 +98,24 @@ class Layout(private val site: SiteProperties, private val css: String) {
         if (site.googleVerification.isNotBlank()) meta(name = "google-site-verification", content = site.googleVerification)
         if (site.bingVerification.isNotBlank()) meta(name = "msvalidate.01", content = site.bingVerification)
         if (site.analyticsId.isNotBlank()) analytics(site.analyticsId)
+        if (site.clarityId.isNotBlank()) clarity(site.clarityId)
+    }
+
+    /**
+     * Microsoft Clarity. Visitors in a European time zone get Clarity's no-consent mode (no cookies, no
+     * cross-page sessions), matching the Google Analytics setup. Ad storage is always denied.
+     */
+    private fun HEAD.clarity(id: String) {
+        require(Regex("[a-z0-9]{6,16}").matches(id)) { "site.clarity-id looks wrong" }
+        script {
+            unsafe {
+                +("(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};" +
+                    "t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;" +
+                    "y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\"clarity\",\"script\",\"$id\");" +
+                    "var eu=false;try{eu=/^(Europe|Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||\"\")}catch(e){}" +
+                    "clarity('consentv2',{ad_Storage:'denied',analytics_Storage:eu?'denied':'granted'});")
+            }
+        }
     }
 
     /**
@@ -174,7 +192,8 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     +" "
                     a(href = "https://www.exchangerate-api.com") { +"Rates by Exchange Rate API" }
                     +(". Fees are estimates; check with the provider before you send. " +
-                        if (site.analyticsId.isBlank()) "No cookies, no trackers on this site." else "We count visits with Google Analytics; see the privacy policy.")
+                        if (site.analyticsId.isBlank() && site.clarityId.isBlank()) "No cookies, no trackers on this site."
+                        else "We measure visits with Google Analytics and Microsoft Clarity; see the privacy policy.")
                 }
             }
         }
