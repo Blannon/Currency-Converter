@@ -34,6 +34,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,24 +62,43 @@ import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Bad
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Glow
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Good
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.LineColor
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Mute
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangeDeeper
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangePrimary
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangeSecondary
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper2
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.SpaceGrotesk
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
 import com.blannonnetwork.currencyconveter.domain.Currency as AppCurrency
 
-/** Colours from the MonitoRate design concepts. */
+/** Colours from the MonitoRate design concepts and website. */
 object Brand {
-    val Orange = Color(0xFFFF6D00)
-    val DeepOrange = Color(0xFFC43600)
-    val Cream = Color(0xFFFFF8F3)
-    val Ink = Color(0xFF1F140C)
-    val Muted = Color(0xFF6B5A4E)
-    val Line = Color(0xFFF0E4DA)
-    val Up = Color(0xFF2E7D32)
-    val Down = Color(0xFFB3261E)
-    val Peach = Color(0xFFFFB680)
+    val Orange = OrangePrimary
+    val DeepOrange = OrangeSecondary
+    val Deeper = OrangeDeeper
+    val Cream = Paper
+    val Cream2 = Paper2
+    val Ink = com.blannonnetwork.currencyconveter.presentation.ui.theme.Ink
+    val Muted = Mute
+    val Line = LineColor
+    val Up = Good
+    val Down = Bad
+    val Peach = Glow
+    val PeachSoft = com.blannonnetwork.currencyconveter.presentation.ui.theme.PeachSoft
 }
 
-/** Switches the bottom tab (0 Convert, 1 True cost, 2 Check a rate). */
+/** Switches the bottom tab (0 Convert, 1 True cost, 2 Card check, 3 Alerts). */
 val LocalSelectTab = androidx.compose.runtime.compositionLocalOf<(Int) -> Unit> { {} }
+
+const val TAB_CONVERT = 0
+const val TAB_TRUE_COST = 1
+const val TAB_CHECK = 2
+const val TAB_ALERTS = 3
 
 @Composable
 internal fun convertScreen(
@@ -87,9 +107,6 @@ internal fun convertScreen(
 ) {
     var pickingFrom by rememberSaveable { mutableStateOf(true) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
-    var showAlerts by rememberSaveable { mutableStateOf(false) }
-
-    if (showAlerts) alertsSheet(state = state, onAction = onAction, onDismiss = { showAlerts = false })
     if (showPicker) {
         currencyPickerBottomSheet(
             currencies = state.allCurrencies,
@@ -116,7 +133,7 @@ internal fun convertScreen(
                 .background(Brand.Cream)
                 .verticalScroll(rememberScrollState()),
     ) {
-        header(isPro = state.isPro, onAlerts = { showAlerts = true })
+        header(isPro = state.isPro)
         statusLine(state, onRefresh = { onAction(ExchangeAction.RefreshRates) })
 
         when {
@@ -154,12 +171,10 @@ internal fun convertScreen(
 }
 
 @Composable
-private fun header(
-    isPro: Boolean,
-    onAlerts: () -> Unit,
-) {
+private fun header(isPro: Boolean) {
     val context = LocalContext.current
     val openPro = LocalOpenPro.current
+    val selectTab = LocalSelectTab.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -173,8 +188,7 @@ private fun header(
         Text(
             stringResource(R.string.app_name),
             color = Brand.Ink,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(start = 10.dp).weight(1f),
         )
         if (!isPro) {
@@ -185,7 +199,7 @@ private fun header(
         roundButton(onClick = { tryPinWidget(context) }) {
             Icon(Icons.Filled.Widgets, contentDescription = stringResource(R.string.add_widget), tint = Brand.Ink)
         }
-        roundButton(onClick = onAlerts) {
+        roundButton(onClick = { selectTab(TAB_ALERTS) }) {
             Icon(Icons.Filled.Notifications, contentDescription = stringResource(R.string.alerts_title), tint = Brand.Ink)
         }
     }
@@ -285,14 +299,14 @@ private fun converterCard(
                 value = state.amount,
                 onValueChange = { onAction(ExchangeAction.SetAmount(it)) },
                 singleLine = true,
-                textStyle = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Brand.Ink, textAlign = TextAlign.End),
+                textStyle = TextStyle(fontFamily = SpaceGrotesk, fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Brand.Ink, textAlign = TextAlign.End),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 cursorBrush = SolidColor(Brand.Orange),
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterEnd) {
                         if (state.amount.isEmpty()) {
-                            Text("0", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Brand.Line, textAlign = TextAlign.End)
+                            Text("0", fontFamily = SpaceGrotesk, fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Brand.Line, textAlign = TextAlign.End)
                         }
                         inner()
                     }
@@ -313,7 +327,8 @@ private fun converterCard(
             currencyChip(state.to, onPickTo)
             Text(
                 state.result.ifEmpty { "0" },
-                fontSize = 32.sp,
+                fontFamily = SpaceGrotesk,
+                fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
                 color = Brand.DeepOrange,
                 textAlign = TextAlign.End,
@@ -407,12 +422,12 @@ private fun trueCostTeaser() {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
                 .background(Brand.Ink)
-                .clickable { selectTab(1) }
+                .clickable { selectTab(TAB_TRUE_COST) }
                 .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.teaser_label), color = Brand.Peach, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.teaser_label), color = Brand.Peach, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp)
             Text(
                 stringResource(R.string.teaser_body),
                 color = Color.White,
@@ -476,7 +491,7 @@ private fun favoriteTile(
                 .padding(12.dp),
     ) {
         Text(code, color = Brand.Muted, fontSize = 12.sp)
-        Text(value.ifEmpty { "-" }, color = Brand.Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value.ifEmpty { "-" }, color = Brand.Ink, fontFamily = SpaceGrotesk, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             change?.let { RateCheckWorker.formatChange(it) } ?: " ",
             color = change?.let { changeColor(it) } ?: Brand.Muted,

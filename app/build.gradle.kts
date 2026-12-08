@@ -56,6 +56,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests {
+            // Screenshot tests render the real Compose screens with the app's fonts and strings.
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("roborazzi.test.record", "true")
+                it.systemProperty("roborazzi.record.filePathStrategy", "relativePathFromCurrentDirectory")
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -93,6 +104,13 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     testImplementation(libs.junit)
     testImplementation(libs.ktor.client.mock)
+    // Screenshot tests (Robolectric + Roborazzi): PNGs of every screen, uploaded by CI.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     // Needed: the androidTest classpath doesn't inherit the BOM from implementation, so the IDE's

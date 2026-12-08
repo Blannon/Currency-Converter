@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -78,6 +79,7 @@ fun currencyPickerBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        containerColor = Brand.Cream,
         dragHandle = {
             Box(
                 modifier =
@@ -86,7 +88,7 @@ fun currencyPickerBottomSheet(
                         .width(32.dp)
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(Color.LightGray),
+                        .background(Brand.Line),
             )
         },
     ) {
@@ -111,19 +113,26 @@ fun currencyPickerBottomSheet(
                         .padding(bottom = 16.dp),
                 shape = RoundedCornerShape(12.dp),
                 singleLine = true,
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedBorderColor = Brand.Orange,
+                        unfocusedBorderColor = Brand.Line,
+                    ),
             )
 
             if (currencies.isEmpty()) {
                 Text(
                     "No currencies available. Please check your connection.",
-                    color = Color.Red,
+                    color = Brand.Down,
                     modifier = Modifier.padding(16.dp),
                 )
             } else if (filteredCurrencies.isEmpty()) {
                 Text(
                     "No matching currencies found",
                     modifier = Modifier.padding(16.dp),
-                    color = Color.Gray,
+                    color = Brand.Muted,
                 )
             } else {
                 LazyColumn {
@@ -217,6 +226,7 @@ private fun currencyItem(
                 text = "${currency.code} - ${currency.name}",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
+                color = Brand.Ink,
             )
         }
 
@@ -229,7 +239,7 @@ private fun currencyItem(
             Icon(
                 if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                 contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
-                tint = if (isFavorite) Color.Red else Color.Gray,
+                tint = if (isFavorite) Brand.DeepOrange else Brand.Muted,
             )
         }
 
