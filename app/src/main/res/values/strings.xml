@@ -50,7 +50,7 @@
     <string name="true_cost_best">BEST</string>
     <string name="true_cost_lose">you lose %1$s%%</string>
     <string name="true_cost_open">Open %1$s</string>
-    <string name="true_cost_partner_note">May be a partner link. The ranking is never paid for.</string>
+    <string name="true_cost_partner_note">Open buttons may be partner links. The ranking is never paid for.</string>
     <string name="true_cost_disclaimer">Fees are estimates and change often. Check the provider before you send.</string>
     <string name="check_pair">Home currency %1$s, local currency %2$s. Change them on the Convert tab.</string>
     <string name="check_card_heading">The card machine asks: pay in %1$s or %2$s?</string>

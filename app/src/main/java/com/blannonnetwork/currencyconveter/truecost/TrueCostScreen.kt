@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,8 +22,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -210,7 +213,7 @@ private fun bestRoute(
         if (result.route.note.isNotBlank()) Text(result.route.note, fontSize = 11.sp, color = Mute)
         val url = result.route.partnerUrl
         if (url != null) {
-            primaryButton(stringResource(R.string.true_cost_open, result.route.name.substringBefore(' ')), onClick = { uriHandler.openUri(url) })
+            primaryButton(stringResource(R.string.true_cost_open, providerName(result)), onClick = { uriHandler.openUri(url) })
             Text(
                 stringResource(R.string.true_cost_partner_note),
                 fontSize = 10.sp,
@@ -238,8 +241,24 @@ private fun otherRoute(
         }
         lossBar(result.lostPercent, worst, Ink)
         if (result.route.note.isNotBlank()) Text(result.route.note, fontSize = 11.sp, color = Mute)
+        val url = result.route.partnerUrl
+        if (url != null) {
+            val uriHandler = LocalUriHandler.current
+            OutlinedButton(
+                onClick = { uriHandler.openUri(url) },
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.5.dp, LineColor),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = OrangeSecondary),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+            ) {
+                Text(stringResource(R.string.true_cost_open, providerName(result)), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            }
+        }
     }
 }
+
+/** "Wise account to bank, then PesaLink" -> "Wise". */
+private fun providerName(result: RouteResult) = result.route.name.substringBefore(' ')
 
 @Composable
 private fun loseText(lostPercent: Double) {
