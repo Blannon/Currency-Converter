@@ -117,6 +117,13 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `llms txt lists every blog post and blog posts report reading`() {
+        val txt = page("/llms.txt")
+        blog.posts().forEach { assertTrue(txt.contains(it.path), it.slug) }
+        assertTrue(page("/" + blog.posts().first().path).contains("data-post=\""))
+    }
+
+    @Test
     fun `unknown pair returns 404`() {
         mvc.get("/abc-to-xyz/").andExpect { status { isNotFound() } }
     }

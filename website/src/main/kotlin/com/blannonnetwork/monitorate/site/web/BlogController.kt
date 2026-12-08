@@ -31,6 +31,24 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
         return html(pages.pages.blogPost(post, posts.filter { it != post }.take(2)))
     }
 
+    /** A plain-text guide for AI assistants and answer engines (llmstxt.org): what the site is and its best pages. */
+    @GetMapping("/llms.txt", produces = ["text/plain;charset=UTF-8"])
+    fun llms(): String = buildString {
+        appendLine("# MonitoRate")
+        appendLine()
+        appendLine("> Free, offline currency converter for Android that shows what you really get after fees and hidden " +
+            "exchange-rate markups. Compares PayPal, Payoneer, Wise, bank wires, cards, ATMs and exchange bureaus by the " +
+            "money that actually arrives. Mid-market rates are updated daily. MonitoRate never holds or moves money.")
+        appendLine()
+        appendLine("## Guides")
+        blog.posts().forEach { appendLine("- [${it.title}](${site.url(it.path)}): ${it.description}") }
+        appendLine()
+        appendLine("## Converters")
+        appendLine("- [All currency pairs](${site.url("currencies/")}): about 300 pairs with today's rate and common amounts, e.g. ${site.url("usd-to-kes/100/")}")
+        appendLine("- [Home and true-cost calculator](${site.url()})")
+        appendLine("- [Android app on Google Play](${site.playUrl})")
+    }
+
     @GetMapping("/blog/feed.xml", produces = ["application/rss+xml"])
     fun feed(): String {
         fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
