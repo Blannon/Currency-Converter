@@ -2,6 +2,8 @@ package com.blannonnetwork.monitorate.site.web
 
 import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.blog.Blog
+import com.blannonnetwork.monitorate.site.blog.Post
+import com.blannonnetwork.monitorate.site.blog.Section
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -55,7 +57,15 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
             "money that actually arrives. Mid-market rates are updated daily. MonitoRate never holds or moves money.")
         appendLine()
         appendLine("## Guides")
-        blog.posts().forEach { appendLine("- [${it.title}](${site.url(it.path)}): ${it.description}") }
+        blog.postsIn(Section.GUIDES).forEach { appendLine("- [${it.title}](${site.url(it.path)}): ${it.description}") }
+        appendLine()
+        appendLine("## Money news (education, not financial advice)")
+        appendLine("- [All money news](${site.url("news/")})")
+        blog.postsIn(Section.NEWS).forEach { appendLine("- [${it.title}](${site.url(it.path)}): ${it.description}") }
+        appendLine()
+        appendLine("## Scam awareness")
+        appendLine("- [Scam alerts, red flags and where to report by country](${site.url("scams/")})")
+        blog.postsIn(Section.SCAMS).forEach { appendLine("- [${it.title}](${site.url(it.path)}): ${it.description}") }
         appendLine()
         appendLine("## Converters")
         appendLine("- [All currency pairs](${site.url("currencies/")}): about 300 pairs with today's rate and common amounts, e.g. ${site.url("usd-to-kes/100/")}")
@@ -67,15 +77,28 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
     }
 
     @GetMapping("/blog/feed.xml", produces = ["application/rss+xml"])
-    fun feed(): String {
+    fun feed(): String = rss("MonitoRate blog", "blog/", "Money across borders, without the hidden costs.", blog.posts())
+
+    /** The money news feed, for Google News Publisher Center and feed readers. */
+    @GetMapping("/news/feed.xml", produces = ["application/rss+xml"])
+    fun newsFeed(): String = rss(
+        "MonitoRate money news", "news/", "What currency and market news means for your money. Education, not advice.",
+        blog.postsIn(Section.NEWS),
+    )
+
+    private fun rss(title: String, path: String, description: String, posts: List<Post>): String {
         fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        val items = blog.posts().joinToString("") { p ->
-            val date = p.date.atStartOfDay().atOffset(ZoneOffset.UTC).format(DateTimeFormatter.RFC_1123_DATE_TIME)
+        val items = posts.joinToString("") { p ->
+            val time = p.publishedAt?.atOffset(ZoneOffset.UTC) ?: p.date.atStartOfDay().atOffset(ZoneOffset.UTC)
+            val image = p.cover?.let { if (it.startsWith("http")) it else site.origin + it }
             "<item><title>${esc(p.title)}</title><link>${site.url(p.path)}</link><guid>${site.url(p.path)}</guid>" +
-                "<pubDate>$date</pubDate><description>${esc(p.description)}</description></item>"
+                "<pubDate>${time.format(DateTimeFormatter.RFC_1123_DATE_TIME)}</pubDate><description>${esc(p.description)}</description>" +
+                (if (p.section != Section.GUIDES) "<category>${p.section.id}</category>" else "") +
+                (image?.let { "<media:content url=\"${esc(it)}\" medium=\"image\" width=\"1200\" height=\"675\"/>" } ?: "") +
+                "</item>"
         }
-        return """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>MonitoRate blog</title>""" +
-            "<link>${site.url("blog/")}</link><description>Money across borders, without the hidden costs.</description>" +
+        return """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">""" +
+            "<channel><title>${esc(title)}</title><link>${site.url(path)}</link><description>${esc(description)}</description>" +
             "<language>en</language>$items</channel></rss>"
     }
 }

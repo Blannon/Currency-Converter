@@ -1,6 +1,9 @@
 package com.blannonnetwork.monitorate.site
 
+import com.blannonnetwork.monitorate.site.blog.Authors
 import com.blannonnetwork.monitorate.site.blog.Blog
+import com.blannonnetwork.monitorate.site.blog.Section
+import com.blannonnetwork.monitorate.site.content.Safety
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.ImportCosts
 import com.blannonnetwork.monitorate.site.content.Pairs
@@ -29,7 +32,11 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     @Autowired
     private lateinit var blog: Blog
 
-    private val pages get() = listOf("/", "/privacy.html", "/404.html", "/blog/") +
+    @Autowired
+    private lateinit var authors: Authors
+
+    private val pages get() = listOf("/", "/privacy.html", "/404.html", "/blog/", "/news/", "/scams/", "/about/", "/disclaimer/") +
+        authors.all().map { "/${it.path}" } +
         "/currencies/" + Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" } +
         I18n.translated.flatMap { lang -> listOf("/$lang/blog/") + blog.postsIn(lang).map { "/${it.path}" } } +
         listOf("/usd-to-kes/100/", "/usd-to-kes/10000/", "/aed-to-inr/", "/aed-to-inr/1000/", "/eur-to-jpy/", "/idr-to-usd/1000000/", "/kwd-to-inr/50/") +
@@ -119,7 +126,7 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
             assertTrue(feed.contains(it.path), it.slug)
             assertTrue(xml.contains(it.path), it.slug)
         }
-        assertTrue(page("/" + posts.first().path).contains("\"@type\":\"BlogPosting\""))
+        assertTrue(page("/" + blog.postsIn(Section.GUIDES).first().path).contains("\"@type\":\"BlogPosting\""))
     }
 
     @Test
@@ -310,5 +317,54 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         assertTrue(ke.contains("id=\"mr-import\""))
         assertTrue(ke.contains("Wise Business"))
         mvc.get("/import-duty/atlantis/").andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `news posts are NewsArticles with a linked author, a large image and a disclaimer`() {
+        val news = blog.postsIn(Section.NEWS)
+        assertTrue(news.isNotEmpty(), "no news posts")
+        news.forEach { p ->
+            val html = page("/" + p.path)
+            assertTrue(html.contains("\"@type\":\"NewsArticle\""), "NewsArticle on ${p.slug}")
+            assertTrue(html.contains("\"datePublished\":\"${p.published}\""), "datePublished on ${p.slug}")
+            assertTrue(Regex("\"author\":\\[\\{\"@type\":\"(Person|Organization)\",\"name\":\"[^\"]+\",\"url\":\"https://").containsMatchIn(html), "author url on ${p.slug}")
+            assertTrue(html.contains("\"width\":1200"), "1200 px image on ${p.slug}")
+            assertTrue(html.contains("<meta name=\"robots\" content=\"max-image-preview:large\">"), "large previews on ${p.slug}")
+            assertTrue(html.contains(I18n.t("en", "note.news")), "disclaimer on ${p.slug}")
+            assertTrue(html.contains("rel=\"author\""), "byline link on ${p.slug}")
+            assertTrue(page("/news/feed.xml").contains(p.path), "news feed lists ${p.slug}")
+        }
+        assertTrue(page("/news/").contains(news.first().title.replace("&", "&amp;")), "hub lists the latest story")
+        assertTrue(page("/robots.txt").contains("news-sitemap.xml"))
+        assertTrue(page("/news-sitemap.xml").contains("xmlns:news=\"http://www.google.com/schemas/sitemap-news/0.9\""))
+    }
+
+    @Test
+    fun `scam page links every guide, lists each country and scam posts point to it`() {
+        val html = page("/scams/")
+        Safety.countries.forEach { assertTrue(html.contains("data-country=\"${it.code}\""), "country ${it.code}") }
+        assertTrue(html.contains("id=\"report\""))
+        Safety.types.mapNotNull { it.post }.forEach { slug ->
+            assertTrue(blog.post(slug) != null, "scam type links to missing post $slug")
+            assertTrue(html.contains("/blog/$slug/"), "scam page links $slug")
+        }
+        blog.postsIn(Section.SCAMS).forEach { p ->
+            val post = page("/" + p.path)
+            assertTrue(post.contains("scams/#report"), "report link on ${p.slug}")
+            assertTrue(post.contains("\"@type\":\"BlogPosting\""), "scam guides stay BlogPosting")
+        }
+    }
+
+    @Test
+    fun `about page carries the publisher policies and every author has a profile`() {
+        val about = page("/about/")
+        listOf("id=\"standards\"", "id=\"corrections\"", "id=\"contact\"", "\"publishingPrinciples\"", "\"correctionsPolicy\"").forEach {
+            assertTrue(about.contains(it), "$it on about")
+        }
+        authors.all().forEach { a ->
+            val html = page("/${a.path}")
+            assertTrue(html.contains("\"@type\":\"ProfilePage\""), "ProfilePage for ${a.id}")
+        }
+        mvc.get("/authors/nobody/").andExpect { status { isNotFound() } }
     }
 }

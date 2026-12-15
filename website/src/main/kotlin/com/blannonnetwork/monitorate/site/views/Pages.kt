@@ -1,7 +1,9 @@
 package com.blannonnetwork.monitorate.site.views
 
 import com.blannonnetwork.monitorate.site.SiteProperties
+import com.blannonnetwork.monitorate.site.blog.Author
 import com.blannonnetwork.monitorate.site.blog.Post
+import com.blannonnetwork.monitorate.site.blog.Section
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.Market
 import com.blannonnetwork.monitorate.site.content.Markets
@@ -10,12 +12,14 @@ import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Rates
 import com.blannonnetwork.monitorate.site.content.Scenario
+import com.blannonnetwork.monitorate.site.content.Safety
 import com.blannonnetwork.monitorate.site.views.Widgets.cardCheck
 import com.blannonnetwork.monitorate.site.views.Widgets.trueCost
 import kotlinx.html.FlowContent
 import kotlinx.html.InputType
 import kotlinx.html.a
 import kotlinx.html.article
+import kotlinx.html.aside
 import kotlinx.html.details
 import kotlinx.html.div
 import kotlinx.html.em
@@ -44,6 +48,7 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlinx.html.br
 import kotlinx.html.button
 import kotlinx.html.ButtonType
 import kotlinx.html.figcaption
@@ -87,6 +92,7 @@ class Pages(
     private val layout: Layout,
     private val rates: () -> Rates,
     private val links: () -> Map<String, PartnerLink> = { emptyMap() },
+    private val authors: () -> List<Author> = { emptyList() },
 ) {
 
     private val faqs = listOf(
@@ -558,7 +564,10 @@ class Pages(
                         } else {
                             div("post-art") { attributes["aria-hidden"] = "true"; raw(Icons.mark) }
                         }
-                        div("post-meta") { +"${p.dateText} · ${I18n.t(p.lang, "post.min").format(p.minutes)}" }
+                        div("post-meta") {
+                            sectionLabel(p)?.let { span("kicker") { +it }; +" · " }
+                            +"${p.dateText} · ${I18n.t(p.lang, "post.min").format(p.minutes)}"
+                        }
                         h3 { +p.title }
                         p { +p.description }
                     }
@@ -642,6 +651,12 @@ class Pages(
         fun t(key: String) = I18n.t(lang, key)
         val r = rates()
         val blogPath = I18n.prefix(lang) + "blog/"
+        // News and scam posts sit under their own hub in the breadcrumb trail, so Google shows the section.
+        val (parentName, parentPath) = when {
+            post.section.hub != null && lang == I18n.DEFAULT -> sectionName(post.section) to post.section.hub
+            else -> t("nav.blog") to blogPath
+        }
+        val author = authorOf(post)
         val meta = PageMeta(
             path = post.path,
             title = fit("${post.title} | MonitoRate", post.title),
@@ -651,7 +666,7 @@ class Pages(
             type = "article",
             jsonLd = listOf(
                 articleLd(post),
-                crumbsLd(listOf("MonitoRate" to site.url(), t("nav.blog") to site.url(blogPath), post.title to site.url(post.path))),
+                crumbsLd(listOf("MonitoRate" to site.url(), parentName to site.url(parentPath), post.title to site.url(post.path))),
             ),
             lang = lang,
             alternates = versions.mapValues { (_, v) -> site.url(v.path) },
@@ -666,7 +681,7 @@ class Pages(
                         attributes["aria-label"] = t("crumbs")
                         a(href = site.href()) { +"MonitoRate" }
                         span { +" / " }
-                        a(href = site.href(blogPath)) { +t("nav.blog") }
+                        a(href = site.href(parentPath)) { +parentName }
                     }
                     h1 { +post.title }
                     p("post-meta") {
@@ -675,7 +690,9 @@ class Pages(
                             +" · ${t("post.updated")} "
                             time { attributes["datetime"] = u.toString(); +post.updatedText.orEmpty() }
                         }
-                        +" · ${t("post.min").format(post.minutes)} · ${post.author}"
+                        +" · ${t("post.min").format(post.minutes)} · ${t("post.by")} "
+                        val profile = author?.path ?: "about/".takeIf { post.author == "MonitoRate" }
+                        if (profile != null) a(href = site.href(profile)) { attributes["rel"] = "author"; +post.author } else +post.author
                     }
                     languageLinks(versions.mapValues { (_, v) -> v.path }, lang)
                     if (post.cover != null) {
@@ -702,6 +719,7 @@ class Pages(
                         }
                     }
                     div("post-body") { raw(post.html) }
+                    sectionNote(post)
                     post.example?.let { ex ->
                         section("post-try") {
                             attributes["aria-label"] = t("try.aria")
@@ -791,34 +809,88 @@ class Pages(
     private fun articleLd(p: Post) = ld(
         buildJsonObject {
             put("@context", "https://schema.org")
-            put("@type", "BlogPosting")
+            // NewsArticle tells Google News and Discover this is timely reporting; guides stay BlogPosting.
+            put("@type", if (p.section == Section.NEWS) "NewsArticle" else "BlogPosting")
             put("headline", p.title)
             put("description", p.description)
-            put("datePublished", p.date.toString())
-            put("dateModified", p.modified.toString())
+            put("datePublished", p.published)
+            put("dateModified", if (p.updated != null && p.updated.isAfter(p.date)) p.updated.toString() else p.published)
+            if (p.section != Section.GUIDES) put("articleSection", sectionName(p.section))
+            put("isAccessibleForFree", JsonPrimitive(true))
             put("url", site.url(p.path))
             put("mainEntityOfPage", site.url(p.path))
             put("inLanguage", p.lang)
             put("wordCount", JsonPrimitive(p.minutes * 220))
-            p.cover?.let { put("image", if (it.startsWith("http")) it else site.origin + it) }
-            putJsonObject("author") {
-                // Google reads the author type: a named writer is a Person, the default byline is the site itself.
-                if (p.author == "MonitoRate") {
-                    put("@type", "Organization")
-                    put("name", "MonitoRate")
-                    put("url", site.url())
-                } else {
-                    put("@type", "Person")
-                    put("name", p.author)
+            p.cover?.let {
+                putJsonArray("image") {
+                    add(buildJsonObject {
+                        put("@type", "ImageObject")
+                        put("url", if (it.startsWith("http")) it else site.origin + it)
+                        put("width", JsonPrimitive(1200))
+                        put("height", JsonPrimitive(675))
+                    })
                 }
+            }
+            putJsonArray("author") {
+                // Google reads the author type and follows the url to learn who wrote it. A writer with a profile
+                // links to it; the default byline is the site itself and links to the about page.
+                val a = authorOf(p)
+                add(buildJsonObject {
+                    when {
+                        a != null -> {
+                            put("@type", a.type)
+                            put("name", a.name)
+                            put("url", site.url(a.path))
+                        }
+                        p.author == "MonitoRate" -> {
+                            put("@type", "Organization")
+                            put("name", "MonitoRate")
+                            put("url", site.url("about/"))
+                        }
+                        else -> {
+                            put("@type", "Person")
+                            put("name", p.author)
+                        }
+                    }
+                })
             }
             putJsonObject("publisher") {
                 put("@type", "Organization")
                 put("name", "MonitoRate")
+                put("url", site.url())
                 putJsonObject("logo") { put("@type", "ImageObject"); put("url", site.url("icon-512.png")) }
             }
         },
     )
+
+    private fun authorOf(p: Post): Author? = authors().firstOrNull { it.name == p.author || it.id == p.author }
+
+    private fun sectionName(section: Section) = when (section) {
+        Section.NEWS -> "Money news"
+        Section.SCAMS -> "Scam alerts"
+        Section.GUIDES -> "Blog"
+    }
+
+    /** "Money news" or "Scam alert" over a post card, in the card's language. */
+    private fun sectionLabel(p: Post): String? = when (p.section) {
+        Section.NEWS -> I18n.t(p.lang, "nav.news")
+        Section.SCAMS -> I18n.t(p.lang, "nav.scams")
+        Section.GUIDES -> null
+    }
+
+    /** The disclaimer under every news post, and where to report under every scam post. */
+    private fun FlowContent.sectionNote(post: Post) {
+        fun t(key: String) = I18n.t(post.lang, key)
+        when (post.section) {
+            Section.NEWS -> aside("note") {
+                p { +(t("note.news") + " "); a(href = site.href("disclaimer/")) { +t("note.more") } }
+            }
+            Section.SCAMS -> aside("note note-warn") {
+                p { +(t("note.scams") + " "); a(href = site.href("scams/#report")) { +t("note.report") } }
+            }
+            Section.GUIDES -> Unit
+        }
+    }
 
     // ---------- Pair and amount pages ----------
 
@@ -1190,6 +1262,409 @@ class Pages(
             )
         }
     }
+
+    // ---------- Money news and scam awareness ----------
+
+    /** The money news hub: timely explainers on currency and market moves, newest first. */
+    fun newsHub(posts: List<Post>): String {
+        val meta = PageMeta(
+            path = "news/",
+            title = "Money news: what it means for your money | MonitoRate",
+            description = "Plain-English explainers on currency, interest rate and market news, and what each story means for " +
+                "travellers, expats, freelancers and families sending money home.",
+            jsonLd = listOf(
+                collectionLd("news/", "Money news", posts),
+                crumbsLd(listOf("MonitoRate" to site.url(), "Money news" to site.url("news/"))),
+            ),
+        )
+        return layout.page(meta, rates(), links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        nav("crumbs") {
+                            attributes["aria-label"] = "Breadcrumb"
+                            a(href = site.href()) { +"MonitoRate" }
+                            span { +" / Money news" }
+                        }
+                        p("pill") { span("dot") {}; +"Money news" }
+                        h1 { +"What the news means for "; em { +"your money" }; +"." }
+                        p("lead") {
+                            +("When a central bank moves rates, a currency jumps or a famous investor makes headlines, we explain " +
+                                "what changes for people who earn, spend, save or send money across borders. No hype, no tips.")
+                        }
+                    }
+                }
+                section("sec blog-sec") {
+                    div("wrap") {
+                        aside("note") {
+                            p {
+                                strong { +"Education, not advice. " }
+                                +"We explain the news; we don't tell anyone what to buy or sell. "
+                                a(href = site.href("disclaimer/")) { +"Read our disclaimer" }
+                                +" and "
+                                a(href = site.href("about/#standards")) { +"how we write the news" }
+                                +"."
+                            }
+                        }
+                        if (posts.isEmpty()) p("lead") { +"The first stories are on their way." } else postCards(posts)
+                        p("muted small") {
+                            +"Follow along: "
+                            a(href = site.href("news/feed.xml")) { +"news RSS feed" }
+                            +"."
+                        }
+                    }
+                }
+                finalCta()
+            }
+        }
+    }
+
+    /** The scam-awareness hub: red flags, the main scam types, and where to check and report, by country. */
+    fun scamsHub(posts: List<Post>, all: List<Post> = posts): String {
+        // Scam types link to their guide in any section: the deepfake one, for example, is a news story.
+        val bySlug = all.associateBy { it.slug }
+        val meta = PageMeta(
+            path = "scams/",
+            title = "Money scams: how to spot them and where to report",
+            description = "Fake forex and crypto brokers, mobile money tricks, romance scams and fake exchange bureaus: the " +
+                "warning signs, and where to report a scam in your country.",
+            image = site.url("blog/images/scams-hub.webp"),
+            imageAlt = "A yellow road sign with a large exclamation mark among trees",
+            jsonLd = listOf(
+                collectionLd("scams/", "Scam alerts", posts),
+                crumbsLd(listOf("MonitoRate" to site.url(), "Scam alerts" to site.url("scams/"))),
+            ),
+        )
+        return layout.page(meta, rates(), links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        nav("crumbs") {
+                            attributes["aria-label"] = "Breadcrumb"
+                            a(href = site.href()) { +"MonitoRate" }
+                            span { +" / Scam alerts" }
+                        }
+                        p("pill") { span("dot") {}; +"Scam awareness" }
+                        h1 { +"Spot a money scam "; em { +"before it costs you" }; +"." }
+                        p("lead") {
+                            +("Scammers follow the money, and money that crosses borders is their favourite. Here's how the " +
+                                "common tricks work, the signs they share, and where to check a company or report a scam wherever you live.")
+                        }
+                    }
+                }
+                section("sec") {
+                    div("wrap two") {
+                        div {
+                            h2 { +"Seven red flags" }
+                            p("muted") { +"Almost every money scam shows at least one of these. Two or more: walk away." }
+                        }
+                        ul("checklist") { Safety.redFlags.forEach { li { +it } } }
+                    }
+                }
+                section("sec blog-sec") {
+                    div("wrap") {
+                        h2 { +"The scams we see most" }
+                        ul("scam-grid") {
+                            Safety.types.forEach { type ->
+                                li {
+                                    val post = type.post?.let(bySlug::get)
+                                    h3 { +type.title }
+                                    p { +type.text }
+                                    if (post != null) {
+                                        a(href = site.href(post.path)) { +"How it works and what to do"; raw(Icons.arrowRight) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                section("sec") {
+                    id = "report"
+                    div("wrap") {
+                        h2 { +"Check a company, report a scam" }
+                        aside("note note-warn") {
+                            p { strong { +"Lost money? Act in the first hour. " }; +Safety.FIRST_STEP }
+                        }
+                        p("muted") {
+                            attributes["data-report-hint"] = ""
+                            +"Official services only. Your country is shown first when we can tell where you are."
+                        }
+                        ul("report-grid") {
+                            (Safety.countries + Safety.everywhere).forEach { c ->
+                                li("report-card") {
+                                    if (c.code.isNotEmpty()) attributes["data-country"] = c.code
+                                    h3 { +c.name }
+                                    p("rc-label") { +"Report" }
+                                    channels(c.report)
+                                    p("rc-label") { +"Check a licence" }
+                                    channels(c.check)
+                                }
+                            }
+                        }
+                        p("muted small") {
+                            +("Links and numbers checked December 2026. This page is general information, not legal advice. " +
+                                "Spotted an outdated link? ")
+                            a(href = site.href("about/#contact")) { +"Tell us" }
+                            +"."
+                        }
+                    }
+                }
+                if (posts.isNotEmpty()) {
+                    section("sec blog-sec") {
+                        div("wrap") {
+                            h2 { +"Scam alerts and guides" }
+                            postCards(posts)
+                        }
+                    }
+                }
+                finalCta()
+            }
+        }
+    }
+
+    private fun FlowContent.channels(list: List<com.blannonnetwork.monitorate.site.content.Channel>) {
+        ul("channels") {
+            list.forEach { ch ->
+                li {
+                    if (ch.url != null) a(href = ch.url) { rel = "noopener"; +ch.name } else strong { +ch.name }
+                    br()
+                    span("muted") { +ch.note }
+                }
+            }
+        }
+    }
+
+    private fun collectionLd(path: String, name: String, posts: List<Post>) = ld(
+        buildJsonObject {
+            put("@context", "https://schema.org")
+            put("@type", "CollectionPage")
+            put("name", name)
+            put("url", site.url(path))
+            putJsonObject("isPartOf") { put("@type", "WebSite"); put("name", "MonitoRate"); put("url", site.url()) }
+            putJsonObject("mainEntity") {
+                put("@type", "ItemList")
+                putJsonArray("itemListElement") {
+                    posts.forEachIndexed { i, p ->
+                        add(buildJsonObject {
+                            put("@type", "ListItem")
+                            put("position", JsonPrimitive(i + 1))
+                            put("url", site.url(p.path))
+                        })
+                    }
+                }
+            }
+        },
+    )
+
+    // ---------- About, disclaimer and authors ----------
+
+    fun about(): String {
+        val meta = PageMeta(
+            path = "about/",
+            title = "About MonitoRate: who we are and how we work",
+            description = "Who makes MonitoRate, how the site and app make money, our editorial standards for money news and " +
+                "scam alerts, how we correct mistakes, and how to contact us.",
+            jsonLd = listOf(aboutLd(), crumbsLd(listOf("MonitoRate" to site.url(), "About us" to site.url("about/")))),
+        )
+        val team = authors()
+        return layout.page(meta, rates(), links()) {
+            main("prose-page") {
+                id = "main"
+                article("wrap prose") {
+                    h1 { +"About MonitoRate" }
+                    p("lead") {
+                        +("MonitoRate is an independent currency converter and money guide for people whose money crosses borders: " +
+                            "travellers, expats, students, freelancers paid from abroad, importers and families sending money home.")
+                    }
+                    h2 { +"What we do" }
+                    p {
+                        +("Our free Android app and this website show today's mid-market exchange rate and, more importantly, what you " +
+                            "really receive after fees and hidden exchange-rate markups. Our guides explain how to move money cheaply, our ")
+                        a(href = site.href("news/")) { +"money news" }
+                        +" explains what market moves mean for ordinary people, and our "
+                        a(href = site.href("scams/")) { +"scam alerts" }
+                        +" help people keep their money. MonitoRate is made by Blannon Network, an independent developer."
+                    }
+                    h2 { +"How we make money" }
+                    p {
+                        +("The app has one small banner ad and an optional Pro upgrade. Some \"Open\" buttons are referral links that may " +
+                            "earn us a fee if you sign up; they are marked, and they never change the order of the results. Nobody pays to be " +
+                            "ranked, reviewed or mentioned in an article. MonitoRate never holds or moves your money.")
+                    }
+                    h2 { id = "standards"; +"Editorial standards" }
+                    ul {
+                        li { +"Facts come from primary sources where possible: central banks, regulators, police, courts and official statistics. We link to them." }
+                        li { +"Every article shows when it was published and, when the facts change, when it was updated." }
+                        li { +"News is labelled as news. We explain what happened and what it can mean for your money; we don't predict prices or tell anyone to buy or sell." }
+                        li { +"Scam alerts name the trick, not innocent people, and point only to official places to report." }
+                        li { +"Example numbers use the rates and fee estimates in our calculator, and we say when they are estimates." }
+                        li { +"We use AI tools to help research and draft some articles. A person checks every article and its sources before it's published, and is responsible for it." }
+                    }
+                    h2 { id = "corrections"; +"Corrections" }
+                    p {
+                        +("If we get something wrong, we fix it quickly and openly: the article gets an \"Updated\" date and, for anything " +
+                            "more than a typo, a note at the end saying what changed. Tell us about a mistake using the contact details below.")
+                    }
+                    if (team.isNotEmpty()) {
+                        h2 { +"Who writes for us" }
+                        ul {
+                            team.forEach { a -> li { a(href = site.href(a.path)) { +a.name }; if (a.role.isNotEmpty()) +", ${a.role}" } }
+                        }
+                    }
+                    h2 { id = "contact"; +"Contact" }
+                    p {
+                        if (site.contactEmail.isNotBlank()) {
+                            +"Email "
+                            a(href = "mailto:${site.contactEmail}") { +site.contactEmail }
+                            +", or open an issue on "
+                        } else {
+                            +"Open an issue on "
+                        }
+                        a(href = "https://github.com/Blannon/Currency-Converter/issues") { +"GitHub" }
+                        +". For help with the app, use the contact link on our "
+                        a(href = site.playUrl) { +"Google Play page" }
+                        +"."
+                    }
+                }
+            }
+        }
+    }
+
+    fun disclaimer(): String {
+        val meta = PageMeta(
+            path = "disclaimer/",
+            title = "Disclaimer: education, not financial advice | MonitoRate",
+            description = "MonitoRate's articles, calculators and alerts are general information and education. They are not " +
+                "financial, investment, tax or legal advice. Read what that means.",
+            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Disclaimer" to site.url("disclaimer/")))),
+        )
+        return layout.page(meta, rates(), links()) {
+            main("prose-page") {
+                id = "main"
+                article("wrap prose") {
+                    h1 { +"Disclaimer" }
+                    p("lead") { +"Everything on MonitoRate is general information to help you understand money. It is not advice for your situation." }
+                    h2 { +"Not financial advice" }
+                    p {
+                        +("Our guides, money news, scam alerts, calculators and rate alerts are education. They are not financial, " +
+                            "investment, tax, legal or accounting advice, and nothing here is a recommendation to buy, sell or hold any " +
+                            "currency, stock, crypto-asset or other investment. MonitoRate is not a licensed financial adviser, broker or bank.")
+                    }
+                    p { +"Before a big money decision, speak to a qualified adviser who is licensed where you live and who knows your circumstances." }
+                    h2 { +"Rates and fees" }
+                    p {
+                        +("Exchange rates are mid-market reference rates, updated daily, and can differ from the rate you're offered. Fees " +
+                            "and markups in the true-cost calculator are estimates from providers' published prices and change often. " +
+                            "Always check the final amount with the provider before you send money.")
+                    }
+                    h2 { +"News" }
+                    p {
+                        +("Money news articles are accurate when published, to the best of our knowledge, and are dated. Markets move " +
+                            "quickly, so an article can become out of date. Past moves don't predict future ones.")
+                    }
+                    h2 { +"Scam information" }
+                    p {
+                        +("Scam alerts describe common tricks and point to official places to report them. They are not legal advice, " +
+                            "and we can't investigate cases or recover money. If you've lost money, contact your bank or provider and " +
+                            "the police straight away. Be wary of anyone who offers to \"recover\" lost money for a fee.")
+                    }
+                    h2 { +"Links and referrals" }
+                    p {
+                        +("We link to other websites for your convenience and don't control their content. Some links are referral " +
+                            "links that may earn us a fee; they are marked and never change our rankings. See ")
+                        a(href = site.href("about/")) { +"About us" }
+                        +" for how we make money."
+                    }
+                }
+            }
+        }
+    }
+
+    /** A writer's profile: who they are, why they can be trusted, and what they've written. */
+    fun author(a: Author, posts: List<Post>): String {
+        val meta = PageMeta(
+            path = a.path,
+            title = fit("${a.name} | MonitoRate", a.name),
+            description = clip(a.bio).let { if (it.length < 50) "${a.name} writes for MonitoRate. $it" else it },
+            type = "profile",
+            jsonLd = listOf(
+                profileLd(a),
+                crumbsLd(listOf("MonitoRate" to site.url(), "About us" to site.url("about/"), a.name to site.url(a.path))),
+            ),
+        )
+        return layout.page(meta, rates(), links()) {
+            main("prose-page") {
+                id = "main"
+                article("wrap prose") {
+                    nav("crumbs") {
+                        attributes["aria-label"] = "Breadcrumb"
+                        a(href = site.href()) { +"MonitoRate" }
+                        span { +" / " }
+                        a(href = site.href("about/")) { +"About us" }
+                    }
+                    h1 { +a.name }
+                    if (a.role.isNotEmpty()) p("lead") { +a.role }
+                    p { +a.bio }
+                    if (a.sameAs.isNotEmpty()) {
+                        p("muted") {
+                            +"Elsewhere: "
+                            a.sameAs.forEachIndexed { i, url ->
+                                if (i > 0) +" · "
+                                a(href = url) { rel = "me noopener"; +url.removePrefix("https://").removePrefix("www.").substringBefore('/') }
+                            }
+                        }
+                    }
+                }
+                if (posts.isNotEmpty()) {
+                    section("sec blog-sec") {
+                        div("wrap") {
+                            h2("h3") { +"Articles" }
+                            postCards(posts)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun profileLd(a: Author) = ld(
+        buildJsonObject {
+            put("@context", "https://schema.org")
+            put("@type", "ProfilePage")
+            put("url", site.url(a.path))
+            putJsonObject("mainEntity") {
+                put("@type", a.type)
+                put("name", a.name)
+                put("description", a.bio)
+                if (a.role.isNotEmpty()) put(if (a.person) "jobTitle" else "slogan", a.role)
+                a.image?.let { put("image", it) }
+                put("url", site.url(a.path))
+                if (a.sameAs.isNotEmpty()) putJsonArray("sameAs") { a.sameAs.forEach { add(it) } }
+                if (a.person) putJsonObject("worksFor") { put("@type", "Organization"); put("name", "MonitoRate"); put("url", site.url()) }
+            }
+        },
+    )
+
+    /** The publisher, with the policies Google News looks for. */
+    private fun aboutLd() = ld(
+        buildJsonObject {
+            put("@context", "https://schema.org")
+            put("@type", "AboutPage")
+            put("url", site.url("about/"))
+            putJsonObject("mainEntity") {
+                put("@type", "Organization")
+                put("name", "MonitoRate")
+                put("url", site.url())
+                put("logo", site.url("icon-512.png"))
+                put("publishingPrinciples", site.url("about/#standards"))
+                put("correctionsPolicy", site.url("about/#corrections"))
+                put("ethicsPolicy", site.url("about/#standards"))
+                putJsonArray("sameAs") { add(site.playUrl) }
+            }
+        },
+    )
 
     // ---------- Privacy and 404 ----------
 

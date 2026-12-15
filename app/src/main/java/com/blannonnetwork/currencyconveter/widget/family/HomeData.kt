@@ -7,9 +7,11 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
+import com.blannonnetwork.currencyconveter.data.DeviceHomeCurrency
 import com.blannonnetwork.currencyconveter.data.RateHistoryStore
 import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
+import com.blannonnetwork.currencyconveter.domain.HomeCurrency
 import com.blannonnetwork.currencyconveter.domain.RateHistory
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import com.blannonnetwork.currencyconveter.widget.CurrencyGlanceWidget
@@ -101,30 +103,22 @@ data class HomeData(
             val prefs = koin.get<UserPrefs>()
             val historyStore = koin.get<RateHistoryStore>()
             if (table != null) historyStore.record(table) // Seeds the history for users who update the app.
-            val from = prefs.fromCode ?: "USD"
-            val to = prefs.toCode ?: localCode(from)
+            val home = table?.let { DeviceHomeCurrency(context).guess(it.currencyCodes) }
+            val start = HomeCurrency.startingPair(home)
+            val from = prefs.fromCode ?: start.first
+            val to = prefs.toCode ?: start.second
             val alert = koin.get<AlertStore>().alerts().firstOrNull { it.from == from && it.to == to }
             val timeFormat = java.text.SimpleDateFormat("d MMM HH:mm", Locale.getDefault())
             return build(
                 from = from,
                 to = to,
                 amountText = prefs.amount,
-                favorites = prefs.favorites ?: listOf("EUR", "GBP", "JPY", "CAD"),
+                favorites = prefs.favorites ?: HomeCurrency.startingFavorites(home, start),
                 table = table,
                 history = historyStore.read(),
                 alertTarget = alert?.target,
                 formatTime = { timeFormat.format(java.util.Date(it)) },
             )
-        }
-
-        private fun localCode(from: String): String {
-            val local =
-                try {
-                    java.util.Currency.getInstance(Locale.getDefault()).currencyCode
-                } catch (ignored: IllegalArgumentException) {
-                    null
-                }
-            return local?.takeIf { it != from } ?: if (from == "EUR") "USD" else "EUR"
         }
     }
 }

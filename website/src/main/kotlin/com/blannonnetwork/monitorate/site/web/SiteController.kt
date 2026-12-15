@@ -1,7 +1,9 @@
 package com.blannonnetwork.monitorate.site.web
 
 import com.blannonnetwork.monitorate.site.SiteProperties
+import com.blannonnetwork.monitorate.site.blog.Authors
 import com.blannonnetwork.monitorate.site.blog.Blog
+import com.blannonnetwork.monitorate.site.blog.Section
 import com.blannonnetwork.monitorate.site.content.ImportCosts
 import com.blannonnetwork.monitorate.site.content.Markets
 import com.blannonnetwork.monitorate.site.content.Partners
@@ -20,9 +22,15 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @RestController
-class SiteController(private val site: SiteProperties, rates: RateService, private val blog: Blog, partners: Partners) {
+class SiteController(
+    private val site: SiteProperties,
+    rates: RateService,
+    private val blog: Blog,
+    partners: Partners,
+    private val authors: Authors,
+) {
     private val layout = Layout(site, Layout.minifiedCss("/site.css"))
-    val pages = Pages(site, layout, rates::rates, partners::links)
+    val pages = Pages(site, layout, rates::rates, partners::links, authors::all)
     val importPages = ImportPages(site, layout, rates::rates, partners::links, pages)
 
     /** Every public page, in sitemap order. The exporter starts from these and follows links. */
@@ -30,7 +38,7 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
         listOf("", "currencies/", ImportPages.PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
             listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
         } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
-            "privacy.html"
+            listOf("news/", "scams/", "about/", "disclaimer/") + authors.all().map { it.path } + "privacy.html"
 
     private fun html(body: String, status: HttpStatus = HttpStatus.OK) =
         ResponseEntity.status(status).contentType(MediaType("text", "html", Charsets.UTF_8)).body(body)
@@ -59,6 +67,42 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
     @GetMapping("/currencies/")
     fun currencies() = html(pages.currencies())
 
+    @GetMapping("/news/")
+    fun news() = html(pages.newsHub(blog.postsIn(Section.NEWS)))
+
+    @GetMapping("/scams/")
+    fun scams() = html(pages.scamsHub(blog.postsIn(Section.SCAMS), blog.posts()))
+
+    @GetMapping("/about/")
+    fun about() = html(pages.about())
+
+    @GetMapping("/disclaimer/")
+    fun disclaimer() = html(pages.disclaimer())
+
+    @GetMapping("/authors/{id:[a-z0-9-]+}/")
+    fun author(@PathVariable id: String): ResponseEntity<String> {
+        val a = authors.byId(id) ?: return html(pages.notFound(), HttpStatus.NOT_FOUND)
+        val posts = I18n.languages.keys.flatMap { blog.postsIn(it) }.filter { it.author == a.name || it.author == a.id }
+        return html(pages.author(a, posts))
+    }
+
+    /**
+     * Google News sitemap: only news articles from the last two days, as Google asks. It's often empty, which is
+     * fine. Older articles stay in the main sitemap.
+     */
+    @GetMapping("/news-sitemap.xml", produces = ["application/xml"])
+    fun newsSitemap(): String {
+        fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        val since = LocalDate.now(ZoneOffset.UTC).minusDays(2)
+        val urls = blog.postsIn(Section.NEWS).filter { !it.date.isBefore(since) }.joinToString("") { p ->
+            "<url><loc>${site.url(p.path)}</loc><news:news><news:publication><news:name>MonitoRate</news:name>" +
+                "<news:language>${p.lang}</news:language></news:publication><news:publication_date>${p.published}</news:publication_date>" +
+                "<news:title>${esc(p.title)}</news:title></news:news></url>"
+        }
+        return """<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" """ +
+            """xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">$urls</urlset>"""
+    }
+
     @GetMapping("/privacy.html")
     fun privacy() = html(pages.privacy())
 
@@ -75,10 +119,11 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
         val today = LocalDate.now(ZoneOffset.UTC)
         val byLang = I18n.languages.keys.associateWith { blog.postsIn(it) }
         val posts = byLang.values.flatten().associateBy { it.path }
-        val indexes = byLang.mapKeys { (lang, _) -> I18n.prefix(lang) + "blog/" }
+        val indexes = byLang.mapKeys { (lang, _) -> I18n.prefix(lang) + "blog/" } +
+            Section.entries.mapNotNull { sec -> sec.hub?.let { it to blog.postsIn(sec) } }
         val urls = publicPaths().joinToString("") { p ->
             val lastmod = when {
-                p == "privacy.html" -> null
+                p == "privacy.html" || p == "about/" || p == "disclaimer/" || p.startsWith("authors/") -> null
                 p in indexes -> indexes.getValue(p).maxOfOrNull { it.modified }
                 p in posts -> posts.getValue(p).modified
                 else -> today
@@ -89,5 +134,5 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
     }
 
     @GetMapping("/robots.txt", produces = ["text/plain"])
-    fun robots() = "User-agent: *\nAllow: /\nSitemap: ${site.url("sitemap.xml")}\n"
+    fun robots() = "User-agent: *\nAllow: /\nSitemap: ${site.url("sitemap.xml")}\nSitemap: ${site.url("news-sitemap.xml")}\n"
 }

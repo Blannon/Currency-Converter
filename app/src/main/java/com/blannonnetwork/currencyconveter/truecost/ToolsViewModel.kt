@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 data class ToolsState(
     val from: String = "USD",
-    val to: String = "KES",
+    val to: String = "EUR",
     val scenario: Scenario = Scenario.RECEIVE,
     val amount: String = "500",
     val results: List<RouteResult> = emptyList(),

@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
@@ -35,6 +37,7 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.presentation.MainActivity
@@ -122,10 +125,11 @@ class QuickConvertWidget : HomeWidget() {
                     .clickable(openApp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = GlanceModifier.width(30.dp).height(30.dp).cornerRadius(9.dp).background(W.orange),
-                contentAlignment = Alignment.Center,
-            ) { label("M", W.white, 15, bold = true) }
+            Image(
+                provider = ImageProvider(R.drawable.ic_mark),
+                contentDescription = null,
+                modifier = GlanceModifier.width(30.dp).height(30.dp),
+            )
             Column(modifier = GlanceModifier.defaultWeight().padding(start = 10.dp)) {
                 label("${data.amount} ${data.from} =", W.sand, 11)
                 label("${data.converted} ${data.to}", W.white, 18, bold = true)

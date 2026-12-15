@@ -13,25 +13,39 @@ content:
     path: website/content/blog
     filename: "{year}-{month}-{day}-{primary}.md"
     view:
-      fields: [title, date, draft]
+      fields: [title, section, date, draft]
     fields:
       - name: title
         label: Title
         type: string
         required: true
+      - name: section
+        label: Section (Guide = the blog; Money news = timely explainers, also sent to Google News; Scam alert = listed on the scams page)
+        type: select
+        default: guides
+        options:
+          values:
+            - value: guides
+              label: Guide
+            - value: news
+              label: Money news
+            - value: scams
+              label: Scam alert
       - name: description
         label: Short description (shown in Google and on the blog page, 120 to 160 characters)
         type: text
         required: true
       - name: date
-        label: Publish date (posts dated in the future wait until that day)
+        label: Publish date and time (posts dated in the future wait until that day; news should have the time)
         type: date
         required: true
+        options:
+          time: true
       - name: updated
         label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
         type: date
       - name: author
-        label: Author
+        label: Author (match a name under Writers to link the byline to their profile)
         type: string
         default: MonitoRate
       - name: cover
@@ -272,6 +286,44 @@ content:
       - name: body
         label: Post
         type: rich-text
+
+  - name: authors
+    label: Writers (bylines and author pages)
+    type: file
+    path: website/content/authors.yml
+    fields:
+      - name: authors
+        label: Writers
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Name (exactly as in a post's Author field)
+            type: string
+            required: true
+          - name: id
+            label: Web address part (e.g. jane-doe, gives /authors/jane-doe/)
+            type: string
+          - name: type
+            label: Person or Organization (a real named person is best for Google)
+            type: select
+            default: Person
+            options:
+              values: [Person, Organization]
+          - name: role
+            label: Role (e.g. Founder, writes about remittances)
+            type: string
+          - name: bio
+            label: Bio (who you are and why you know this subject)
+            type: text
+            required: true
+          - name: image
+            label: Photo (https link, optional)
+            type: string
+          - name: same_as
+            label: Profiles that confirm who you are (LinkedIn, X; https links)
+            type: string
+            list: true
 
   - name: partners
     label: Referral links

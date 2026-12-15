@@ -1,0 +1,15 @@
+# Writers shown in bylines, each with a profile page at /authors/<id>/.
+# A blog post's "author" field must match a writer's name here to link to their page.
+# For the best results in Google News and Discover, add yourself as a Person with your real name, what you do,
+# why you know about money across borders, and links to profiles that confirm who you are (LinkedIn, X).
+authors:
+  - id: monitorate-editorial-team
+    name: MonitoRate Editorial Team
+    type: Organization
+    role: News and scam-awareness desk
+    bio: >-
+      The MonitoRate editorial team writes our money news explainers and scam alerts. We build a currency converter
+      used by travellers, expats, freelancers and families sending money home, so we spend our days with exchange
+      rates, transfer fees and the tricks people use to take money from them. Every article is checked against
+      primary sources (central banks, regulators, police and official statistics), dated, and corrected in the open
+      when we get something wrong. We explain what the news means for your money; we never tell you what to buy or sell.
