@@ -4,6 +4,10 @@ description: "Japan takes far more cards than it used to, but cash still matters
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/cash-in-japan.webp
+cover_alt: "A hand holding a Japanese coin in front of Byōdō-in temple in Uji, Kyoto"
+cover_credit: "SnowyAlex"
+cover_credit_url: "https://unsplash.com/@xue_zheng"
 ---
 
 Japan is one of the most-searched trips of the year, and the same question comes up every time: **do I still need cash?** The short answer is yes, a little. Cards now work in most hotels, chains, department stores and big-city restaurants, but small family restaurants, temples, shrines, market stalls and some rural shops still prefer yen.

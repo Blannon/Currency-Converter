@@ -20,14 +20,27 @@ data class Post(
     val title: String,
     val description: String,
     val date: LocalDate,
+    /** When the post was last meaningfully changed, from the `updated` front matter field. */
+    val updated: LocalDate? = null,
     val author: String,
     val cover: String?,
     val coverAlt: String,
+    /** Photographer credit shown under the cover, such as an Unsplash photographer, and a link to their page. */
+    val coverCredit: String? = null,
+    val coverCreditUrl: String? = null,
     val html: String,
     val minutes: Int,
 ) {
     val path get() = "blog/$slug/"
-    val dateText: String get() = date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK))
+    val dateText: String get() = date.format(DAY)
+    val updatedText: String? get() = updated?.format(DAY)
+
+    /** Last change, for the sitemap's lastmod and the article's dateModified. */
+    val modified: LocalDate get() = updated?.takeIf { it.isAfter(date) } ?: date
+
+    private companion object {
+        val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
+    }
 }
 
 /**
@@ -60,11 +73,9 @@ class Blog(private val site: SiteProperties) {
         val meta = (Yaml(SafeConstructor(LoaderOptions())).load<Any?>(yaml) as? Map<String, Any?>).orEmpty()
         if (meta["draft"] == true) return null
         val title = meta["title"]?.toString()?.trim().orEmpty().ifEmpty { error("${file.name}: title missing") }
-        val date = when (val d = meta["date"]) {
-            is Date -> d.toInstant().atZone(ZoneOffset.UTC).toLocalDate()
-            null -> Regex("^(\\d{4}-\\d{2}-\\d{2})").find(file.name)?.groupValues?.get(1)?.let(LocalDate::parse)
-            else -> LocalDate.parse(d.toString().take(10))
-        } ?: error("${file.name}: date missing")
+        val date = day(meta["date"])
+            ?: Regex("^(\\d{4}-\\d{2}-\\d{2})").find(file.name)?.groupValues?.get(1)?.let(LocalDate::parse)
+            ?: error("${file.name}: date missing")
         val slug = file.nameWithoutExtension.replace(Regex("^\\d{4}-\\d{2}-\\d{2}-"), "")
             .lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
         val words = body.split(Regex("\\s+")).count { it.isNotBlank() }
@@ -73,12 +84,21 @@ class Blog(private val site: SiteProperties) {
             title = title,
             description = meta["description"]?.toString()?.trim().orEmpty().ifEmpty { body.take(150).trim() },
             date = date,
+            updated = day(meta["updated"]),
             author = meta["author"]?.toString() ?: "MonitoRate",
             cover = meta["cover"]?.toString()?.takeIf { it.isNotBlank() }?.let(::imageUrl),
             coverAlt = meta["cover_alt"]?.toString().orEmpty(),
+            coverCredit = meta["cover_credit"]?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+            coverCreditUrl = meta["cover_credit_url"]?.toString()?.trim()?.takeIf { it.startsWith("https://") },
             html = renderer.render(parser.parse(body)).let(::fixImagePaths),
             minutes = maxOf(1, words / 220),
         )
+    }
+
+    private fun day(value: Any?): LocalDate? = when (value) {
+        is Date -> value.toInstant().atZone(ZoneOffset.UTC).toLocalDate()
+        null -> null
+        else -> value.toString().trim().takeIf { it.isNotEmpty() }?.let { LocalDate.parse(it.take(10)) }
     }
 
     /** Images uploaded in the CMS live in content/blog/images and are served from /blog/images. */

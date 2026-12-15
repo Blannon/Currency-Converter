@@ -4,6 +4,10 @@ description: "Foreign ATMs often offer to convert your withdrawal at a guarantee
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/atm-abroad-accept-conversion.webp
+cover_alt: "A man using an ATM at night"
+cover_credit: "Mika Baumeister"
+cover_credit_url: "https://unsplash.com/@kommumikation"
 ---
 
 It's one of the most common complaints on travel forums, from cruise passengers to frequent flyers: *"The ATM asked if I wanted to accept the conversion. I pressed yes. My bank statement was way higher than I expected."*

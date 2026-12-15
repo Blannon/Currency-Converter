@@ -4,6 +4,10 @@ description: "Cards work almost everywhere in Dubai, but how you pay still matte
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/dubai-travel-money.webp
+cover_alt: "Dubai's skyline lit up at night"
+cover_credit: "Next Dream"
+cover_credit_url: "https://unsplash.com/@nextdream"
 ---
 
 Dubai is one of the most popular long-haul winter trips, especially from the UK and Europe. The good news: it's one of the easiest places in the world to pay by card. The catch: there are still a few ways to lose money on conversion.

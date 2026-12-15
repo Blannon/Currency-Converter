@@ -26,6 +26,9 @@ content:
         label: Publish date (posts dated in the future wait until that day)
         type: date
         required: true
+      - name: updated
+        label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
+        type: date
       - name: author
         label: Author
         type: string
@@ -34,7 +37,13 @@ content:
         label: Cover image (16:9, at least 1200 px wide)
         type: image
       - name: cover_alt
-        label: Cover image description (for screen readers)
+        label: Cover image description (what the photo shows; read by screen readers and Google Images)
+        type: string
+      - name: cover_credit
+        label: Photographer (for free stock photos from Unsplash, Pexels and similar)
+        type: string
+      - name: cover_credit_url
+        label: Photographer's page (https link)
         type: string
       - name: draft
         label: Draft (not published while ticked)

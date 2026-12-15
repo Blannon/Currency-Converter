@@ -4,6 +4,10 @@ description: "Software, courses, hosting and online shopping are often priced in
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/paying-for-services-in-dollars.webp
+cover_alt: "A man holding a credit card while paying online on a tablet"
+cover_credit: "Vitaly Gariev"
+cover_credit_url: "https://unsplash.com/@silverkblack"
 ---
 
 Your design tool, cloud hosting, online course and favourite shop all bill in **US dollars**. If you earn in shillings, rupees, naira, pounds or euros, every one of those charges is a small currency exchange, and your bank takes a cut each time.

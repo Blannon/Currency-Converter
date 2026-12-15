@@ -4,6 +4,10 @@ description: "The fee is only half the cost of sending money abroad. How to comp
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/send-money-home-real-cost.webp
+cover_alt: "A person checking a money transfer amount on a phone"
+cover_credit: "Atlantic Money"
+cover_credit_url: "https://unsplash.com/@atlanticmoney"
 ---
 
 Millions of people send part of every paycheque home: from the UK to Kenya, from the US to the Philippines, from Dubai to India. Most compare transfers by the **fee**. That's where the trouble starts.
