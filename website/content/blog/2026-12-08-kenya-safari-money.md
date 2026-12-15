@@ -4,6 +4,10 @@ description: "Visiting Kenya? How to pay on safari and in Nairobi, when you need
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/kenya-safari-money.webp
+cover_alt: "Cheetahs walking past safari vehicles in the Kenyan savanna"
+cover_credit: "Meektrails Safaris"
+cover_credit_url: "https://unsplash.com/@meektrails_safaris"
 ---
 
 Kenya's safari season draws visitors from the US, UK and Europe all year, with peaks during the Great Migration and over the holidays. Most safari packages are paid in dollars before you arrive, but you'll still spend money locally on tips, crafts, meals and transport.

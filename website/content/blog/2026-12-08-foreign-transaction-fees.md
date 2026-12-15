@@ -4,6 +4,10 @@ description: "Many cards add about 3% to everything you buy abroad. Here's how t
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/foreign-transaction-fees.webp
+cover_alt: "A card wallet holding several bank and credit cards"
+cover_credit: "PiggyBank"
+cover_credit_url: "https://unsplash.com/@piggybank"
 ---
 
 You land in Paris, tap your card for a coffee, and never think about it again. Weeks later the statement shows a line you didn't expect: a **foreign transaction fee**. On many cards it's **around 3% of every purchase** made in another currency, or even on a foreign website.

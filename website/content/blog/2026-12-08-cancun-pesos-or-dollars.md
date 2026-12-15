@@ -4,6 +4,10 @@ description: "Dollars are accepted all over Cancun, but often at a poor rate. Wh
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/cancun-pesos-or-dollars.webp
+cover_alt: "Clear turquoise water on a sandy beach in Cancún, Mexico"
+cover_credit: "Joe Cooke"
+cover_credit_url: "https://unsplash.com/@joecooke"
 ---
 
 Cancun is consistently one of the top winter searches for American and Canadian travellers. Prices in resort areas are often shown in **both dollars and pesos**, and many places happily take US dollars. That convenience usually has a price.

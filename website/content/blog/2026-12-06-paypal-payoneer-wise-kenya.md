@@ -4,6 +4,10 @@ description: "A client pays you in dollars. How much reaches M-Pesa depends on t
 date: 2026-12-06
 author: MonitoRate
 draft: false
+cover: images/paypal-payoneer-wise-kenya.webp
+cover_alt: "A freelancer working on a laptop at home"
+cover_credit: "Vitaly Gariev"
+cover_credit_url: "https://unsplash.com/@silverkblack"
 ---
 
 A client in the US pays you **$500**. By the time it reaches your M-Pesa or bank account, it might be worth anywhere from about KES 59,600 to KES 64,200. Same work, same client, same day. The only thing that changed is the route the money took.

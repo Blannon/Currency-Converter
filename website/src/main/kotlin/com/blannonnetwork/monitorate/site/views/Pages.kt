@@ -44,6 +44,8 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlinx.html.figcaption
+import kotlinx.html.figure
 import kotlinx.html.time
 import kotlinx.html.ul
 import kotlinx.serialization.json.Json
@@ -630,9 +632,25 @@ class Pages(
                         +" · ${post.minutes} min read · ${post.author}"
                     }
                     if (post.cover != null) {
-                        img(src = post.cover, alt = post.coverAlt, classes = "post-cover") {
-                            attributes["width"] = "1200"
-                            attributes["height"] = "675"
+                        figure("post-figure") {
+                            img(src = post.cover, alt = post.coverAlt, classes = "post-cover") {
+                                attributes["width"] = "1200"
+                                attributes["height"] = "675"
+                                // The cover is the largest thing above the fold, so load it first.
+                                attributes["fetchpriority"] = "high"
+                            }
+                            post.coverCredit?.let { who ->
+                                figcaption("muted small") {
+                                    +"Photo: "
+                                    val url = post.coverCreditUrl
+                                    if (url != null) a(href = url) { +who } else +who
+                                    when {
+                                        url?.contains("unsplash.com") == true -> +" on Unsplash"
+                                        url?.contains("pexels.com") == true -> +" on Pexels"
+                                        url?.contains("pixabay.com") == true -> +" on Pixabay"
+                                    }
+                                }
+                            }
                         }
                     }
                     div("post-body") { raw(post.html) }

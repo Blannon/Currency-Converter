@@ -4,6 +4,10 @@ description: "Airport bureau, bank, ATM or card? We compare the usual ways to ge
 date: 2026-12-08
 author: MonitoRate
 draft: false
+cover: images/best-way-to-get-euros.webp
+cover_alt: "A pile of euro banknotes, including a 200 euro note"
+cover_credit: "Jakub Żerdzicki"
+cover_credit_url: "https://unsplash.com/@jakubzerdzicki"
 ---
 
 Europe is the most popular international trip for travellers from the US, UK, Canada and Australia, and the winter Christmas markets make December one of the busiest months. Before you go, you'll want some euros. **How** you get them can change the cost by 10% or more.

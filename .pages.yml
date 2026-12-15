@@ -37,7 +37,13 @@ content:
         label: Cover image (16:9, at least 1200 px wide)
         type: image
       - name: cover_alt
-        label: Cover image description (for screen readers)
+        label: Cover image description (what the photo shows; read by screen readers and Google Images)
+        type: string
+      - name: cover_credit
+        label: Photographer (for free stock photos from Unsplash, Pexels and similar)
+        type: string
+      - name: cover_credit_url
+        label: Photographer's page (https link)
         type: string
       - name: draft
         label: Draft (not published while ticked)

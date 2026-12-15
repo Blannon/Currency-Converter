@@ -127,6 +127,16 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `every blog post has a described cover image that is part of the site`() {
+        blog.posts().forEach { p ->
+            assertTrue(p.cover != null && p.coverAlt.length >= 15, "cover and alt text for ${p.slug}")
+            val html = page("/" + p.path)
+            assertTrue(html.contains("<figure class=\"post-figure\">"), "cover on ${p.slug}")
+            mvc.get(p.cover.removePrefix("/Currency-Converter")).andExpect { status { isOk() } }
+        }
+    }
+
+    @Test
     fun `sitemap has accurate lastmod and no priority`() {
         val xml = page("/sitemap.xml")
         assertTrue(!xml.contains("<priority>"), "priority is ignored by Google")

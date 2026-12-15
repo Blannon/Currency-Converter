@@ -25,6 +25,9 @@ data class Post(
     val author: String,
     val cover: String?,
     val coverAlt: String,
+    /** Photographer credit shown under the cover, such as an Unsplash photographer, and a link to their page. */
+    val coverCredit: String? = null,
+    val coverCreditUrl: String? = null,
     val html: String,
     val minutes: Int,
 ) {
@@ -85,6 +88,8 @@ class Blog(private val site: SiteProperties) {
             author = meta["author"]?.toString() ?: "MonitoRate",
             cover = meta["cover"]?.toString()?.takeIf { it.isNotBlank() }?.let(::imageUrl),
             coverAlt = meta["cover_alt"]?.toString().orEmpty(),
+            coverCredit = meta["cover_credit"]?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+            coverCreditUrl = meta["cover_credit_url"]?.toString()?.trim()?.takeIf { it.startsWith("https://") },
             html = renderer.render(parser.parse(body)).let(::fixImagePaths),
             minutes = maxOf(1, words / 220),
         )
