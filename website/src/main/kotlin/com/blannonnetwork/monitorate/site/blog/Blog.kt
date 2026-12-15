@@ -11,7 +11,9 @@ import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 import com.blannonnetwork.monitorate.site.views.I18n
 import java.util.Date
@@ -37,7 +39,14 @@ data class Post(
     val lang: String = I18n.DEFAULT,
     /** For a translation, the slug of the English post it translates (`translation_of`). */
     val translationOf: String? = null,
+    /** Which part of the site the post belongs to: guides (the default), money news or scam awareness. */
+    val section: Section = Section.GUIDES,
+    /** Publication time, when the `date` field gives one (2026-12-15T09:00:00Z). News posts should. */
+    val publishedAt: Instant? = null,
 ) {
+    /** For structured data and the news sitemap: the exact time when known, otherwise the day. */
+    val published: String get() = publishedAt?.toString() ?: date.toString()
+
     val path get() = I18n.prefix(lang) + "blog/$slug/"
     val dateText: String get() = I18n.date(date, lang)
     val updatedText: String? get() = updated?.let { I18n.date(it, lang) }
@@ -47,6 +56,25 @@ data class Post(
 
     /** Last change, for the sitemap's lastmod and the article's dateModified. */
     val modified: LocalDate get() = updated?.takeIf { it.isAfter(date) } ?: date
+}
+
+/**
+ * The site's three kinds of writing. Every post is in the blog; news and scam posts are also listed on their own
+ * hub pages, get a disclaimer, and news posts are marked up as NewsArticle for Google News and Discover.
+ */
+enum class Section(val id: String, val hub: String?) {
+    GUIDES("guides", null),
+    NEWS("news", "news/"),
+    SCAMS("scams", "scams/"),
+    ;
+
+    companion object {
+        fun parse(value: Any?, file: String): Section {
+            val text = value?.toString()?.trim()?.lowercase().orEmpty()
+            if (text.isEmpty()) return GUIDES
+            return entries.firstOrNull { it.id == text } ?: error("$file: section must be guides, news or scams")
+        }
+    }
 }
 
 /** `example: SEND 15000 GBP KES` in a post's front matter: scenario, amount, from, to. */
@@ -89,6 +117,9 @@ class Blog(private val site: SiteProperties) {
 
     fun post(slug: String): Post? = posts().firstOrNull { it.slug == slug }
 
+    /** English posts in one section, newest first. */
+    fun postsIn(section: Section): List<Post> = posts().filter { it.section == section }
+
     /** Every published language version of a post, the post itself included, keyed by language. */
     fun versionsOf(post: Post): Map<String, Post> = I18n.languages.keys
         .mapNotNull { lang -> postsIn(lang).firstOrNull { it.key == post.key }?.let { lang to it } }
@@ -124,6 +155,8 @@ class Blog(private val site: SiteProperties) {
             html = renderer.render(parser.parse(body)).let(::fixImagePaths),
             minutes = maxOf(1, words / 220),
             lang = lang,
+            section = Section.parse(meta["section"], file.name),
+            publishedAt = (meta["date"] as? Date)?.toInstant()?.takeIf { it.atZone(ZoneOffset.UTC).toLocalTime() != LocalTime.MIDNIGHT },
             translationOf = if (lang == I18n.DEFAULT) null else
                 meta["translation_of"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
                     ?: error("${file.name}: translation_of (the English post's slug) missing"),

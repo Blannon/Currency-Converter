@@ -19,6 +19,8 @@ data class SiteProperties(
     val googleVerification: String = "",
     /** Bing Webmaster Tools verification code (msvalidate.01). */
     val bingVerification: String = "",
+    /** Public contact email shown on the about page. Google News asks publishers for clear contact details. */
+    val contactEmail: String = "",
 ) {
     /** Link inside the site, such as `href("usd-to-kes/")`. */
     fun href(path: String = ""): String = "$basePath/${path.removePrefix("/")}"
