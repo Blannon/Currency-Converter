@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import com.blannonnetwork.monitorate.site.views.I18n
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -24,7 +25,8 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
     fun publicPaths(): List<String> =
         listOf("", "currencies/") + Markets.all.flatMap { m ->
             listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
-        } + "blog/" + blog.posts().map { it.path } + "privacy.html"
+        } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
+            "privacy.html"
 
     private fun html(body: String, status: HttpStatus = HttpStatus.OK) =
         ResponseEntity.status(status).contentType(MediaType("text", "html", Charsets.UTF_8)).body(body)
@@ -60,12 +62,13 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
     @GetMapping("/sitemap.xml", produces = ["application/xml"])
     fun sitemap(): String {
         val today = LocalDate.now(ZoneOffset.UTC)
-        val posts = blog.posts().associateBy { it.path }
-        val latestPost = posts.values.maxOfOrNull { it.modified }
+        val byLang = I18n.languages.keys.associateWith { blog.postsIn(it) }
+        val posts = byLang.values.flatten().associateBy { it.path }
+        val indexes = byLang.mapKeys { (lang, _) -> I18n.prefix(lang) + "blog/" }
         val urls = publicPaths().joinToString("") { p ->
             val lastmod = when {
                 p == "privacy.html" -> null
-                p == "blog/" -> latestPost
+                p in indexes -> indexes.getValue(p).maxOfOrNull { it.modified }
                 p in posts -> posts.getValue(p).modified
                 else -> today
             }

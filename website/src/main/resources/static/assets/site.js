@@ -6,6 +6,8 @@
   var el = document.getElementById("mr-data");
   if (!el) return;
   var D = JSON.parse(el.textContent);
+  var T = D.t || {};
+  function tr(key, en) { return T[key] || en; }
 
   function rate(from, to) { return D.rates[to] / D.rates[from]; }
   function num(s) { var n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; }
@@ -50,7 +52,9 @@
   var ZONES = {
     "Africa/Nairobi": "KES", "Africa/Kampala": "UGX", "Africa/Dar_es_Salaam": "TZS", "Africa/Kigali": "RWF",
     "Africa/Addis_Ababa": "ETB", "Africa/Lagos": "NGN", "Africa/Accra": "GHS", "Africa/Johannesburg": "ZAR",
-    "Africa/Cairo": "EGP", "Africa/Casablanca": "MAD", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR", "Asia/Qatar": "QAR",
+    "Africa/Cairo": "EGP", "Africa/Casablanca": "MAD", "Africa/Dakar": "XOF", "Africa/Abidjan": "XOF",
+    "Africa/Bamako": "XOF", "Africa/Ouagadougou": "XOF", "Africa/Lome": "XOF", "Africa/Porto-Novo": "XOF", "Africa/Niamey": "XOF",
+    "Africa/Douala": "XAF", "Africa/Libreville": "XAF", "Africa/Brazzaville": "XAF", "Africa/Ndjamena": "XAF", "Africa/Bangui": "XAF", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR", "Asia/Qatar": "QAR",
     "Asia/Kuwait": "KWD", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT",
     "Asia/Kathmandu": "NPR", "Asia/Katmandu": "NPR", "Asia/Colombo": "LKR", "Asia/Manila": "PHP", "Asia/Jakarta": "IDR",
     "Asia/Kuala_Lumpur": "MYR", "Asia/Bangkok": "THB", "Asia/Ho_Chi_Minh": "VND", "Asia/Saigon": "VND",
@@ -68,14 +72,15 @@
     LK: "LKR", PH: "PHP", ID: "IDR", MY: "MYR", TH: "THB", VN: "VND", SG: "SGD", HK: "HKD", CN: "CNY", JP: "JPY",
     KR: "KRW", CA: "CAD", AU: "AUD", NZ: "NZD", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", TR: "TRY",
     MX: "MXN", BR: "BRL", CO: "COP", DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR",
-    IE: "EUR", PT: "EUR", FI: "EUR", GR: "EUR"
+    IE: "EUR", PT: "EUR", FI: "EUR", GR: "EUR", SN: "XOF", CI: "XOF", ML: "XOF", BF: "XOF", TG: "XOF", BJ: "XOF",
+    NE: "XOF", CM: "XAF", GA: "XAF", CG: "XAF", TD: "XAF", CF: "XAF"
   };
   // Not in the euro: fall back to the dollar story rather than guess wrong.
   var NON_EURO = /^Europe\/(London|Zurich|Oslo|Stockholm|Copenhagen|Warsaw|Prague|Budapest|Bucharest|Sofia|Istanbul|Moscow|Kiev|Kyiv|Minsk|Belgrade|Sarajevo|Skopje|Tirane|Chisinau|Gibraltar|Guernsey|Jersey|Isle_of_Man)$/;
   // Currencies whose people mostly receive money from abroad: tell the freelancer story.
   var RECEIVERS = {
     KES: 1, UGX: 1, TZS: 1, RWF: 1, ETB: 1, NGN: 1, GHS: 1, ZAR: 1, EGP: 1, MAD: 1, INR: 1, PKR: 1, BDT: 1, NPR: 1,
-    LKR: 1, PHP: 1, IDR: 1, VND: 1, MXN: 1, BRL: 1, COP: 1
+    LKR: 1, PHP: 1, IDR: 1, VND: 1, MXN: 1, BRL: 1, COP: 1, XOF: 1, XAF: 1
   };
 
   function guessHome() {
@@ -126,24 +131,24 @@
       var amount = num(form.amount.value), from = form.from.value, to = form.to.value;
       var ideal = amount * rate(from, to);
       mid.textContent = "";
-      mid.append("Mid-market: ", h("strong", null, to + " " + fmt(ideal, to)), ", the most anyone could ever get.");
+      mid.append(tr("calc.mid", "Mid-market: "), h("strong", null, to + " " + fmt(ideal, to)), tr("calc.most", ", the most anyone could ever get."));
       var rows = compare(amount, from, to, scenario());
       list.textContent = "";
       rows.forEach(function (r, i) {
         var li = h("li", i === 0 ? "route best" : "route");
         var top = h("div", "r-top");
         top.append(h("span", "r-name", r.name));
-        if (i === 0) top.append(h("span", "badge", "Most arrives"));
+        if (i === 0) top.append(h("span", "badge", tr("calc.best", "Most arrives")));
         var bar = h("div", "bar"); bar.setAttribute("aria-hidden", "true");
         var fill = h("span"); fill.style.setProperty("--kept", Math.max(0, 100 - r.lost).toFixed(1) + "%"); bar.append(fill);
         li.append(top, h("div", "r-amt", to + " " + fmt(r.received, to)), bar,
-          h("div", "r-lost", "You lose " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
+          h("div", "r-lost", tr("calc.lose", "You lose") + " " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
         var link = D.links && D.links[r.id];
         if (i === 0 && link) {
-          var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", "Open " + link.name);
+          var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", tr("calc.open", "Open") + " " + link.name);
           btn.href = link.url; btn.target = "_blank"; btn.rel = link.referral ? "sponsored noopener" : "noopener";
           go.append(btn);
-          if (link.referral) go.append(h("span", "r-note", "Partner link. We may earn a fee; the ranking is never paid."));
+          if (link.referral) go.append(h("span", "r-note", tr("calc.partner", "Partner link. We may earn a fee; the ranking is never paid.")));
           li.append(go);
         }
         list.append(li);
@@ -227,7 +232,7 @@
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a) return;
     if (/play\.google\.com/.test(a.href)) track("play_store_click", { link_text: a.textContent.trim(), post: postSlug || undefined });
-    else if (a.closest(".r-go")) track("partner_click", { partner: a.textContent.replace("Open ", "").trim(), referral: /sponsored/.test(a.rel) });
+    else if (a.closest(".r-go")) track("partner_click", { partner: a.textContent.replace(tr("calc.open", "Open") + " ", "").trim(), referral: /sponsored/.test(a.rel) });
     else if (a.closest("[data-share]")) track("share", { method: a.getAttribute("data-method"), content_type: "article", item_id: postSlug });
     else if (a.closest("[data-related]") || a.closest(".blog-sec")) {
       // "Keep reading" cards under a post, and the post list on the blog and home pages.
@@ -295,8 +300,8 @@
       copy.hidden = false;
       copy.addEventListener("click", function () {
         navigator.clipboard.writeText(tagged("copy_link")).then(function () {
-          copy.textContent = "Link copied";
-          setTimeout(function () { copy.textContent = "Copy link"; }, 2000);
+          copy.textContent = tr("share.copied", "Link copied");
+          setTimeout(function () { copy.textContent = tr("share.copy", "Copy link"); }, 2000);
           track("share", { method: "copy_link", content_type: "article", item_id: slug });
         });
       });
@@ -411,7 +416,7 @@
     }
     c.set(sc, from, to, amount);
     var note = document.querySelector("[data-localize-note]");
-    if (note) note.textContent = "The example above, switched to your currency (" + visitor + ") from your device's time zone. Change the amount or currencies any time.";
+    if (note) note.textContent = tr("try.local", "The example above, switched to your currency (%s) from your device's time zone. Change the amount or currencies any time.").replace("%s", visitor);
   });
 
   // Footer: rate pages for the visitor's currency, if the site has them.
