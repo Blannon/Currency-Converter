@@ -401,7 +401,7 @@ fun currencyBadge(
 
 /** A short symbol such as $, €, £ or KSh; falls back to the first letters of the code. */
 fun currencySymbol(code: String): String {
-    val known = mapOf("KES" to "KSh", "UGX" to "USh", "TZS" to "TSh", "NGN" to "₦", "AED" to "AED", "INR" to "₹")
+    val known = mapOf("KES" to "KSh", "UGX" to "USh", "TZS" to "TSh", "NGN" to "₦", "AED" to "AED", "INR" to "₹", "XOF" to "CFA", "XAF" to "CFA")
     known[code]?.let { return it }
     val symbol =
         try {

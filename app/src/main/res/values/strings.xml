@@ -124,7 +124,6 @@
     <string name="widget_favorites_label">Favorites</string>
     <string name="widget_favorites_desc">Your amount in all your favorite currencies.</string>
     <string name="widget_custom_label">Converter (choose pair)</string>
-    <string name="widget_preview_m" translatable="false">M</string>
     <string name="widget_preview_change" translatable="false">▲0.31%</string>
     <string name="widget_preview_pair" translatable="false">USD → KES</string>
     <string name="widget_preview_rate_only" translatable="false">129.40</string>

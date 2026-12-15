@@ -7,9 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
+import com.blannonnetwork.currencyconveter.data.HomeCurrencySource
 import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.Currency
+import com.blannonnetwork.currencyconveter.domain.HomeCurrency
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.pro.ProLimits
@@ -17,7 +19,6 @@ import com.blannonnetwork.currencyconveter.pro.ProRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 class ExchangeViewModel(
     private val convertUseCase: ConvertUseCase,
@@ -25,6 +26,7 @@ class ExchangeViewModel(
     private val userPrefs: UserPrefs,
     private val alertStore: AlertStore,
     private val proRepository: ProRepository,
+    private val homeCurrency: HomeCurrencySource,
 ) : ViewModel() {
     var state by mutableStateOf(
         ExchangeState(
@@ -73,12 +75,22 @@ class ExchangeViewModel(
         convert()
     }
 
+    /** First launch: the pair the website would show this person (see HomeCurrency). */
     private fun defaultPair(currencies: List<Currency>): Pair<Currency, Currency> {
         fun find(code: String?) = code?.let { c -> currencies.firstOrNull { it.code == c } }
-        val localCode = localCurrencyCode()
-        val from = find(userPrefs.fromCode) ?: find(localCode) ?: find("USD") ?: currencies.first()
-        val fallbackTo = if (from.code == "USD") "EUR" else "USD"
-        val to = find(userPrefs.toCode) ?: find(fallbackTo) ?: currencies.getOrElse(1) { currencies.first() }
+        val home = homeCurrency.guess(currencies.map { it.code }.toSet())
+        val (startFrom, startTo) = HomeCurrency.startingPair(home)
+        if (userPrefs.favorites == null) {
+            val favorites = HomeCurrency.startingFavorites(home, startFrom to startTo).filter { find(it) != null }
+            userPrefs.favorites = favorites
+            state = state.copy(favoriteCurrencies = favorites)
+        }
+        val from = find(userPrefs.fromCode) ?: find(startFrom) ?: find("USD") ?: currencies.first()
+        val to =
+            find(userPrefs.toCode)?.takeIf { it.code != from.code }
+                ?: find(startTo)?.takeIf { it.code != from.code }
+                ?: find(if (from.code == "USD") "EUR" else "USD")
+                ?: currencies.getOrElse(1) { currencies.first() }
         return from to to
     }
 
@@ -214,11 +226,3 @@ class ExchangeViewModel(
         const val MAX_FAVORITES = 8
     }
 }
-
-/** The currency of the phone's region (e.g. KES in Kenya), if known. */
-private fun localCurrencyCode(): String? =
-    try {
-        java.util.Currency.getInstance(Locale.getDefault()).currencyCode
-    } catch (ignored: IllegalArgumentException) {
-        null
-    }
