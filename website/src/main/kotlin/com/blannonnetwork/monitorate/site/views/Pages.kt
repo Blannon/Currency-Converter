@@ -657,6 +657,17 @@ class Pages(
                         }
                     }
                     div("post-body") { raw(post.html) }
+                    post.example?.let { ex ->
+                        section("post-try") {
+                            attributes["aria-label"] = "Try this example"
+                            h2 { +"Try it with your own money" }
+                            p("muted") {
+                                attributes["data-localize-note"] = ""
+                                +"The example above, live. Change the amount or the currencies to match yours."
+                            }
+                            trueCost(r, ex.scenario, ex.from, ex.to, ex.amount, idPrefix = "post", links = links(), localize = true)
+                        }
+                    }
                     shareBar(post)
                     div("post-cta") {
                         p { strong { +"See the real numbers for your own money." }; +" MonitoRate is free and works offline." }

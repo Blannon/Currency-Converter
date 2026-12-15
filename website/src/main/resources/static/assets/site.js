@@ -170,7 +170,7 @@
     if (swap) swap.addEventListener("click", function () {
       var f = form.from.value; form.from.value = form.to.value; form.to.value = f; render();
     });
-    calcs.push({ personal: form.hasAttribute("data-personal"), set: set });
+    calcs.push({ personal: form.hasAttribute("data-personal"), localize: form.hasAttribute("data-localize"), form: form, set: set, scenario: scenario });
   });
 
   // ---------- Card machine check ----------
@@ -388,6 +388,48 @@
     document.querySelectorAll("[data-card]").forEach(function (f) { if (f.setHome && home !== "USD") f.setHome(home); });
     var pick = q("[data-home]");
     if (pick) pick.value = home;
+  }
+
+  // ---------- Light personalisation on every page: never hides anything, only adds the visitor's currency ----------
+
+  var visitor = guessHome();
+  /** Two significant figures, so a converted example stays a round, readable amount: 17,241 -> 17,000. */
+  function sig2(x) { var step = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / step) * step; }
+
+  // Blog examples: keep the post's story, but in the reader's money.
+  if (visitor) calcs.forEach(function (c) {
+    if (!c.localize) return;
+    var f = c.form, sc = c.scenario(), from = f.from.value, to = f.to.value, amount = num(f.amount.value);
+    if (visitor === from || visitor === to) return;
+    if (sc === "TRAVEL" || (sc === "SEND" && !RECEIVERS[visitor])) {
+      amount = sig2(amount * rate(from, visitor)); from = visitor;
+      if (from === to) return;
+    } else if (RECEIVERS[visitor]) {
+      to = visitor;
+    } else {
+      from = visitor; amount = sig2(amount * rate(f.from.value, visitor));
+    }
+    c.set(sc, from, to, amount);
+    var note = document.querySelector("[data-localize-note]");
+    if (note) note.textContent = "The example above, switched to your currency (" + visitor + ") from your device's time zone. Change the amount or currencies any time.";
+  });
+
+  // Footer: rate pages for the visitor's currency, if the site has them.
+  var forYou = q("[data-for-you]");
+  if (forYou && visitor && D.pairs) {
+    var root = document.querySelector("link[rel=manifest]").href.replace(/site\.webmanifest$/, "");
+    var v = visitor.toLowerCase(), want = visitor === "USD" ? ["usd-to-eur", "usd-to-gbp", "eur-to-usd", "usd-to-mxn"]
+      : ["usd-to-" + v, "eur-to-" + v, "gbp-to-" + v, v + "-to-usd", v + "-to-eur"];
+    var have = want.filter(function (s) { return D.pairs.indexOf(s) >= 0; }).slice(0, 4);
+    if (have.length) {
+      forYou.append("Rates for you (" + visitor + "): ");
+      have.forEach(function (s, i) {
+        var a = h("a", null, s.slice(0, 3).toUpperCase() + " to " + s.slice(-3).toUpperCase()); a.href = root + s + "/";
+        if (i) forYou.append(" · ");
+        forYou.append(a);
+      });
+      forYou.hidden = false;
+    }
   }
 
   var pick = q("[data-home]");

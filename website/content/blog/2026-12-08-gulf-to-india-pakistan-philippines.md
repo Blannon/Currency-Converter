@@ -8,6 +8,7 @@ cover: images/gulf-to-india-pakistan-philippines.webp
 cover_alt: "Hands entering an amount in a money transfer app on a phone"
 cover_credit: "Atlantic Money"
 cover_credit_url: "https://unsplash.com/@atlanticmoney"
+example: "SEND 2000 AED INR"
 ---
 
 The Gulf is home to millions of workers who send money home every month. Because the **dirham and riyal are pegged to the US dollar**, the rate you get mostly depends on how the home currency moves against the dollar, and on how much your provider keeps.

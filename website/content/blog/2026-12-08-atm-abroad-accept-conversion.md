@@ -8,6 +8,7 @@ cover: images/atm-abroad-accept-conversion.webp
 cover_alt: "A man using an ATM at night"
 cover_credit: "Mika Baumeister"
 cover_credit_url: "https://unsplash.com/@kommumikation"
+example: "TRAVEL 500 USD EUR"
 ---
 
 It's one of the most common complaints on travel forums, from cruise passengers to frequent flyers: *"The ATM asked if I wanted to accept the conversion. I pressed yes. My bank statement was way higher than I expected."*

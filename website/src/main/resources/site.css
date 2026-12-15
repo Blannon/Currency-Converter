@@ -371,6 +371,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .post-body table{width:100%;border-collapse:collapse;font-size:16px;display:block;overflow-x:auto}
 .post-body th,.post-body td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 .post-body code{background:var(--paper-2);padding:2px 6px;border-radius:6px;font-size:.9em}
+.post-try{margin-top:40px;padding:24px;border-radius:24px;background:var(--paper-2)}
+.post-try h2{margin-top:0}
+.for-you a{font-weight:600}
 .share{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
 .share-label{margin:0 0 12px;font-weight:600}
 .share-row{display:flex;flex-wrap:wrap;gap:8px}

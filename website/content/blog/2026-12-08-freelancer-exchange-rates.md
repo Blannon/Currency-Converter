@@ -8,6 +8,7 @@ cover: images/freelancer-exchange-rates.webp
 cover_alt: "A smiling freelancer working on a laptop at his desk"
 cover_credit: "Vitaly Gariev"
 cover_credit_url: "https://unsplash.com/@silverkblack"
+example: "RECEIVE 1000 USD INR"
 ---
 
 Freelancer forums are full of the same question from Nigeria, India, Pakistan, Kenya and the Philippines: *"Why did I get so much less than Google's rate?"* The answer is almost always the **exchange rate on withdrawal**, not the fee you were shown.

@@ -8,6 +8,7 @@ cover: images/send-money-home-real-cost.webp
 cover_alt: "A person checking a money transfer amount on a phone"
 cover_credit: "Atlantic Money"
 cover_credit_url: "https://unsplash.com/@atlanticmoney"
+example: "SEND 500 GBP KES"
 ---
 
 Millions of people send part of every paycheque home: from the UK to Kenya, from the US to the Philippines, from Dubai to India. Most compare transfers by the **fee**. That's where the trouble starts.

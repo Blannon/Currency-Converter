@@ -8,6 +8,7 @@ cover: images/paypal-payoneer-wise-kenya.webp
 cover_alt: "A freelancer working on a laptop at home"
 cover_credit: "Vitaly Gariev"
 cover_credit_url: "https://unsplash.com/@silverkblack"
+example: "RECEIVE 1000 USD KES"
 ---
 
 A client in the US pays you **$500**. By the time it reaches your M-Pesa or bank account, it might be worth anywhere from about KES 59,600 to KES 64,200. Same work, same client, same day. The only thing that changed is the route the money took.

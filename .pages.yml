@@ -45,6 +45,9 @@ content:
       - name: cover_credit_url
         label: Photographer's page (https link)
         type: string
+      - name: example
+        label: Live example under the post (scenario amount from to, e.g. SEND 500 GBP KES; scenario is SEND, RECEIVE or TRAVEL). Shown in each reader's own currency.
+        type: string
       - name: draft
         label: Draft (not published while ticked)
         type: boolean
