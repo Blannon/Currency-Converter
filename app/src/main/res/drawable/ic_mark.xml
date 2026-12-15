@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The official MonitoRate mark: orange tile with a white trend arrow (website favicon). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="34dp"
+    android:height="34dp"
+    android:viewportWidth="34"
+    android:viewportHeight="34">
+    <path
+        android:fillColor="#FF6D00"
+        android:pathData="M10,0h14a10,10 0,0 1,10 10v14a10,10 0,0 1,-10 10h-14a10,10 0,0 1,-10 -10v-14a10,10 0,0 1,10 -10z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7,23l7,-7 5,5 8,-9M21,12h6v6"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

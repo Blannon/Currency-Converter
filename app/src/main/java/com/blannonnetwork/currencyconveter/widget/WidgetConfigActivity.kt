@@ -186,6 +186,18 @@ fun WidgetConfigScreen(
                 Currency("Danish Krone", "DKK"),
                 Currency("New Zealand Dollar", "NZD"),
                 Currency("Russian Ruble", "RUB"),
+                Currency("UAE Dirham", "AED"),
+                Currency("Saudi Riyal", "SAR"),
+                Currency("Nigerian Naira", "NGN"),
+                Currency("Ghanaian Cedi", "GHS"),
+                Currency("West African CFA Franc", "XOF"),
+                Currency("Central African CFA Franc", "XAF"),
+                Currency("Ugandan Shilling", "UGX"),
+                Currency("Tanzanian Shilling", "TZS"),
+                Currency("Egyptian Pound", "EGP"),
+                Currency("Moroccan Dirham", "MAD"),
+                Currency("Pakistani Rupee", "PKR"),
+                Currency("Philippine Peso", "PHP"),
             )
         }
 

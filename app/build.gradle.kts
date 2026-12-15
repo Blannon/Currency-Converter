@@ -18,8 +18,8 @@ android {
         applicationId = "com.blannonnetwork.currencyconveter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         // AdMob ids are public, not secrets. Google's test ids are used until real ones are set
         // in gradle.properties (ADMOB_APP_ID, ADMOB_BANNER_ID). Never click your own live ads.
