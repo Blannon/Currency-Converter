@@ -221,11 +221,86 @@
     clearTimeout(timers[key]);
     timers[key] = setTimeout(function () { track(name, params()); }, 1500);
   }
+  var postEl = document.querySelector("[data-post]");
+  var postSlug = postEl ? postEl.getAttribute("data-post") : null;
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a) return;
-    if (/play\.google\.com/.test(a.href)) track("play_store_click", { link_text: a.textContent.trim() });
+    if (/play\.google\.com/.test(a.href)) track("play_store_click", { link_text: a.textContent.trim(), post: postSlug || undefined });
     else if (a.closest(".r-go")) track("partner_click", { partner: a.textContent.replace("Open ", "").trim(), referral: /sponsored/.test(a.rel) });
+    else if (a.closest("[data-share]")) track("share", { method: a.getAttribute("data-method"), content_type: "article", item_id: postSlug });
+    else if (a.closest("[data-related]") || a.closest(".blog-sec")) {
+      // "Keep reading" cards under a post, and the post list on the blog and home pages.
+      var card = a.getAttribute("href").replace(/\/$/, "").split("/").pop();
+      track("select_content", { content_type: postSlug ? "related_post" : "post_card", item_id: card, from_post: postSlug || undefined });
+    } else if (postSlug && a.closest(".post-body") && a.host === location.host) {
+      // Links inside an article: other guides, currency pages and the calculator.
+      var path = a.pathname;
+      var kind = /#true-cost/.test(a.href) ? "calculator" : /\/blog\//.test(path) ? "post" : /[a-z]{3}-to-[a-z]{3}/.test(path) ? "currency_page" : "other";
+      track("article_link_click", { post: postSlug, link_type: kind, link_url: path + (a.hash || "") });
+    }
+  });
+
+  // ---------- Share buttons: copy link and the phone's own share sheet ----------
+
+  // The visitor's country, from the time zone or the browser language, only to order the share buttons.
+  var SHARE_ZONES = {
+    "Asia/Tokyo": "JP", "Asia/Bangkok": "TH", "Asia/Taipei": "TW", "Asia/Seoul": "KR", "Asia/Shanghai": "CN",
+    "Europe/Moscow": "RU", "Europe/Minsk": "BY", "Asia/Almaty": "KZ", "Asia/Tashkent": "UZ", "Asia/Bishkek": "KG",
+    "Asia/Yerevan": "AM", "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US",
+    "America/Los_Angeles": "US", "Europe/London": "GB", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN"
+  };
+  // Favourite apps first, by country; everyone else gets WhatsApp first, the most used messenger worldwide.
+  var SHARE_FIRST = {
+    JP: ["line", "x"], TH: ["line", "facebook"], TW: ["line", "facebook"],
+    RU: ["telegram", "vk"], BY: ["telegram", "vk"], KZ: ["telegram", "whatsapp"], UZ: ["telegram"], KG: ["telegram", "whatsapp"], AM: ["telegram", "facebook"],
+    US: ["facebook", "x", "linkedin"], CA: ["facebook", "x", "linkedin"], GB: ["whatsapp", "facebook", "x"],
+    KR: ["x", "facebook"], CN: ["email"], IR: ["telegram", "whatsapp"], UA: ["telegram", "facebook"]
+  };
+  function shareCountry() {
+    var z = "";
+    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
+    if (SHARE_ZONES[z]) return SHARE_ZONES[z];
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina)/.test(z)) return "CA";
+    var langs = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < langs.length; i++) {
+      var m = /-([A-Z]{2})\b/.exec(langs[i] || "");
+      if (m) return m[1];
+    }
+    return "";
+  }
+
+  document.querySelectorAll("[data-share]").forEach(function (box) {
+    var country = shareCountry(), row = box.querySelector(".share-row");
+    box.querySelectorAll("[data-regions]").forEach(function (b) {
+      if (b.getAttribute("data-regions").split(",").indexOf(country) < 0) b.hidden = true;
+    });
+    (SHARE_FIRST[country] || []).slice().reverse().forEach(function (m) {
+      var b = row.querySelector('[data-method="' + m + '"]');
+      if (b) row.insertBefore(b, row.querySelector(".share-native").nextSibling);
+    });
+    var slug = box.getAttribute("data-share"), title = box.getAttribute("data-share-title");
+    var base = box.getAttribute("data-share-url");
+    var tagged = function (source) { return base + "?utm_source=" + source + "&utm_medium=social&utm_campaign=share"; };
+    var native = box.querySelector(".share-native"), copy = box.querySelector(".share-copy");
+    if (navigator.share && native) {
+      native.hidden = false;
+      native.addEventListener("click", function () {
+        navigator.share({ title: title, url: tagged("native_share") }).then(function () {
+          track("share", { method: "native", content_type: "article", item_id: slug });
+        }).catch(function () {});
+      });
+    }
+    if (navigator.clipboard && copy) {
+      copy.hidden = false;
+      copy.addEventListener("click", function () {
+        navigator.clipboard.writeText(tagged("copy_link")).then(function () {
+          copy.textContent = "Link copied";
+          setTimeout(function () { copy.textContent = "Copy link"; }, 2000);
+          track("share", { method: "copy_link", content_type: "article", item_id: slug });
+        });
+      });
+    }
   });
 
   // ---------- Blog reading: how far people read, and whether they finish ----------
