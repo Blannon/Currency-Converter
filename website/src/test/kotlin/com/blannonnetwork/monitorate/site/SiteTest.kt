@@ -6,6 +6,7 @@ import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Scenario
 import com.blannonnetwork.monitorate.site.export.links
+import com.blannonnetwork.monitorate.site.views.I18n
 import com.blannonnetwork.monitorate.site.views.Layout
 import com.blannonnetwork.monitorate.site.views.PageMeta
 import org.junit.jupiter.api.Test
@@ -29,6 +30,7 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
 
     private val pages get() = listOf("/", "/privacy.html", "/404.html", "/blog/") +
         "/currencies/" + Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" } +
+        I18n.translated.flatMap { lang -> listOf("/$lang/blog/") + blog.postsIn(lang).map { "/${it.path}" } } +
         listOf("/usd-to-kes/100/", "/usd-to-kes/10000/", "/aed-to-inr/", "/aed-to-inr/1000/", "/eur-to-jpy/", "/idr-to-usd/1000000/", "/kwd-to-inr/50/")
 
     @Test
@@ -39,7 +41,8 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
             assertTrue(Regex("<title>[^<]{10,70}</title>").containsMatchIn(html), "title on $path")
             assertTrue(Regex("""<meta name="description" content="[^"]{50,170}">""").containsMatchIn(html), "description on $path")
             assertTrue(Regex("""<link href="https://blannon\.github\.io/Currency-Converter/[^"]*" rel="canonical">""").containsMatchIn(html), "canonical on $path")
-            assertTrue(html.startsWith("<!DOCTYPE html><html lang=\"en\">"), "doctype on $path")
+            val lang = I18n.translated.firstOrNull { path.startsWith("/$it/") } ?: "en"
+            assertTrue(html.startsWith("<!DOCTYPE html><html lang=\"$lang\" dir=\"${I18n.dir(lang)}\">"), "doctype on $path")
         }
     }
 
@@ -182,5 +185,39 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     fun `og image is a png`() {
         val bytes = mvc.get("/og.png").andExpect { status { isOk() } }.andReturn().response.contentAsByteArray
         assertEquals(0x89.toByte(), bytes[0])
+    }
+
+    @Test
+    fun `every language has posts, and every translation links all its versions both ways`() {
+        I18n.translated.forEach { lang ->
+            val posts = blog.postsIn(lang)
+            assertTrue(posts.isNotEmpty(), "no posts in $lang")
+            posts.forEach { post ->
+                val english = blog.post(post.key)
+                assertTrue(english != null, "${post.slug}: translation_of '${post.key}' is not an English post")
+                val versions = blog.versionsOf(post)
+                versions.values.forEach { v ->
+                    val html = page("/${v.path}")
+                    versions.forEach { (l, other) ->
+                        val url = "https://blannon.github.io/Currency-Converter/${other.path}"
+                        assertTrue(html.contains("""<link href="$url" rel="alternate" hreflang="$l">"""), "/${v.path} misses hreflang $l")
+                    }
+                    assertTrue(html.contains("hreflang=\"x-default\""), "/${v.path} misses x-default")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `arabic pages read right to left and translated pages use their own words`() {
+        val ar = page("/ar/blog/")
+        assertTrue(ar.startsWith("<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\">"))
+        assertTrue(ar.contains(I18n.t("ar", "blog.pill")))
+        val es = blog.postsIn("es").first()
+        val html = page("/${es.path}")
+        assertTrue(html.contains(I18n.t("es", "share.label")))
+        assertTrue(html.contains("\"inLanguage\":\"es\""))
+        assertTrue(!html.contains("Found this useful?"), "English share text on a Spanish page")
+        assertTrue(page("/sitemap.xml").contains("https://blannon.github.io/Currency-Converter/${es.path}"))
     }
 }

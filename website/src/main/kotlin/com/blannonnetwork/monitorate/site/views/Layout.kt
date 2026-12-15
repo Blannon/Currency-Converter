@@ -47,6 +47,9 @@ data class PageMeta(
     val image: String? = null,
     val imageAlt: String? = null,
     val type: String = "website",
+    /** Page language, and its versions in other languages (language code to absolute URL) for hreflang. */
+    val lang: String = I18n.DEFAULT,
+    val alternates: Map<String, String> = emptyMap(),
 )
 
 /** The page shell: head, metadata, navigation and footer. All CSS is inlined; one small deferred script. */
@@ -54,16 +57,17 @@ class Layout(private val site: SiteProperties, private val css: String) {
 
     fun page(meta: PageMeta, rates: Rates, links: Map<String, PartnerLink> = emptyMap(), content: BODY.() -> Unit): String = "<!DOCTYPE html>" +
         createHTML(prettyPrint = false).html {
-            lang = "en"
+            lang = meta.lang
+            attributes["dir"] = I18n.dir(meta.lang)
             head { headTags(meta) }
             body {
-                a(href = "#main", classes = "skip") { +"Skip to content" }
-                siteHeader()
+                a(href = "#main", classes = "skip") { +I18n.t(meta.lang, "skip") }
+                siteHeader(meta.lang)
                 content()
-                siteFooter(rateLine(rates))
+                siteFooter(meta.lang, rateLine(rates, meta.lang))
                 script(type = "application/json") {
                     id = "mr-data"
-                    unsafe { +clientData(rates, links) }
+                    unsafe { +clientData(rates, links, meta.lang) }
                 }
                 script(src = site.href("assets/site.js")) { defer = true }
             }
@@ -76,6 +80,10 @@ class Layout(private val site: SiteProperties, private val css: String) {
         meta(name = "description", content = meta.description)
         if (!meta.indexable) meta(name = "robots", content = "noindex")
         link(rel = "canonical", href = site.url(meta.path))
+        if (meta.alternates.size > 1) {
+            meta.alternates.forEach { (lang, url) -> link(rel = "alternate", href = url) { attributes["hreflang"] = lang } }
+            meta.alternates[I18n.DEFAULT]?.let { link(rel = "alternate", href = it) { attributes["hreflang"] = "x-default" } }
+        }
         meta(name = "theme-color", content = "#FF6D00")
         meta(name = "color-scheme", content = "light dark")
         link(rel = "icon", href = site.href("favicon.svg"), type = "image/svg+xml")
@@ -146,49 +154,51 @@ class Layout(private val site: SiteProperties, private val css: String) {
             "@font-face{font-family:Inter;src:url(${site.href("assets/fonts/inter.woff2")}) format('woff2');" +
             "font-weight:100 900;font-display:swap}"
 
-    private fun BODY.siteHeader() {
+    private fun BODY.siteHeader(lang: String) {
+        fun t(key: String) = I18n.t(lang, key)
         header("nav") {
             div("wrap nav-in") {
                 a(href = site.href(), classes = "brand") {
-                    attributes["aria-label"] = "MonitoRate home"
+                    attributes["aria-label"] = t("home")
                     unsafe { +Icons.mark }
                     span { +"MonitoRate" }
                 }
                 nav {
-                    attributes["aria-label"] = "Main"
+                    attributes["aria-label"] = t("nav.main")
                     ul {
-                        li { a(href = site.href("#true-cost")) { +"True cost" } }
-                        li { a(href = site.href("#features")) { +"Features" } }
-                        li { a(href = site.href("#pro")) { +"Pro" } }
-                        li { a(href = site.href("blog/")) { +"Blog" } }
-                        li { a(href = site.href("#faq")) { +"FAQ" } }
+                        li { a(href = site.href("#true-cost")) { +t("nav.truecost") } }
+                        li { a(href = site.href("#features")) { +t("nav.features") } }
+                        li { a(href = site.href("#pro")) { +t("nav.pro") } }
+                        li { a(href = site.href(I18n.prefix(lang) + "blog/")) { +t("nav.blog") } }
+                        li { a(href = site.href("#faq")) { +t("nav.faq") } }
                     }
                 }
                 a(href = site.playUrl, classes = "btn btn-ink btn-sm") {
                     unsafe { +Icons.play }
-                    span { +"Get the app" }
+                    span { +t("app.get") }
                 }
             }
         }
     }
 
-    private fun BODY.siteFooter(rateSource: String) {
+    private fun BODY.siteFooter(lang: String, rateSource: String) {
+        fun t(key: String) = I18n.t(lang, key)
         footer("foot") {
             div("wrap foot-in") {
                 div {
                     a(href = site.href(), classes = "brand") {
-                        attributes["aria-label"] = "MonitoRate home"
+                        attributes["aria-label"] = t("home")
                         unsafe { +Icons.mark }
                         span { +"MonitoRate" }
                     }
-                    p("muted") { +"The honest currency converter. MonitoRate never holds or moves your money." }
+                    p("muted") { +t("foot.tagline") }
                 }
                 nav {
-                    attributes["aria-label"] = "Footer"
+                    attributes["aria-label"] = t("foot.nav")
                     ul {
                         li { a(href = site.playUrl) { +"Google Play" } }
-                        li { a(href = site.href("blog/")) { +"Blog" } }
-                        li { a(href = site.href("privacy.html")) { +"Privacy policy" } }
+                        li { a(href = site.href(I18n.prefix(lang) + "blog/")) { +t("nav.blog") } }
+                        li { a(href = site.href("privacy.html")) { +t("foot.privacy") } }
                     }
                 }
                 // Filled by site.js with rate pages in the visitor's currency. Hidden until then; nothing is removed.
@@ -199,10 +209,9 @@ class Layout(private val site: SiteProperties, private val css: String) {
                 p("muted small") {
                     +rateSource
                     +" "
-                    a(href = "https://www.exchangerate-api.com") { +"Rates by Exchange Rate API" }
-                    +(". Fees are estimates; check with the provider before you send. " +
-                        if (site.analyticsId.isBlank() && site.clarityId.isBlank()) "No cookies, no trackers on this site."
-                        else "We measure visits with Google Analytics and Microsoft Clarity; see the privacy policy.")
+                    a(href = "https://www.exchangerate-api.com") { +t("foot.rates") }
+                    +(". " + t("foot.fees") + " " +
+                        if (site.analyticsId.isBlank() && site.clarityId.isBlank()) t("foot.nocookies") else t("foot.analytics"))
                 }
             }
         }
@@ -212,11 +221,13 @@ class Layout(private val site: SiteProperties, private val css: String) {
         private const val CONSENT_REGIONS = "['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT'," +
             "'LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']"
 
-        fun rateLine(r: Rates) =
-            if (r.live) "Mid-market rates from ${r.date}." else "Sample rates shown; the app always uses today's."
+        fun rateLine(r: Rates, lang: String = I18n.DEFAULT) =
+            if (r.live) I18n.t(lang, "foot.live").format(r.date) else I18n.t(lang, "foot.sample")
 
         /** Rates, currencies and routes for site.js, so the browser runs the same numbers as the page. */
-        fun clientData(r: Rates, links: Map<String, PartnerLink>): String = buildJsonObject {
+        fun clientData(r: Rates, links: Map<String, PartnerLink>, lang: String = I18n.DEFAULT): String = buildJsonObject {
+            put("lang", lang)
+            putJsonObject("t") { I18n.script(lang).forEach { (k, v) -> put(k, v) } }
             putJsonObject("rates") { r.perUsd.forEach { (k, v) -> put(k, v) } }
             putJsonObject("decimals") { Currencies.all.forEach { put(it.code, it.decimals) } }
             putJsonArray("pairs") { Markets.all.forEach { add(it.slug) } }

@@ -1,5 +1,6 @@
 # Pages CMS (https://pagescms.org): a free editor for the website's blog.
 # Sign in at https://app.pagescms.org with GitHub, open this repository, and pick "Blog posts".
+# Translations go in "Blog posts (Spanish)" and the other language collections; each names the English post it translates.
 # Saving a post commits it to master, and the Website workflow publishes it in about two minutes.
 media:
   input: website/content/blog/images
@@ -16,6 +17,222 @@ content:
     fields:
       - name: title
         label: Title
+        type: string
+        required: true
+      - name: description
+        label: Short description (shown in Google and on the blog page, 120 to 160 characters)
+        type: text
+        required: true
+      - name: date
+        label: Publish date (posts dated in the future wait until that day)
+        type: date
+        required: true
+      - name: updated
+        label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
+        type: date
+      - name: author
+        label: Author
+        type: string
+        default: MonitoRate
+      - name: cover
+        label: Cover image (16:9, at least 1200 px wide)
+        type: image
+      - name: cover_alt
+        label: Cover image description (what the photo shows; read by screen readers and Google Images)
+        type: string
+      - name: cover_credit
+        label: Photographer (for free stock photos from Unsplash, Pexels and similar)
+        type: string
+      - name: cover_credit_url
+        label: Photographer's page (https link)
+        type: string
+      - name: example
+        label: Live example under the post (scenario amount from to, e.g. SEND 500 GBP KES; scenario is SEND, RECEIVE or TRAVEL). Shown in each reader's own currency.
+        type: string
+      - name: draft
+        label: Draft (not published while ticked)
+        type: boolean
+        default: false
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: posts-es
+    label: Blog posts (Spanish)
+    type: collection
+    path: website/content/blog/es
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: translation_of
+        label: English post this translates (the end of its web address, e.g. pay-in-local-currency). Links the versions for Google.
+        type: string
+        required: true
+      - name: description
+        label: Short description (shown in Google and on the blog page, 120 to 160 characters)
+        type: text
+        required: true
+      - name: date
+        label: Publish date (posts dated in the future wait until that day)
+        type: date
+        required: true
+      - name: updated
+        label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
+        type: date
+      - name: author
+        label: Author
+        type: string
+        default: MonitoRate
+      - name: cover
+        label: Cover image (16:9, at least 1200 px wide)
+        type: image
+      - name: cover_alt
+        label: Cover image description (what the photo shows; read by screen readers and Google Images)
+        type: string
+      - name: cover_credit
+        label: Photographer (for free stock photos from Unsplash, Pexels and similar)
+        type: string
+      - name: cover_credit_url
+        label: Photographer's page (https link)
+        type: string
+      - name: example
+        label: Live example under the post (scenario amount from to, e.g. SEND 500 GBP KES; scenario is SEND, RECEIVE or TRAVEL). Shown in each reader's own currency.
+        type: string
+      - name: draft
+        label: Draft (not published while ticked)
+        type: boolean
+        default: false
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: posts-fr
+    label: Blog posts (French)
+    type: collection
+    path: website/content/blog/fr
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: translation_of
+        label: English post this translates (the end of its web address, e.g. pay-in-local-currency). Links the versions for Google.
+        type: string
+        required: true
+      - name: description
+        label: Short description (shown in Google and on the blog page, 120 to 160 characters)
+        type: text
+        required: true
+      - name: date
+        label: Publish date (posts dated in the future wait until that day)
+        type: date
+        required: true
+      - name: updated
+        label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
+        type: date
+      - name: author
+        label: Author
+        type: string
+        default: MonitoRate
+      - name: cover
+        label: Cover image (16:9, at least 1200 px wide)
+        type: image
+      - name: cover_alt
+        label: Cover image description (what the photo shows; read by screen readers and Google Images)
+        type: string
+      - name: cover_credit
+        label: Photographer (for free stock photos from Unsplash, Pexels and similar)
+        type: string
+      - name: cover_credit_url
+        label: Photographer's page (https link)
+        type: string
+      - name: example
+        label: Live example under the post (scenario amount from to, e.g. SEND 500 GBP KES; scenario is SEND, RECEIVE or TRAVEL). Shown in each reader's own currency.
+        type: string
+      - name: draft
+        label: Draft (not published while ticked)
+        type: boolean
+        default: false
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: posts-pt
+    label: Blog posts (Portuguese)
+    type: collection
+    path: website/content/blog/pt
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: translation_of
+        label: English post this translates (the end of its web address, e.g. pay-in-local-currency). Links the versions for Google.
+        type: string
+        required: true
+      - name: description
+        label: Short description (shown in Google and on the blog page, 120 to 160 characters)
+        type: text
+        required: true
+      - name: date
+        label: Publish date (posts dated in the future wait until that day)
+        type: date
+        required: true
+      - name: updated
+        label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
+        type: date
+      - name: author
+        label: Author
+        type: string
+        default: MonitoRate
+      - name: cover
+        label: Cover image (16:9, at least 1200 px wide)
+        type: image
+      - name: cover_alt
+        label: Cover image description (what the photo shows; read by screen readers and Google Images)
+        type: string
+      - name: cover_credit
+        label: Photographer (for free stock photos from Unsplash, Pexels and similar)
+        type: string
+      - name: cover_credit_url
+        label: Photographer's page (https link)
+        type: string
+      - name: example
+        label: Live example under the post (scenario amount from to, e.g. SEND 500 GBP KES; scenario is SEND, RECEIVE or TRAVEL). Shown in each reader's own currency.
+        type: string
+      - name: draft
+        label: Draft (not published while ticked)
+        type: boolean
+        default: false
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: posts-ar
+    label: Blog posts (Arabic)
+    type: collection
+    path: website/content/blog/ar
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: translation_of
+        label: English post this translates (the end of its web address, e.g. pay-in-local-currency). Links the versions for Google.
         type: string
         required: true
       - name: description

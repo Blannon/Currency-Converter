@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import com.blannonnetwork.monitorate.site.views.I18n
 import java.io.File
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -25,10 +26,23 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
     fun index() = html(pages.pages.blogIndex(blog.posts()))
 
     @GetMapping("/blog/{slug:[a-z0-9-]+}/")
-    fun post(@PathVariable slug: String): ResponseEntity<String> {
-        val posts = blog.posts()
+    fun post(@PathVariable slug: String) = post(I18n.DEFAULT, slug)
+
+    /** Translated blogs: /es/blog/, /fr/blog/, /pt/blog/, /ar/blog/. They also list the English guides. */
+    @GetMapping("/{lang:es|fr|pt|ar}/blog/")
+    fun index(@PathVariable lang: String): ResponseEntity<String> {
+        val posts = blog.postsIn(lang)
+        val translated = posts.map { it.key }.toSet()
+        return html(pages.pages.blogIndex(posts, lang, blog.posts().filter { it.slug !in translated }))
+    }
+
+    @GetMapping("/{lang:es|fr|pt|ar}/blog/{slug:[a-z0-9-]+}/")
+    fun post(@PathVariable lang: String, @PathVariable slug: String): ResponseEntity<String> {
+        val posts = blog.postsIn(lang)
         val post = posts.firstOrNull { it.slug == slug } ?: return html(pages.pages.notFound(), HttpStatus.NOT_FOUND)
-        return html(pages.pages.blogPost(post, posts.filter { it != post }.take(2)))
+        // Keep reading: other posts in the same language first, then English ones.
+        val more = (posts + blog.posts()).filter { it.key != post.key }.distinctBy { it.key }.take(2)
+        return html(pages.pages.blogPost(post, more, blog.versionsOf(post)))
     }
 
     /** A plain-text guide for AI assistants and answer engines (llmstxt.org): what the site is and its best pages. */

@@ -79,17 +79,20 @@ object Widgets {
         personal: Boolean = false,
         links: Map<String, PartnerLink> = emptyMap(),
         localize: Boolean = false,
+        lang: String = I18n.DEFAULT,
     ) {
+        fun t(key: String) = I18n.t(lang, key)
         form(classes = "calc") {
             attributes["data-calc"] = ""
             // Blog examples: site.js swaps in the reader's own currency, keeping the post's scenario.
             if (localize) attributes["data-localize"] = ""
             // The home page follows the visitor's currency; pair pages keep their own pair.
             if (personal) attributes["data-personal"] = ""
-            attributes["aria-label"] = "True cost calculator"
+            attributes["aria-label"] = t("calc.aria")
             fieldSet("seg") {
-                legend("sr") { +"What are you doing?" }
-                scenarioLabels.forEach { (sc, text) ->
+                legend("sr") { +t("calc.what") }
+                scenarioLabels.forEach { (sc, _) ->
+                    val text = t("calc.${sc.name}")
                     input(InputType.radio) {
                         this.name = "scenario"
                         id = "$idPrefix-${sc.name.lowercase()}"
@@ -100,21 +103,21 @@ object Widgets {
                 }
             }
             div("calc-row") {
-                amountField("amount", "Amount", amount, idPrefix)
-                currencySelect("from", "From", from, idPrefix)
+                amountField("amount", t("calc.amount"), amount, idPrefix)
+                currencySelect("from", t("calc.from"), from, idPrefix)
                 button(type = ButtonType.button, classes = "swap") {
                     attributes["data-swap"] = ""
-                    attributes["aria-label"] = "Swap currencies"
+                    attributes["aria-label"] = t("calc.swap")
                     raw(Icons.swap)
                 }
-                currencySelect("to", "To", to, idPrefix)
+                currencySelect("to", t("calc.to"), to, idPrefix)
             }
             val ideal = amount * rates.rate(from, to)
             p("mid") {
                 attributes["data-mid"] = ""
-                +"Mid-market: "
+                +t("calc.mid")
                 strong { +"$to ${Currencies.format(ideal, to)}" }
-                +", the most anyone could ever get."
+                +t("calc.most")
             }
             ol("routes") {
                 attributes["data-routes"] = ""
@@ -124,7 +127,7 @@ object Widgets {
                     li(if (i == 0) "route best" else "route") {
                         div("r-top") {
                             span("r-name") { +r.route.name }
-                            if (i == 0) span("badge") { +"Most arrives" }
+                            if (i == 0) span("badge") { +t("calc.best") }
                         }
                         div("r-amt") { +"$to ${Currencies.format(r.received, to)}" }
                         div("bar") {
@@ -132,10 +135,10 @@ object Widgets {
                             span { attributes["style"] = "--kept:${"%.1f".format(java.util.Locale.US, 100 - r.lostPercent)}%" }
                         }
                         div("r-lost") {
-                            +"You lose ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
+                            +"${t("calc.lose")} ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
                         }
                         val link = links[r.route.id]
-                        if (i == 0 && link != null) partnerButton(link)
+                        if (i == 0 && link != null) partnerButton(link, lang)
                     }
                 }
             }
@@ -143,13 +146,13 @@ object Widgets {
     }
 
     /** "Open Wise" on the cheapest route. Referral links are marked sponsored and disclosed next to the button. */
-    fun FlowContent.partnerButton(link: PartnerLink) {
+    fun FlowContent.partnerButton(link: PartnerLink, lang: String = I18n.DEFAULT) {
         div("r-go") {
             a(href = link.url, classes = "btn btn-deep btn-sm", target = "_blank") {
                 rel = if (link.referral) "sponsored noopener" else "noopener"
-                +"Open ${link.name}"
+                +"${I18n.t(lang, "calc.open")} ${link.name}"
             }
-            if (link.referral) span("r-note") { +"Partner link. We may earn a fee; the ranking is never paid." }
+            if (link.referral) span("r-note") { +I18n.t(lang, "calc.partner") }
         }
     }
 

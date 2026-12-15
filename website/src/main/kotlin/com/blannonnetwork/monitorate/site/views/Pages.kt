@@ -78,7 +78,7 @@ data class Faq(val q: String, val a: String)
 private val SENDERS = setOf("USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "AED", "SAR", "QAR", "KWD", "SGD", "SEK", "NOK", "DKK", "JPY", "HKD")
 private val RECEIVERS = setOf(
     "KES", "UGX", "TZS", "RWF", "ETB", "NGN", "GHS", "ZAR", "EGP", "MAD", "INR", "PKR", "BDT", "NPR", "LKR",
-    "PHP", "IDR", "VND", "MXN", "BRL", "COP", "TRY",
+    "PHP", "IDR", "VND", "MXN", "BRL", "COP", "TRY", "XOF", "XAF",
 )
 
 /** Every page of the site. */
@@ -507,12 +507,12 @@ class Pages(
         }
     }
 
-    private fun FlowContent.finalCta() {
+    private fun FlowContent.finalCta(lang: String = I18n.DEFAULT) {
         section("final") {
             div("wrap final-in") {
-                h2 { +"Your money, minus the surprises." }
-                p { +"Free on Google Play. Works offline from the first open." }
-                playButton(dark = false)
+                h2 { +I18n.t(lang, "final.h2") }
+                p { +I18n.t(lang, "final.p") }
+                playButton(I18n.t(lang, "app.play"), dark = false)
             }
         }
     }
@@ -548,6 +548,7 @@ class Pages(
             posts.forEach { p ->
                 li {
                     a(href = site.href(p.path), classes = "post-card") {
+                        if (p.lang != I18n.DEFAULT) attributes["hreflang"] = p.lang
                         if (p.cover != null) {
                             img(src = p.cover, alt = p.coverAlt) {
                                 attributes["loading"] = "lazy"
@@ -557,7 +558,7 @@ class Pages(
                         } else {
                             div("post-art") { attributes["aria-hidden"] = "true"; raw(Icons.mark) }
                         }
-                        div("post-meta") { +"${p.dateText} · ${p.minutes} min read" }
+                        div("post-meta") { +"${p.dateText} · ${I18n.t(p.lang, "post.min").format(p.minutes)}" }
                         h3 { +p.title }
                         p { +p.description }
                     }
@@ -566,41 +567,81 @@ class Pages(
         }
     }
 
-    fun blogIndex(posts: List<Post>): String {
+    /**
+     * The blog index for one language. Every language's index lists the others (hreflang), and a translated
+     * index also links to the English guides, so no reader is locked out of anything.
+     */
+    fun blogIndex(posts: List<Post>, lang: String = I18n.DEFAULT, english: List<Post> = emptyList()): String {
+        fun t(key: String) = I18n.t(lang, key)
         val r = rates()
+        val blogPath = I18n.prefix(lang) + "blog/"
         val meta = PageMeta(
-            path = "blog/",
-            title = "Blog: money across borders, explained | MonitoRate",
-            description = "Guides for travellers, expats and freelancers on fees, exchange rates and getting more " +
-                "of your money where it needs to go.",
-            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Blog" to site.url("blog/")))),
+            path = blogPath,
+            title = t("blog.metatitle"),
+            description = t("blog.metadesc"),
+            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), t("nav.blog") to site.url(blogPath)))),
+            lang = lang,
+            alternates = I18n.languages.keys.associateWith { site.url(I18n.prefix(it) + "blog/") },
         )
         return layout.page(meta, r, links()) {
             main {
                 id = "main"
                 section("hero hero-pair") {
                     div("wrap") {
-                        p("pill") { span("dot") {}; +"The MonitoRate blog" }
+                        p("pill") { span("dot") {}; +t("blog.pill") }
                         h1 {
-                            +"Money across borders, "
-                            em { +"explained" }
+                            +t("blog.h1a")
+                            em { +t("blog.h1b") }
                             +"."
                         }
-                        p("lead") { +"Plain-language guides to fees, exchange rates and keeping more of what you earn, send and spend." }
+                        p("lead") { +t("blog.lead") }
+                        languageLinks(I18n.languages.keys.associateWith { I18n.prefix(it) + "blog/" }, lang)
                     }
                 }
                 section("sec blog-sec") {
                     div("wrap") {
-                        if (posts.isEmpty()) p("lead") { +"The first posts are on their way." } else postCards(posts)
+                        if (posts.isEmpty()) p("lead") { +t("blog.empty") } else postCards(posts)
                     }
                 }
-                finalCta()
+                if (english.isNotEmpty()) {
+                    section("sec blog-sec") {
+                        div("wrap") {
+                            h2("h3") { +t("blog.english") }
+                            postCards(english)
+                        }
+                    }
+                }
+                finalCta(lang)
             }
         }
     }
 
-    fun blogPost(post: Post, more: List<Post>): String {
+    /** "Read in: English · Español · …", linking each version of this page. */
+    private fun FlowContent.languageLinks(paths: Map<String, String>, current: String) {
+        if (paths.size < 2) return
+        nav("langs") {
+            attributes["aria-label"] = I18n.t(current, "post.readin")
+            span("muted") { +I18n.t(current, "post.readin") }
+            paths.forEach { (lang, path) ->
+                if (lang == current) {
+                    span("lang-on") { attributes["lang"] = lang; attributes["aria-current"] = "page"; +I18n.languages.getValue(lang) }
+                } else {
+                    a(href = site.href(path)) {
+                        attributes["lang"] = lang
+                        attributes["hreflang"] = lang
+                        +I18n.languages.getValue(lang)
+                    }
+                }
+            }
+        }
+    }
+
+    /** One post. [versions] holds every language version of it (this one included), for hreflang and the switcher. */
+    fun blogPost(post: Post, more: List<Post>, versions: Map<String, Post> = mapOf(post.lang to post)): String {
+        val lang = post.lang
+        fun t(key: String) = I18n.t(lang, key)
         val r = rates()
+        val blogPath = I18n.prefix(lang) + "blog/"
         val meta = PageMeta(
             path = post.path,
             title = fit("${post.title} | MonitoRate", post.title),
@@ -610,8 +651,10 @@ class Pages(
             type = "article",
             jsonLd = listOf(
                 articleLd(post),
-                crumbsLd(listOf("MonitoRate" to site.url(), "Blog" to site.url("blog/"), post.title to site.url(post.path))),
+                crumbsLd(listOf("MonitoRate" to site.url(), t("nav.blog") to site.url(blogPath), post.title to site.url(post.path))),
             ),
+            lang = lang,
+            alternates = versions.mapValues { (_, v) -> site.url(v.path) },
         )
         return layout.page(meta, r, links()) {
             main("prose-page") {
@@ -620,20 +663,21 @@ class Pages(
                     // site.js reports how far readers get (25/50/75/100%) and a "read" when they reach the end.
                     attributes["data-post"] = post.slug
                     nav("crumbs") {
-                        attributes["aria-label"] = "Breadcrumb"
+                        attributes["aria-label"] = t("crumbs")
                         a(href = site.href()) { +"MonitoRate" }
                         span { +" / " }
-                        a(href = site.href("blog/")) { +"Blog" }
+                        a(href = site.href(blogPath)) { +t("nav.blog") }
                     }
                     h1 { +post.title }
                     p("post-meta") {
                         time { attributes["datetime"] = post.date.toString(); +post.dateText }
                         post.updated?.let { u ->
-                            +" · Updated "
+                            +" · ${t("post.updated")} "
                             time { attributes["datetime"] = u.toString(); +post.updatedText.orEmpty() }
                         }
-                        +" · ${post.minutes} min read · ${post.author}"
+                        +" · ${t("post.min").format(post.minutes)} · ${post.author}"
                     }
+                    languageLinks(versions.mapValues { (_, v) -> v.path }, lang)
                     if (post.cover != null) {
                         figure("post-figure") {
                             img(src = post.cover, alt = post.coverAlt, classes = "post-cover") {
@@ -644,13 +688,14 @@ class Pages(
                             }
                             post.coverCredit?.let { who ->
                                 figcaption("muted small") {
-                                    +"Photo: "
+                                    +"${t("post.photo")} "
                                     val url = post.coverCreditUrl
                                     if (url != null) a(href = url) { +who } else +who
+                                    val on = " ${t("post.on")} "
                                     when {
-                                        url?.contains("unsplash.com") == true -> +" on Unsplash"
-                                        url?.contains("pexels.com") == true -> +" on Pexels"
-                                        url?.contains("pixabay.com") == true -> +" on Pixabay"
+                                        url?.contains("unsplash.com") == true -> +"${on}Unsplash"
+                                        url?.contains("pexels.com") == true -> +"${on}Pexels"
+                                        url?.contains("pixabay.com") == true -> +"${on}Pixabay"
                                     }
                                 }
                             }
@@ -659,26 +704,26 @@ class Pages(
                     div("post-body") { raw(post.html) }
                     post.example?.let { ex ->
                         section("post-try") {
-                            attributes["aria-label"] = "Try this example"
-                            h2 { +"Try it with your own money" }
+                            attributes["aria-label"] = t("try.aria")
+                            h2 { +t("try.h2") }
                             p("muted") {
                                 attributes["data-localize-note"] = ""
-                                +"The example above, live. Change the amount or the currencies to match yours."
+                                +t("try.note")
                             }
-                            trueCost(r, ex.scenario, ex.from, ex.to, ex.amount, idPrefix = "post", links = links(), localize = true)
+                            trueCost(r, ex.scenario, ex.from, ex.to, ex.amount, idPrefix = "post", links = links(), localize = true, lang = lang)
                         }
                     }
                     shareBar(post)
                     div("post-cta") {
-                        p { strong { +"See the real numbers for your own money." }; +" MonitoRate is free and works offline." }
-                        playButton()
+                        p { strong { +t("cta.strong") }; +t("cta.rest") }
+                        playButton(t("app.play"))
                     }
                 }
                 if (more.isNotEmpty()) {
                     section("sec blog-sec") {
                         attributes["data-related"] = "true"
                         div("wrap") {
-                            h2("h3") { +"Keep reading" }
+                            h2("h3") { +t("post.more") }
                             postCards(more)
                         }
                     }
@@ -693,6 +738,7 @@ class Pages(
      * site.js adds "Copy link" and the phone's own share sheet, and reports every share as a GA4 "share" event.
      */
     private fun FlowContent.shareBar(post: Post) {
+        fun t(key: String) = I18n.t(post.lang, key)
         fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")
         fun tagged(network: String) = site.url(post.path) + "?utm_source=$network&utm_medium=social&utm_campaign=share"
         // Regional networks (the last field) are shown only to visitors from those countries; site.js also puts
@@ -706,19 +752,19 @@ class Pages(
             ShareLink("telegram", "Telegram", "https://t.me/share/url?url=" + enc(tagged("telegram")) + "&text=" + enc(post.title)),
             ShareLink("line", "LINE", "https://social-plugins.line.me/lineit/share?url=" + enc(tagged("line")), "JP,TH,TW"),
             ShareLink("vk", "VK", "https://vk.com/share.php?url=" + enc(tagged("vk")) + "&title=" + enc(post.title), "RU,BY,KZ,KG,UZ,AM"),
-            ShareLink("email", "Email", "mailto:?subject=" + enc(post.title) + "&body=" + enc(tagged("email"))),
+            ShareLink("email", t("share.email"), "mailto:?subject=" + enc(post.title) + "&body=" + enc(tagged("email"))),
         )
         div("share") {
             attributes["data-share"] = post.slug
             attributes["data-share-title"] = post.title
             attributes["data-share-url"] = site.url(post.path)
-            p("share-label") { +"Found this useful? Share it with friends and groups." }
+            p("share-label") { +t("share.label") }
             div("share-row") {
                 button(classes = "share-btn share-native") {
                     type = ButtonType.button
                     attributes["hidden"] = ""
                     attributes["data-method"] = "native"
-                    +"Share…"
+                    +t("share.native")
                 }
                 networks.forEach { n ->
                     a(href = n.href, classes = "share-btn share-${n.id}") {
@@ -726,7 +772,7 @@ class Pages(
                         rel = "noopener nofollow"
                         attributes["data-method"] = n.id
                         n.regions?.let { attributes["data-regions"] = it }
-                        attributes["aria-label"] = if (n.id == "email") "Share by email" else "Share on ${n.label}"
+                        attributes["aria-label"] = t("share.on").format(n.label)
                         +n.label
                     }
                 }
@@ -734,7 +780,7 @@ class Pages(
                     type = ButtonType.button
                     attributes["hidden"] = ""
                     attributes["data-method"] = "copy_link"
-                    +"Copy link"
+                    +t("share.copy")
                 }
             }
         }
@@ -752,7 +798,7 @@ class Pages(
             put("dateModified", p.modified.toString())
             put("url", site.url(p.path))
             put("mainEntityOfPage", site.url(p.path))
-            put("inLanguage", "en")
+            put("inLanguage", p.lang)
             put("wordCount", JsonPrimitive(p.minutes * 220))
             p.cover?.let { put("image", if (it.startsWith("http")) it else site.origin + it) }
             putJsonObject("author") {

@@ -13,9 +13,8 @@ import org.yaml.snakeyaml.constructor.SafeConstructor
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
+import com.blannonnetwork.monitorate.site.views.I18n
 import java.util.Date
-import java.util.Locale
 
 data class Post(
     val slug: String,
@@ -34,17 +33,20 @@ data class Post(
     val example: Example? = null,
     val html: String,
     val minutes: Int,
+    /** Language of the post. English posts live in content/blog/, translations in content/blog/<lang>/. */
+    val lang: String = I18n.DEFAULT,
+    /** For a translation, the slug of the English post it translates (`translation_of`). */
+    val translationOf: String? = null,
 ) {
-    val path get() = "blog/$slug/"
-    val dateText: String get() = date.format(DAY)
-    val updatedText: String? get() = updated?.format(DAY)
+    val path get() = I18n.prefix(lang) + "blog/$slug/"
+    val dateText: String get() = I18n.date(date, lang)
+    val updatedText: String? get() = updated?.let { I18n.date(it, lang) }
+
+    /** The English slug shared by a post and all its translations. */
+    val key: String get() = translationOf ?: slug
 
     /** Last change, for the sitemap's lastmod and the article's dateModified. */
     val modified: LocalDate get() = updated?.takeIf { it.isAfter(date) } ?: date
-
-    private companion object {
-        val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
-    }
 }
 
 /** `example: SEND 15000 GBP KES` in a post's front matter: scenario, amount, from, to. */
@@ -73,15 +75,26 @@ class Blog(private val site: SiteProperties) {
 
     val dir: File get() = File(site.contentDir, "blog")
 
-    /** Newest first. Read on each call so a running dev server picks up edits. */
-    fun posts(): List<Post> = (dir.listFiles { f -> f.isFile && f.name.endsWith(".md") } ?: emptyArray())
-        .mapNotNull(::read)
-        .filter { !it.date.isAfter(LocalDate.now(ZoneOffset.UTC)) }
-        .sortedByDescending { it.date }
+    /** English posts, newest first. Read on each call so a running dev server picks up edits. */
+    fun posts(): List<Post> = postsIn(I18n.DEFAULT)
+
+    /** Posts in one language, newest first. */
+    fun postsIn(lang: String): List<Post> {
+        val folder = if (lang == I18n.DEFAULT) dir else File(dir, lang)
+        return (folder.listFiles { f -> f.isFile && f.name.endsWith(".md") } ?: emptyArray())
+            .mapNotNull { read(it, lang) }
+            .filter { !it.date.isAfter(LocalDate.now(ZoneOffset.UTC)) }
+            .sortedByDescending { it.date }
+    }
 
     fun post(slug: String): Post? = posts().firstOrNull { it.slug == slug }
 
-    private fun read(file: File): Post? {
+    /** Every published language version of a post, the post itself included, keyed by language. */
+    fun versionsOf(post: Post): Map<String, Post> = I18n.languages.keys
+        .mapNotNull { lang -> postsIn(lang).firstOrNull { it.key == post.key }?.let { lang to it } }
+        .toMap()
+
+    private fun read(file: File, lang: String): Post? {
         val text = file.readText().replace("\r\n", "\n")
         val match = Regex("^---\n(.*?)\n---\n?(.*)$", RegexOption.DOT_MATCHES_ALL).find(text)
             ?: error("${file.name}: front matter (--- ... ---) missing")
@@ -110,6 +123,10 @@ class Blog(private val site: SiteProperties) {
             coverCreditUrl = meta["cover_credit_url"]?.toString()?.trim()?.takeIf { it.startsWith("https://") },
             html = renderer.render(parser.parse(body)).let(::fixImagePaths),
             minutes = maxOf(1, words / 220),
+            lang = lang,
+            translationOf = if (lang == I18n.DEFAULT) null else
+                meta["translation_of"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: error("${file.name}: translation_of (the English post's slug) missing"),
         )
     }
 
