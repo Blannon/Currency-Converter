@@ -437,6 +437,25 @@
     }
   }
 
+  // ---------- Scam page: the visitor's own country first ----------
+
+  var reportGrid = q(".report-grid");
+  if (reportGrid) {
+    var REPORT_ZONES = {
+      "Africa/Nairobi": "KE", "Africa/Lagos": "NG", "Africa/Johannesburg": "ZA", "Asia/Dubai": "AE",
+      "Asia/Manila": "PH", "Asia/Singapore": "SG"
+    };
+    var reportZone = "";
+    try { reportZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
+    var mine = REPORT_ZONES[reportZone] || (/^Australia\//.test(reportZone) ? "AU" : "") || shareCountry();
+    var yourCard = mine && reportGrid.querySelector('[data-country="' + mine + '"]');
+    if (yourCard) {
+      yourCard.classList.add("is-yours");
+      yourCard.querySelector("h3").setAttribute("data-yours", "Your country");
+      reportGrid.insertBefore(yourCard, reportGrid.firstChild);
+    }
+  }
+
   var pick = q("[data-home]");
   if (pick) {
     var guessed = guessHome();

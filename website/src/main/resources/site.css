@@ -409,3 +409,26 @@ ul,ol{margin:0;padding:0;list-style:none}
 [dir=rtl] .skip{left:auto;right:12px}
 [dir=rtl] .field select{padding-right:14px;padding-left:34px;background-position:20px 50%,14px 50%}
 [dir=rtl] .plan-pro .badge{right:auto;left:24px}
+/* Money news and scam awareness */
+.kicker{font-weight:700;color:var(--accent-text);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.note{margin:32px 0 24px;padding:18px 22px;border-radius:18px;background:var(--paper-2);border-left:4px solid var(--orange);font-size:16px}
+.note p{margin:0}
+.note a{color:var(--accent-text);font-weight:600}
+.note-warn{background:color-mix(in srgb,#C43600 9%,var(--card));border-left-color:#C43600}
+[dir=rtl] .note{border-left:0;border-right:4px solid var(--orange)}
+.checklist{display:grid;gap:10px;padding:0;list-style:none}
+.checklist li{position:relative;padding:14px 18px 14px 48px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.checklist li::before{content:"!";position:absolute;left:16px;top:13px;width:22px;height:22px;border-radius:50%;background:#C43600;color:#fff;font:700 14px/22px var(--display);text-align:center}
+.scam-grid,.report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:24px;padding:0;list-style:none}
+.scam-grid li,.report-card{display:flex;flex-direction:column;gap:8px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.scam-grid h3,.report-card h3{font-size:20px}
+.scam-grid p{color:var(--mute);font-size:16px;flex:1}
+.scam-grid a{display:inline-flex;align-items:center;gap:6px;color:var(--accent-text);font-weight:600;text-decoration:none}
+.scam-grid a svg{width:16px;height:16px}
+.report-card .rc-label{margin-top:8px}
+.report-card.is-yours{border-color:var(--orange);box-shadow:var(--shadow)}
+.report-card.is-yours h3::after{content:attr(data-yours);margin-left:10px;padding:3px 10px;border-radius:999px;background:var(--orange);color:#fff;font:600 12px/1.6 var(--body);vertical-align:middle}
+.channels{display:grid;gap:10px;padding:0;list-style:none;font-size:15px}
+.channels a{color:var(--accent-text);font-weight:600}
+.channels .muted{font-size:14px}
+.report-grid+.small{margin-top:18px}

@@ -33,6 +33,11 @@ cd website
 | Pro prices | `Pro` in `views/Pages.kt`. Match them to Play Console |
 | Styles | `resources/site.css` (brand orange `#FF6D00`, deep orange `#C43600`) |
 | Privacy policy | `views/Privacy.kt`, published at `/privacy.html` for the Play Store listing |
+| Money news, scam alerts | Posts with `section: news` or `section: scams`, listed at `/news/` and `/scams/` |
+| Where to report a scam, by country | `content/Safety.kt` (re-check the links every few months) |
+| Writers and author pages | `content/authors.yml` (Pages CMS: **Writers**), pages at `/authors/<id>/` |
+| About, disclaimer | `about()` and `disclaimer()` in `views/Pages.kt` |
+| Google News and Discover | [GOOGLE-NEWS-AND-DISCOVER.md](GOOGLE-NEWS-AND-DISCOVER.md) |
 
 ## Writing a blog post (no code)
 

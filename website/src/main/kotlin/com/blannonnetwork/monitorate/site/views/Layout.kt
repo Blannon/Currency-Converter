@@ -78,7 +78,8 @@ class Layout(private val site: SiteProperties, private val css: String) {
         meta(name = "viewport", content = "width=device-width, initial-scale=1, viewport-fit=cover")
         title(meta.title)
         meta(name = "description", content = meta.description)
-        if (!meta.indexable) meta(name = "robots", content = "noindex")
+        // Large image previews are what Google Discover needs to show a post with a big photo card.
+        meta(name = "robots", content = if (meta.indexable) "max-image-preview:large" else "noindex")
         link(rel = "canonical", href = site.url(meta.path))
         if (meta.alternates.size > 1) {
             meta.alternates.forEach { (lang, url) -> link(rel = "alternate", href = url) { attributes["hreflang"] = lang } }
@@ -90,6 +91,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
         link(rel = "apple-touch-icon", href = site.href("icon-192.png"))
         link(rel = "manifest", href = site.href("site.webmanifest"))
         link(rel = "alternate", href = site.href("blog/feed.xml"), type = "application/rss+xml") { attributes["title"] = "MonitoRate blog" }
+        link(rel = "alternate", href = site.href("news/feed.xml"), type = "application/rss+xml") { attributes["title"] = "MonitoRate money news" }
         link(rel = "preload", href = site.href("assets/fonts/space-grotesk.woff2")) {
             attributes["as"] = "font"
             attributes["type"] = "font/woff2"
@@ -167,10 +169,10 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     attributes["aria-label"] = t("nav.main")
                     ul {
                         li { a(href = site.href("#true-cost")) { +t("nav.truecost") } }
-                        li { a(href = site.href("#features")) { +t("nav.features") } }
                         li { a(href = site.href("#pro")) { +t("nav.pro") } }
                         li { a(href = site.href(I18n.prefix(lang) + "blog/")) { +t("nav.blog") } }
-                        li { a(href = site.href("#faq")) { +t("nav.faq") } }
+                        li { a(href = site.href("news/")) { +t("nav.news") } }
+                        li { a(href = site.href("scams/")) { +t("nav.scams") } }
                     }
                 }
                 a(href = site.playUrl, classes = "btn btn-ink btn-sm") {
@@ -198,6 +200,10 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     ul {
                         li { a(href = site.playUrl) { +"Google Play" } }
                         li { a(href = site.href(I18n.prefix(lang) + "blog/")) { +t("nav.blog") } }
+                        li { a(href = site.href("news/")) { +t("nav.news") } }
+                        li { a(href = site.href("scams/")) { +t("nav.scams") } }
+                        li { a(href = site.href("about/")) { +t("foot.about") } }
+                        li { a(href = site.href("disclaimer/")) { +t("foot.disclaimer") } }
                         li { a(href = site.href("privacy.html")) { +t("foot.privacy") } }
                     }
                 }
