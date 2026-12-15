@@ -18,6 +18,8 @@ data class Route(
     val lastMileFeeUsd: Double = 0.0,
     val note: String = "",
     val partnerUrl: String? = null,
+    /** Supplier payments only: countries where businesses can open it. Null means widely available. */
+    val availableIn: List<String>? = null,
 )
 
 @Serializable

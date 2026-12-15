@@ -5,6 +5,7 @@ import com.blannonnetwork.monitorate.site.blog.Blog
 import com.blannonnetwork.monitorate.site.blog.Section
 import com.blannonnetwork.monitorate.site.content.Safety
 import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.ImportCosts
 import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Scenario
@@ -38,7 +39,8 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         authors.all().map { "/${it.path}" } +
         "/currencies/" + Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" } +
         I18n.translated.flatMap { lang -> listOf("/$lang/blog/") + blog.postsIn(lang).map { "/${it.path}" } } +
-        listOf("/usd-to-kes/100/", "/usd-to-kes/10000/", "/aed-to-inr/", "/aed-to-inr/1000/", "/eur-to-jpy/", "/idr-to-usd/1000000/", "/kwd-to-inr/50/")
+        listOf("/usd-to-kes/100/", "/usd-to-kes/10000/", "/aed-to-inr/", "/aed-to-inr/1000/", "/eur-to-jpy/", "/idr-to-usd/1000000/", "/kwd-to-inr/50/") +
+        listOf("/import-cost-calculator/", "/import-duty/kenya/", "/import-duty/united-states/", "/import-duty/germany/", "/import-duty/hong-kong/", "/import-duty/india/")
 
     @Test
     fun `every page has one h1, a title, a description and a canonical link`() {
@@ -226,6 +228,95 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         assertTrue(html.contains("\"inLanguage\":\"es\""))
         assertTrue(!html.contains("Found this useful?"), "English share text on a Spanish page")
         assertTrue(page("/sitemap.xml").contains("https://blannon.github.io/Currency-Converter/${es.path}"))
+    }
+
+    // ---------- Import cost calculator ----------
+
+    private val r = Currencies.sample
+
+    @Test
+    fun `import data is complete and every reference resolves`() {
+        val book = ImportCosts.book
+        val ids = book.categories.map { it.id }.toSet()
+        book.countries.forEach { c ->
+            assertTrue(Currencies.contains(c.currency), "${c.code} currency ${c.currency}")
+            assertEquals(ids, c.duty.keys, "${c.code} duty categories")
+            assertTrue(c.authority.url.startsWith("https://"), "${c.code} official source")
+            assertTrue(c.valuation == "CIF" || c.valuation == "FOB", "${c.code} valuation")
+            (c.preferences.flatMap { it.origins } + c.surcharges.flatMap { it.origins }).forEach { o ->
+                if (o.startsWith("@")) assertTrue(o.drop(1) in book.groups, "${c.code} group $o")
+                else assertTrue(o == "*" || Regex("[A-Z]{2}").matches(o), "${c.code} origin $o")
+            }
+        }
+        book.origins.forEach { assertTrue(Currencies.contains(it.currency), "origin ${it.code} currency") }
+        assertEquals(book.countries.size, book.countries.map { it.slug }.toSet().size, "unique slugs")
+    }
+
+    @Test
+    fun `kenya landed cost adds duty, IDF, RDL and VAT on the duty-paid value`() {
+        val ke = ImportCosts.country("KE")
+        val c = ImportCosts.landed(ke, "CN", "general", 1000.0, 200.0, 0.0, "USD", r)
+        val v = 1200 * r.rate("USD", "KES")
+        val duty = v * 0.25
+        val expected = v + duty + v * 0.025 + v * 0.02 + (v + duty) * 0.16
+        assertEquals(expected, c.total, 1e-6)
+        assertEquals((v + duty) * 0.16, c.recoverable, 1e-6)
+        // Goods made in the EAC enter duty-free without ticking anything.
+        assertEquals(0.0, ImportCosts.landed(ke, "UG", "general", 1000.0, 0.0, 0.0, "USD", r).lines.first { it.kind == "duty" }.amount)
+    }
+
+    @Test
+    fun `us duty is on the goods only, with the minimum processing fee and china tariffs`() {
+        val us = ImportCosts.country("US")
+        val c = ImportCosts.landed(us, "CN", "general", 1000.0, 500.0, 0.0, "USD", r)
+        val expected = 1500 + 1000 * 0.034 + 1000 * 0.375 + 33.58 + 1000 * 0.00125
+        assertEquals(expected, c.total, 1e-6)
+        assertEquals(0.0, c.recoverable)
+        // USMCA goods skip duty and the extra tariff once claimed; a US FTA keeps the tariff.
+        val mx = ImportCosts.landed(us, "MX", "general", 1000.0, 0.0, 0.0, "USD", r, claimPreference = true)
+        assertTrue(mx.lines.none { it.kind == "duty" && it.amount > 0 })
+        val kr = ImportCosts.landed(us, "KR", "general", 1000.0, 0.0, 0.0, "USD", r, claimPreference = true)
+        assertTrue(kr.surcharge != null)
+    }
+
+    @Test
+    fun `no customs inside the eu, and overrides replace the typical rates`() {
+        val de = ImportCosts.country("DE")
+        val inside = ImportCosts.landed(de, "FR", "clothing", 1000.0, 0.0, 0.0, "EUR", r)
+        assertTrue(inside.lines.none { it.kind == "duty" })
+        assertEquals(1000 * 1.19, inside.total, 1e-6)
+        val own = ImportCosts.landed(de, "CN", "clothing", 1000.0, 0.0, 0.0, "EUR", r, dutyOverride = 5.0, vatOverride = 7.0)
+        assertEquals(1000 + 50 + 1050 * 0.07, own.total, 1e-6)
+        // South Africa adds 10% to the value before VAT.
+        val za = ImportCosts.landed(ImportCosts.country("ZA"), "CN", "general", 1000.0, 0.0, 0.0, "ZAR", r)
+        assertEquals(1000 + 150 + (1100 + 150) * 0.15, za.total, 1e-6)
+    }
+
+    @Test
+    fun `supplier payments rank cheapest first and skip fx markups in the same currency`() {
+        val list = ImportCosts.payments(5000.0, "KES", "USD", r)
+        assertEquals(list.sortedBy { it.pay }, list)
+        val ideal = 5000 / r.rate("KES", "USD")
+        val bank = list.first { it.route.id == "bank_wire_business" }
+        assertEquals(((5000 + 20) / 0.975) / r.rate("KES", "USD") + 35 * r.rate("USD", "KES"), bank.pay, 1e-6)
+        assertTrue(list.all { it.pay > ideal })
+        assertTrue(ImportCosts.payments(5000.0, "KES", "USD", r, "KE").none { it.route.id == "airwallex_business" }, "Airwallex isn't open in Kenya")
+        assertTrue(ImportCosts.payments(5000.0, "GBP", "USD", r, "GB").any { it.route.id == "airwallex_business" })
+        val same = ImportCosts.payments(5000.0, "USD", "USD", r).first { it.route.id == "paypal_business" }
+        assertEquals(5000.0, same.pay, 1e-9)
+    }
+
+    @Test
+    fun `import pages are in the sitemap and server-render real numbers`() {
+        val xml = page("/sitemap.xml")
+        assertTrue(xml.contains("/import-cost-calculator/</loc>"))
+        ImportCosts.book.countries.forEach { assertTrue(xml.contains("/${it.path}</loc>"), it.slug) }
+        val ke = page("/import-duty/kenya/")
+        assertTrue(ke.contains("Import Declaration Fee (IDF)"))
+        assertTrue(ke.contains("Landed cost in Kenya"))
+        assertTrue(ke.contains("id=\"mr-import\""))
+        assertTrue(ke.contains("Wise Business"))
+        mvc.get("/import-duty/atlantis/").andExpect { status { isNotFound() } }
     }
 
     @Test

@@ -16,7 +16,7 @@ data class PartnerLink(val name: String, val url: String, val referral: Boolean)
  */
 @Service
 class Partners(private val site: SiteProperties) {
-    private val names = mapOf("wise" to "Wise", "payoneer" to "Payoneer", "worldremit" to "WorldRemit", "paypal" to "PayPal")
+    private val names = mapOf("wise" to "Wise", "payoneer" to "Payoneer", "worldremit" to "WorldRemit", "paypal" to "PayPal", "airwallex" to "Airwallex")
 
     private fun referrals(): Map<String, String> {
         val file = File(site.contentDir, "partners.yml")
@@ -28,10 +28,10 @@ class Partners(private val site: SiteProperties) {
         }.toMap()
     }
 
-    /** Route id to link, for every route that has a provider website. */
+    /** Route id to link, for every money route and supplier-payment route that has a provider website. */
     fun links(): Map<String, PartnerLink> {
         val refs = referrals()
-        return RouteBook.catalog.routes.mapNotNull { route ->
+        return (RouteBook.catalog.routes + ImportCosts.supplierRoutes.routes).mapNotNull { route ->
             val site = route.partnerUrl ?: return@mapNotNull null
             val key = route.id.substringBefore('_')
             val ref = refs[key]

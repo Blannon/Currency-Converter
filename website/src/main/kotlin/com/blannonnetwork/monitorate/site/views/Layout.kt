@@ -55,7 +55,14 @@ data class PageMeta(
 /** The page shell: head, metadata, navigation and footer. All CSS is inlined; one small deferred script. */
 class Layout(private val site: SiteProperties, private val css: String) {
 
-    fun page(meta: PageMeta, rates: Rates, links: Map<String, PartnerLink> = emptyMap(), content: BODY.() -> Unit): String = "<!DOCTYPE html>" +
+    /** [data]: extra JSON for site.js, by script element id, such as the import-cost tables on importer pages. */
+    fun page(
+        meta: PageMeta,
+        rates: Rates,
+        links: Map<String, PartnerLink> = emptyMap(),
+        data: Map<String, String> = emptyMap(),
+        content: BODY.() -> Unit,
+    ): String = "<!DOCTYPE html>" +
         createHTML(prettyPrint = false).html {
             lang = meta.lang
             attributes["dir"] = I18n.dir(meta.lang)
@@ -68,6 +75,12 @@ class Layout(private val site: SiteProperties, private val css: String) {
                 script(type = "application/json") {
                     id = "mr-data"
                     unsafe { +clientData(rates, links, meta.lang) }
+                }
+                data.forEach { (key, json) ->
+                    script(type = "application/json") {
+                        id = key
+                        unsafe { +json.replace("</", "<\\/") }
+                    }
                 }
                 script(src = site.href("assets/site.js")) { defer = true }
             }
@@ -170,6 +183,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     ul {
                         li { a(href = site.href("#true-cost")) { +t("nav.truecost") } }
                         li { a(href = site.href("#pro")) { +t("nav.pro") } }
+                        li { a(href = site.href("import-cost-calculator/")) { +t("nav.import") } }
                         li { a(href = site.href(I18n.prefix(lang) + "blog/")) { +t("nav.blog") } }
                         li { a(href = site.href("news/")) { +t("nav.news") } }
                         li { a(href = site.href("scams/")) { +t("nav.scams") } }
@@ -199,6 +213,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     attributes["aria-label"] = t("foot.nav")
                     ul {
                         li { a(href = site.playUrl) { +"Google Play" } }
+                        li { a(href = site.href("import-cost-calculator/")) { +t("nav.import") } }
                         li { a(href = site.href(I18n.prefix(lang) + "blog/")) { +t("nav.blog") } }
                         li { a(href = site.href("news/")) { +t("nav.news") } }
                         li { a(href = site.href("scams/")) { +t("nav.scams") } }

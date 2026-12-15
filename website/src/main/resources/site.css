@@ -409,6 +409,44 @@ ul,ol{margin:0;padding:0;list-style:none}
 [dir=rtl] .skip{left:auto;right:12px}
 [dir=rtl] .field select{padding-right:14px;padding-left:34px;background-position:20px 50%,14px 50%}
 [dir=rtl] .plan-pro .badge{right:auto;left:24px}
+
+/* ---------- Import cost calculator ---------- */
+.imp{max-width:980px;margin:0 auto;display:grid;gap:18px}
+.imp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.imp-money{grid-template-columns:1.3fr 1fr 1fr 1fr}
+@media (max-width:760px){.imp-grid,.imp-money{grid-template-columns:1fr 1fr}.imp-grid>.field:first-child{grid-column:1/-1}}
+.imp-hint{margin:-6px 0 0;font-size:14px;color:var(--mute)}
+.imp-adjust{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px}
+.imp-adjust summary{cursor:pointer;font-weight:600;font-size:15px}
+.imp-adjust[open] summary{margin-bottom:14px}
+.imp-adjust input:disabled{opacity:.5}
+.imp-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px}
+.imp-check input{width:20px;height:20px;margin-top:2px;accent-color:var(--orange)}
+.imp-out{display:block}
+.imp-lines{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.imp-lines th,.imp-lines td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line)}
+.imp-lines thead th{font-size:13px;color:var(--mute);letter-spacing:.08em}
+.imp-lines td:last-child,.imp-lines th:last-child{text-align:right}
+.imp-charge td:first-child{color:var(--mute)}
+.imp-total th,.imp-total td{border-bottom:0;padding-top:16px;font:700 clamp(20px,2.4vw,26px)/1.2 var(--display)}
+.imp-total td{color:var(--accent-text)}
+.imp-sum{margin:10px 0 0;font-size:15px}
+.imp-notes{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.imp-notes p{margin:8px 0}
+.imp-notes strong{color:var(--ink)}
+.imp-pay-h{margin-top:10px}
+.imp-table-wrap{overflow-x:auto;margin-top:24px}
+.imp-table{min-width:720px;font-size:15px}
+.imp-table td:last-child,.imp-table th:last-child{text-align:left;font-weight:400}
+.prose-wide{max-width:820px}
+.prose-wide p,.imp-steps{margin-top:16px}
+.imp-steps li{margin-bottom:10px}
+.imp-facts ul{padding-left:20px;margin-top:14px}
+.imp-facts li{margin-bottom:8px}
+.imp-facts h2+ul{margin-top:14px}
+.imp-facts h2:not(:first-child){margin-top:28px}
+[dir=rtl] .imp-lines th,[dir=rtl] .imp-lines td{text-align:right}
+
 /* Money news and scam awareness */
 .kicker{font-weight:700;color:var(--accent-text);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .note{margin:32px 0 24px;padding:18px 22px;border-radius:18px;background:var(--paper-2);border-left:4px solid var(--orange);font-size:16px}

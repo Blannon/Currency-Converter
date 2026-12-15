@@ -467,6 +467,241 @@
       apply(pick.value);
     });
   }
+
+  // ---------- Import cost calculator (same formula as ImportCosts.kt) ----------
+
+  var impEl = document.getElementById("mr-import");
+  if (impEl) (function () {
+    var I = JSON.parse(impEl.textContent), B = I.book;
+    var byCode = {};
+    B.countries.forEach(function (c) { byCode[c.code] = c; });
+    var originNames = {};
+    B.countries.forEach(function (c) { originNames[c.code] = c.name; });
+    B.origins.forEach(function (o) { originNames[o.code] = o.name; });
+    var invoiceOf = {};
+    B.origins.forEach(function (o) { invoiceOf[o.code] = o.currency; });
+    B.countries.forEach(function (c) { if (!invoiceOf[c.code]) invoiceOf[c.code] = c.currency; });
+
+    function pctText(v) { return (Math.round(v * 100) / 100) + "%"; }
+    function matches(list, origin) {
+      return list.some(function (o) {
+        return o === "*" || o === origin || (o.charAt(0) === "@" && (B.groups[o.slice(1)] || []).indexOf(origin) >= 0);
+      });
+    }
+    function preferenceFor(dest, origin) {
+      if (origin === dest.code) return { name: "Bought in " + dest.name, internal: true, note: "" };
+      for (var i = 0; i < dest.preferences.length; i++) if (matches(dest.preferences[i].origins, origin)) return dest.preferences[i];
+      return null;
+    }
+    function surchargeFor(dest, origin) {
+      for (var i = 0; i < dest.surcharges.length; i++) if (matches(dest.surcharges[i].origins, origin)) return dest.surcharges[i];
+      return null;
+    }
+    function optNum(s) { var t = String(s || "").trim(); if (!t) return null; var n = parseFloat(t.replace(/[^0-9.]/g, "")); return isFinite(n) ? n : null; }
+
+    function landed(o) {
+      var dest = o.dest, fx = rate(o.currency, dest.currency);
+      var g = o.goods * fx, s = o.shipping * fx, ins = o.insurance * fx;
+      var cif = (dest.valuation || "CIF") === "CIF", value = cif ? g + s + ins : g;
+      var pref = preferenceFor(dest, o.origin);
+      var applied = pref && (pref.internal || pref.auto || o.claim) ? pref : null;
+      var internal = !!(applied && applied.internal);
+      var lines = [{ label: "Goods", amount: g, kind: "base" }, { label: "Shipping and insurance", amount: s + ins, kind: "base" }];
+      var dutyRate = applied ? 0 : (o.duty != null ? o.duty : (dest.duty[o.cat] != null ? dest.duty[o.cat] : dest.duty.general));
+      var duty = value * dutyRate / 100;
+      if (!internal) lines.push({ label: "Import duty (" + pctText(dutyRate) + ")", amount: duty, kind: "duty" });
+      var sur = applied && !applied.keepSurcharge ? null : surchargeFor(dest, o.origin);
+      var surAmt = sur ? value * sur.percent / 100 : 0;
+      if (sur) lines.push({ label: sur.name + " (" + pctText(sur.percent) + ")", amount: surAmt, kind: "duty" });
+      var fees = 0;
+      if (!internal) dest.fees.forEach(function (f) {
+        var p = f.percent || 0, fixed = f.fixed || 0;
+        var a = fixed + ((f.base || "VALUE") === "DUTY" ? duty : value) * p / 100;
+        if (f.min != null) a = Math.max(a, f.min);
+        if (f.max != null) a = Math.min(a, f.max);
+        fees += a;
+        lines.push({ label: f.name + (p > 0 && !fixed ? " (" + pctText(p) + ")" : ""), amount: a, kind: "fee" });
+      });
+      var taxes = 0, recoverable = 0;
+      dest.taxes.forEach(function (t, n) {
+        var r = n === 0 && o.vat != null ? o.vat : (t.byCategory && t.byCategory[o.cat] != null ? t.byCategory[o.cat] : t.percent);
+        var base = t.base || "DUTY_PAID", b;
+        if (base === "VALUE") b = value;
+        else if (base === "DUTY") b = duty;
+        else if (base === "LANDED") b = g + s + ins + duty + surAmt + fees + taxes;
+        else b = value * (1 + (t.upliftPercent || 0) / 100) + duty + surAmt;
+        var a = b * r / 100;
+        taxes += a;
+        if (t.recoverable !== false) recoverable += a;
+        lines.push({ label: t.name + " (" + pctText(r) + ")", amount: a, kind: "tax" });
+      });
+      var charges = duty + surAmt + fees + taxes;
+      return { lines: lines, total: g + s + ins + charges, charges: charges, recoverable: recoverable, pref: pref, applied: applied, sur: sur, goodsLocal: g };
+    }
+
+    function payments(target, from, to, country) {
+      var r = rate(from, to), ideal = target / r, usdFrom = rate("USD", from), usdTo = rate("USD", to);
+      if (!(ideal > 0)) return [];
+      return I.routes.filter(function (x) { return !x.availableIn || x.availableIn.indexOf(country) >= 0; }).map(function (x) {
+        var markup = from === to ? 0 : (x.fxMarkupPercent || 0);
+        var needed = (target + (x.lastMileFeeUsd || 0) * usdTo) / (1 - markup / 100) / r;
+        var pay = needed / (1 - (x.percentFee || 0) / 100) + (x.fixedFeeUsd || 0) * usdFrom;
+        return { id: x.id, name: x.name, note: x.note || "", pay: pay, extra: pay - ideal, pct: (pay - ideal) / ideal * 100 };
+      }).sort(function (a, b) { return a.pay - b.pay; });
+    }
+
+    // The visitor's country from the time zone, then the browser language. Only picks a default; every country stays listed.
+    var TZ_COUNTRY = {
+      "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Los_Angeles": "US", "America/Phoenix": "US",
+      "America/Anchorage": "US", "Pacific/Honolulu": "US", "America/Detroit": "US",
+      "America/Toronto": "CA", "America/Vancouver": "CA", "America/Edmonton": "CA", "America/Winnipeg": "CA", "America/Halifax": "CA",
+      "America/St_Johns": "CA", "America/Regina": "CA", "America/Mexico_City": "MX", "America/Monterrey": "MX", "America/Tijuana": "MX",
+      "America/Cancun": "MX", "America/Sao_Paulo": "BR", "America/Bogota": "CO",
+      "Europe/London": "GB", "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Rome": "IT", "Europe/Madrid": "ES",
+      "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Dublin": "IE", "Europe/Lisbon": "PT", "Europe/Warsaw": "PL",
+      "Europe/Stockholm": "SE", "Europe/Copenhagen": "DK", "Europe/Oslo": "NO", "Europe/Zurich": "CH", "Europe/Istanbul": "TR",
+      "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Africa/Cairo": "EG",
+      "Africa/Nairobi": "KE", "Africa/Kampala": "UG", "Africa/Dar_es_Salaam": "TZ", "Africa/Kigali": "RW", "Africa/Addis_Ababa": "ET",
+      "Africa/Lagos": "NG", "Africa/Accra": "GH", "Africa/Dakar": "SN", "Africa/Abidjan": "CI", "Africa/Douala": "CM",
+      "Africa/Johannesburg": "ZA", "Africa/Casablanca": "MA", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Karachi": "PK",
+      "Asia/Dhaka": "BD", "Asia/Colombo": "LK", "Asia/Kathmandu": "NP", "Asia/Katmandu": "NP", "Asia/Manila": "PH",
+      "Asia/Jakarta": "ID", "Asia/Makassar": "ID", "Asia/Kuala_Lumpur": "MY", "Asia/Bangkok": "TH", "Asia/Ho_Chi_Minh": "VN",
+      "Asia/Saigon": "VN", "Asia/Singapore": "SG", "Asia/Hong_Kong": "HK", "Asia/Tokyo": "JP", "Asia/Seoul": "KR",
+      "Pacific/Auckland": "NZ"
+    };
+    function visitorCountry() {
+      try { var saved = localStorage.getItem("mr-import-to"); if (saved && byCode[saved]) return { code: saved, saved: true }; } catch (e) { /* storage blocked */ }
+      var z = "";
+      try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
+      if (TZ_COUNTRY[z]) return { code: TZ_COUNTRY[z] };
+      if (/^Australia\//.test(z)) return { code: "AU" };
+      var langs = navigator.languages || [navigator.language || ""];
+      for (var i = 0; i < langs.length; i++) {
+        var m = /-([A-Z]{2})\b/.exec(langs[i] || "");
+        if (m && byCode[m[1]]) return { code: m[1] };
+      }
+      return null;
+    }
+
+    document.querySelectorAll("[data-import]").forEach(function (form) {
+      var out = form.querySelector("[data-imp-out]"), notesBox = form.querySelector("[data-imp-notes]");
+      var payHead = form.querySelector("[data-pay-head]"), payList = form.querySelector("[data-pay]");
+      var hint = form.querySelector("[data-imp-hint]");
+
+      function refreshPlaceholders() {
+        var d = byCode[form.dest.value];
+        form.duty.placeholder = String(d.duty[form.cat.value] != null ? d.duty[form.cat.value] : d.duty.general);
+        var t = d.taxes[0];
+        form.vat.placeholder = t ? String(t.byCategory && t.byCategory[form.cat.value] != null ? t.byCategory[form.cat.value] : t.percent) : "0";
+        form.vat.disabled = !t;
+        var lab = form.vat.closest("label").querySelector(".field-label");
+        if (lab) lab.textContent = (t ? t.name : "VAT or GST") + " rate (%)";
+      }
+
+      function render() {
+        var dest = byCode[form.dest.value], cur = dest.currency, origin = form.origin.value;
+        var res = landed({
+          dest: dest, origin: origin, cat: form.cat.value, currency: form.currency.value,
+          goods: num(form.goods.value), shipping: num(form.shipping.value), insurance: num(form.insurance.value),
+          claim: form.claim.checked, duty: optNum(form.duty.value), vat: optNum(form.vat.value)
+        });
+        out.textContent = "";
+        var table = h("table", "imp-lines"), thead = h("thead"), trh = h("tr");
+        trh.append(h("th", null, "Cost"), h("th", null, cur)); thead.append(trh);
+        var tbody = h("tbody");
+        res.lines.forEach(function (l) {
+          var tr = h("tr", l.kind === "base" ? "imp-base" : "imp-charge");
+          tr.append(h("td", null, l.label), h("td", null, fmt(l.amount, cur)));
+          tbody.append(tr);
+        });
+        var tfoot = h("tfoot"), trt = h("tr", "imp-total");
+        trt.append(h("th", null, "Landed cost in " + dest.name), h("td", null, cur + " " + fmt(res.total, cur)));
+        tfoot.append(trt);
+        table.append(thead, tbody, tfoot);
+        var sum = h("p", "imp-sum");
+        sum.append(h("strong", null, "Duty, taxes and fees: " + cur + " " + fmt(res.charges, cur)),
+          ", " + (res.goodsLocal > 0 ? (res.charges / res.goodsLocal * 100).toFixed(1) : "0.0") + "% on top of the goods price.");
+        if (res.recoverable > 0) sum.append(" " + cur + " " + fmt(res.recoverable, cur) + " of it is VAT or tax that registered businesses can usually claim back.");
+        var units = optNum(form.units.value);
+        if (units && units > 0) sum.append(" ", h("strong", null, "Per unit: " + cur + " " + fmt(res.total / units, cur) + "."));
+        out.append(table, sum);
+
+        notesBox.textContent = "";
+        var p = res.pref;
+        if (p && (p.internal || p.auto)) {
+          var n1 = h("p"); n1.append(h("strong", null, p.name + ": "), p.note || ("no import duty on goods from " + (originNames[origin] || origin) + "."));
+          notesBox.append(n1);
+        } else if (p) {
+          var n2 = h("p"); n2.append(h("strong", null, p.name + ": "), (p.note || "") + (res.applied ? " Applied." : " Tick 'certificate of origin' under 'Adjust rates' to apply it."));
+          notesBox.append(n2);
+        }
+        if (res.sur && res.sur.note) { var n3 = h("p"); n3.append(h("strong", null, "Extra tariff: "), res.sur.note); notesBox.append(n3); }
+        dest.notes.forEach(function (t) { notesBox.append(h("p", null, t)); });
+        var src = h("p"); src.append("Official source: ");
+        var a = h("a", null, dest.authority.name); a.href = dest.authority.url; a.target = "_blank"; a.rel = "noopener"; src.append(a);
+        if (dest.tariffUrl) { var a2 = h("a", null, "tariff lookup"); a2.href = dest.tariffUrl; a2.target = "_blank"; a2.rel = "noopener"; src.append(" · ", a2); }
+        notesBox.append(src);
+
+        // Paying the supplier: from the importer's currency to the invoice currency.
+        var target = num(form.goods.value), to = form.currency.value, rows = payments(target, cur, to, dest.code);
+        payHead.textContent = "";
+        payHead.append("To pay " + to + " " + fmt(target, to) + " from " + cur + ". The real rate makes it ",
+          h("strong", null, cur + " " + fmt(target / rate(cur, to), cur)), "; here's what each way really costs.");
+        payList.textContent = "";
+        rows.forEach(function (r, i) {
+          var li = h("li", i === 0 ? "route best" : "route"), top = h("div", "r-top");
+          top.append(h("span", "r-name", r.name));
+          if (i === 0) top.append(h("span", "badge", "Cheapest"));
+          li.append(top, h("div", "r-amt", cur + " " + fmt(r.pay, cur)),
+            h("div", "r-lost", "Costs " + cur + " " + fmt(r.extra, cur) + " more than the real rate (" + r.pct.toFixed(1) + "%). " + r.note));
+          var link = D.links && D.links[r.id];
+          if (link) {
+            var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", "Open " + link.name);
+            btn.href = link.url; btn.target = "_blank"; btn.rel = link.referral ? "sponsored noopener" : "noopener";
+            go.append(btn);
+            if (link.referral) go.append(h("span", "r-note", "Partner link. We may earn a fee; the ranking is never paid."));
+            li.append(go);
+          }
+          payList.append(li);
+        });
+      }
+
+      form.addEventListener("input", function (e) {
+        var name = e.target.name;
+        if (name === "origin") form.currency.value = invoiceOf[form.origin.value] || "USD";
+        if (name === "dest" || name === "cat") { form.duty.value = ""; form.vat.value = ""; refreshPlaceholders(); }
+        if (name === "dest" && form.hasAttribute("data-personal")) {
+          try { localStorage.setItem("mr-import-to", form.dest.value); } catch (err) { /* storage blocked */ }
+          if (hint) hint.hidden = true;
+        }
+        render();
+        trackLater("import", "import_cost", function () {
+          return { destination: form.dest.value, origin: form.origin.value, category: form.cat.value, amount: num(form.goods.value) };
+        });
+      });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+      // Links from guides can preset the calculator: ?to=KE&from=CN&cat=clothing
+      var params = new URLSearchParams(location.search);
+      var to = (params.get("to") || "").toUpperCase(), from = (params.get("from") || "").toUpperCase(), cat = params.get("cat");
+      if (from && originNames[from]) { form.origin.value = from; form.currency.value = invoiceOf[from] || "USD"; }
+      if (cat && form.cat.querySelector('option[value="' + cat + '"]')) form.cat.value = cat;
+      if (to && byCode[to]) form.dest.value = to;
+      else if (form.hasAttribute("data-personal")) {
+        var v = visitorCountry();
+        if (v && byCode[v.code]) {
+          form.dest.value = v.code;
+          if (form.origin.value === v.code) { form.origin.value = v.code === "CN" ? "US" : "CN"; form.currency.value = invoiceOf[form.origin.value]; }
+          if (hint && !v.saved) {
+            hint.textContent = "Showing " + byCode[v.code].name + ", from your device's time zone. Every country is in the list.";
+            hint.hidden = false;
+          }
+        }
+      }
+      refreshPlaceholders();
+      render();
+    });
+  })();
 })();
 
 // Installable and offline: register the service worker that sits next to the home page.

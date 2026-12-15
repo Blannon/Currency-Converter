@@ -70,6 +70,9 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
         appendLine("## Converters")
         appendLine("- [All currency pairs](${site.url("currencies/")}): about 300 pairs with today's rate and common amounts, e.g. ${site.url("usd-to-kes/100/")}")
         appendLine("- [Home and true-cost calculator](${site.url()})")
+        appendLine("- [Import cost calculator](${site.url("import-cost-calculator/")}): landed cost (duty, VAT/GST, customs fees) " +
+            "for ${com.blannonnetwork.monitorate.site.content.ImportCosts.book.countries.size} countries, plus the cheapest way to pay suppliers. " +
+            "One page per country, e.g. ${site.url("import-duty/kenya/")}")
         appendLine("- [Android app on Google Play](${site.playUrl})")
     }
 
