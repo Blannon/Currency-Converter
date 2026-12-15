@@ -37,13 +37,13 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider as GlanceColor
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.presentation.MainActivity
 import com.blannonnetwork.currencyconveter.widget.WidgetKeys
 import org.koin.core.context.GlobalContext
+import androidx.glance.unit.ColorProvider as GlanceColor
 
 private fun c(value: Long): GlanceColor = ColorProvider(day = Color(value), night = Color(value))
 
