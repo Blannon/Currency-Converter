@@ -26,6 +26,9 @@ content:
         label: Publish date (posts dated in the future wait until that day)
         type: date
         required: true
+      - name: updated
+        label: Last updated (optional; set it when you change the facts in a post, and Google sees it's fresh)
+        type: date
       - name: author
         label: Author
         type: string

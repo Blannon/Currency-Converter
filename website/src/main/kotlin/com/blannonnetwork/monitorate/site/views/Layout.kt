@@ -42,6 +42,7 @@ data class PageMeta(
     val jsonLd: List<String> = emptyList(),
     val indexable: Boolean = true,
     val image: String? = null,
+    val imageAlt: String? = null,
     val type: String = "website",
 )
 
@@ -91,7 +92,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
         meta { attributes["property"] = "og:image"; content = meta.image ?: site.url("og.png") }
         meta { attributes["property"] = "og:image:width"; content = "1200" }
         meta { attributes["property"] = "og:image:height"; content = "630" }
-        meta { attributes["property"] = "og:image:alt"; content = "MonitoRate: know what you really get" }
+        meta { attributes["property"] = "og:image:alt"; content = meta.imageAlt ?: "MonitoRate: know what you really get" }
         meta(name = "twitter:card", content = "summary_large_image")
         style { unsafe { +(fontFaces() + css) } }
         meta.jsonLd.forEach { ld -> script(type = "application/ld+json") { unsafe { +ld } } }

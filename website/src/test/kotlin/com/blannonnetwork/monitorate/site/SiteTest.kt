@@ -118,6 +118,25 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `structured data names the site and every indexable page except home has breadcrumbs`() {
+        val home = page("/")
+        assertTrue(home.contains("\"@type\":\"WebSite\",\"name\":\"MonitoRate\""), "WebSite site name on home")
+        (pages - "/" - "/404.html").forEach { path ->
+            assertTrue(page(path).contains("\"@type\":\"BreadcrumbList\""), "breadcrumbs on $path")
+        }
+    }
+
+    @Test
+    fun `sitemap has accurate lastmod and no priority`() {
+        val xml = page("/sitemap.xml")
+        assertTrue(!xml.contains("<priority>"), "priority is ignored by Google")
+        assertTrue(Regex("<loc>[^<]*privacy\\.html</loc></url>").containsMatchIn(xml), "privacy has no lastmod")
+        blog.posts().forEach { p ->
+            assertTrue(xml.contains("${p.path}</loc><lastmod>${p.modified}</lastmod>"), "lastmod for ${p.slug}")
+        }
+    }
+
+    @Test
     fun `llms txt lists every blog post and blog posts report reading`() {
         val txt = page("/llms.txt")
         blog.posts().forEach { assertTrue(txt.contains(it.path), it.slug) }

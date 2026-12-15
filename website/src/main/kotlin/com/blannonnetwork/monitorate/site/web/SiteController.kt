@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @RestController
 class SiteController(private val site: SiteProperties, rates: RateService, private val blog: Blog, partners: Partners) {
@@ -51,17 +52,24 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
     @GetMapping("/404.html")
     fun notFound() = html(pages.notFound())
 
+    /**
+     * Google ignores priority and changefreq, and only trusts lastmod when it's accurate. Pages that show rates
+     * change with every daily rebuild; blog posts change when they are published or updated; the privacy policy
+     * has no reliable date, so it gets none.
+     */
     @GetMapping("/sitemap.xml", produces = ["application/xml"])
     fun sitemap(): String {
-        val today = LocalDate.now()
+        val today = LocalDate.now(ZoneOffset.UTC)
+        val posts = blog.posts().associateBy { it.path }
+        val latestPost = posts.values.maxOfOrNull { it.modified }
         val urls = publicPaths().joinToString("") { p ->
-            val priority = when {
-                p.isEmpty() -> "1.0"
-                p.count { it == '/' } == 2 -> "0.6"
-                p.endsWith("/") -> "0.8"
-                else -> "0.3"
+            val lastmod = when {
+                p == "privacy.html" -> null
+                p == "blog/" -> latestPost
+                p in posts -> posts.getValue(p).modified
+                else -> today
             }
-            "<url><loc>${site.url(p)}</loc><lastmod>$today</lastmod><priority>$priority</priority></url>"
+            "<url><loc>${site.url(p)}</loc>" + (lastmod?.let { "<lastmod>$it</lastmod>" } ?: "") + "</url>"
         }
         return """<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">$urls</urlset>"""
     }

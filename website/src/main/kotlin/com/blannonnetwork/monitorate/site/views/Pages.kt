@@ -44,6 +44,7 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlinx.html.time
 import kotlinx.html.ul
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -51,6 +52,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.util.Locale
@@ -133,7 +135,7 @@ class Pages(
             title = "MonitoRate: currency converter that shows what you really get",
             description = "Free offline currency converter for Android. See what really arrives after fees and hidden " +
                 "exchange-rate markups, check card machines and set rate alerts.",
-            jsonLd = listOf(appLd(), faqListLd(faqs), orgLd()),
+            jsonLd = listOf(websiteLd(), appLd(), faqListLd(faqs), orgLd()),
         )
         return layout.page(meta, r, links()) {
             main {
@@ -566,6 +568,7 @@ class Pages(
             title = "Blog: money across borders, explained | MonitoRate",
             description = "Guides for travellers, expats and freelancers on fees, exchange rates and getting more " +
                 "of your money where it needs to go.",
+            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Blog" to site.url("blog/")))),
         )
         return layout.page(meta, r, links()) {
             main {
@@ -595,11 +598,15 @@ class Pages(
         val r = rates()
         val meta = PageMeta(
             path = post.path,
-            title = if (post.title.length <= 55) "${post.title} | MonitoRate" else post.title,
+            title = fit("${post.title} | MonitoRate", post.title),
             description = post.description,
             image = post.cover?.let { if (it.startsWith("http")) it else site.origin + it },
+            imageAlt = post.coverAlt.ifBlank { null },
             type = "article",
-            jsonLd = listOf(articleLd(post)),
+            jsonLd = listOf(
+                articleLd(post),
+                crumbsLd(listOf("MonitoRate" to site.url(), "Blog" to site.url("blog/"), post.title to site.url(post.path))),
+            ),
         )
         return layout.page(meta, r, links()) {
             main("prose-page") {
@@ -609,10 +616,19 @@ class Pages(
                     attributes["data-post"] = post.slug
                     nav("crumbs") {
                         attributes["aria-label"] = "Breadcrumb"
+                        a(href = site.href()) { +"MonitoRate" }
+                        span { +" / " }
                         a(href = site.href("blog/")) { +"Blog" }
                     }
                     h1 { +post.title }
-                    p("post-meta") { +"${post.dateText} · ${post.minutes} min read · ${post.author}" }
+                    p("post-meta") {
+                        time { attributes["datetime"] = post.date.toString(); +post.dateText }
+                        post.updated?.let { u ->
+                            +" · Updated "
+                            time { attributes["datetime"] = u.toString(); +post.updatedText.orEmpty() }
+                        }
+                        +" · ${post.minutes} min read · ${post.author}"
+                    }
                     if (post.cover != null) {
                         img(src = post.cover, alt = post.coverAlt, classes = "post-cover") {
                             attributes["width"] = "1200"
@@ -644,13 +660,23 @@ class Pages(
             put("headline", p.title)
             put("description", p.description)
             put("datePublished", p.date.toString())
-            put("dateModified", p.date.toString())
+            put("dateModified", p.modified.toString())
             put("url", site.url(p.path))
             put("mainEntityOfPage", site.url(p.path))
             put("inLanguage", "en")
             put("wordCount", JsonPrimitive(p.minutes * 220))
             p.cover?.let { put("image", if (it.startsWith("http")) it else site.origin + it) }
-            putJsonObject("author") { put("@type", "Organization"); put("name", p.author) }
+            putJsonObject("author") {
+                // Google reads the author type: a named writer is a Person, the default byline is the site itself.
+                if (p.author == "MonitoRate") {
+                    put("@type", "Organization")
+                    put("name", "MonitoRate")
+                    put("url", site.url())
+                } else {
+                    put("@type", "Person")
+                    put("name", p.author)
+                }
+            }
             putJsonObject("publisher") {
                 put("@type", "Organization")
                 put("name", "MonitoRate")
@@ -1037,6 +1063,7 @@ class Pages(
             path = "privacy.html",
             title = "Privacy policy | MonitoRate",
             description = "What data the MonitoRate app uses and why. No accounts, no server: your data stays on your phone.",
+            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Privacy policy" to site.url("privacy.html")))),
         )
         return layout.page(meta, rates(), links()) {
             main("prose-page") {
@@ -1089,13 +1116,27 @@ class Pages(
         },
     )
 
+    /** Tells Google the site's name, so results show "MonitoRate" rather than "blannon.github.io". */
+    private fun websiteLd() = ld(
+        buildJsonObject {
+            put("@context", "https://schema.org")
+            put("@type", "WebSite")
+            put("name", "MonitoRate")
+            putJsonArray("alternateName") { add("MonitoRate currency converter") }
+            put("url", site.url())
+            put("inLanguage", "en")
+        },
+    )
+
     private fun orgLd() = ld(
         buildJsonObject {
             put("@context", "https://schema.org")
             put("@type", "Organization")
             put("name", "Blannon Network")
             put("url", site.url())
-            put("logo", site.url("favicon.svg"))
+            // A square raster logo, at least 112 px, is what Google's logo guidelines ask for.
+            put("logo", site.url("icon-512.png"))
+            putJsonArray("sameAs") { add(site.playUrl) }
         },
     )
 
