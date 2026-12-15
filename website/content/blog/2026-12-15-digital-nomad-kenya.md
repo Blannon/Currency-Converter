@@ -8,6 +8,7 @@ cover: images/digital-nomad-kenya.webp
 cover_alt: "A smiling woman working on a laptop at a desk in a bright home office"
 cover_credit: "Vitaly Gariev"
 cover_credit_url: "https://unsplash.com/@silverkblack"
+example: "RECEIVE 3000 USD KES"
 ---
 
 Nairobi has fast fibre internet, good coworking spaces, a mild climate and a time zone (GMT+3) that overlaps with both Europe's working day and the US East Coast morning. Add Diani's beaches and weekend safaris, and it's no surprise remote workers are choosing Kenya.

@@ -44,6 +44,8 @@ import kotlinx.html.td
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlinx.html.button
+import kotlinx.html.ButtonType
 import kotlinx.html.figcaption
 import kotlinx.html.figure
 import kotlinx.html.time
@@ -57,6 +59,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import java.net.URLEncoder
 import java.util.Locale
 
 object Pro {
@@ -654,6 +657,18 @@ class Pages(
                         }
                     }
                     div("post-body") { raw(post.html) }
+                    post.example?.let { ex ->
+                        section("post-try") {
+                            attributes["aria-label"] = "Try this example"
+                            h2 { +"Try it with your own money" }
+                            p("muted") {
+                                attributes["data-localize-note"] = ""
+                                +"The example above, live. Change the amount or the currencies to match yours."
+                            }
+                            trueCost(r, ex.scenario, ex.from, ex.to, ex.amount, idPrefix = "post", links = links(), localize = true)
+                        }
+                    }
+                    shareBar(post)
                     div("post-cta") {
                         p { strong { +"See the real numbers for your own money." }; +" MonitoRate is free and works offline." }
                         playButton()
@@ -661,6 +676,7 @@ class Pages(
                 }
                 if (more.isNotEmpty()) {
                     section("sec blog-sec") {
+                        attributes["data-related"] = "true"
                         div("wrap") {
                             h2("h3") { +"Keep reading" }
                             postCards(more)
@@ -670,6 +686,61 @@ class Pages(
             }
         }
     }
+
+    /**
+     * Share links that work without JavaScript. Each shared URL carries UTM tags, so visits from a shared link
+     * show up in Google Analytics under the network it was shared on (the canonical link keeps search clean).
+     * site.js adds "Copy link" and the phone's own share sheet, and reports every share as a GA4 "share" event.
+     */
+    private fun FlowContent.shareBar(post: Post) {
+        fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")
+        fun tagged(network: String) = site.url(post.path) + "?utm_source=$network&utm_medium=social&utm_campaign=share"
+        // Regional networks (the last field) are shown only to visitors from those countries; site.js also puts
+        // each country's favourite apps first. Apps with no web share link, such as WeChat and KakaoTalk, are
+        // reached through the phone's own share sheet ("Share…").
+        val networks = listOf(
+            ShareLink("whatsapp", "WhatsApp", "https://wa.me/?text=" + enc(post.title + " " + tagged("whatsapp"))),
+            ShareLink("facebook", "Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + enc(tagged("facebook"))),
+            ShareLink("x", "X", "https://x.com/intent/post?text=" + enc(post.title) + "&url=" + enc(tagged("x"))),
+            ShareLink("linkedin", "LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(tagged("linkedin"))),
+            ShareLink("telegram", "Telegram", "https://t.me/share/url?url=" + enc(tagged("telegram")) + "&text=" + enc(post.title)),
+            ShareLink("line", "LINE", "https://social-plugins.line.me/lineit/share?url=" + enc(tagged("line")), "JP,TH,TW"),
+            ShareLink("vk", "VK", "https://vk.com/share.php?url=" + enc(tagged("vk")) + "&title=" + enc(post.title), "RU,BY,KZ,KG,UZ,AM"),
+            ShareLink("email", "Email", "mailto:?subject=" + enc(post.title) + "&body=" + enc(tagged("email"))),
+        )
+        div("share") {
+            attributes["data-share"] = post.slug
+            attributes["data-share-title"] = post.title
+            attributes["data-share-url"] = site.url(post.path)
+            p("share-label") { +"Found this useful? Share it with friends and groups." }
+            div("share-row") {
+                button(classes = "share-btn share-native") {
+                    type = ButtonType.button
+                    attributes["hidden"] = ""
+                    attributes["data-method"] = "native"
+                    +"Share…"
+                }
+                networks.forEach { n ->
+                    a(href = n.href, classes = "share-btn share-${n.id}") {
+                        if (n.id != "email") target = "_blank"
+                        rel = "noopener nofollow"
+                        attributes["data-method"] = n.id
+                        n.regions?.let { attributes["data-regions"] = it }
+                        attributes["aria-label"] = if (n.id == "email") "Share by email" else "Share on ${n.label}"
+                        +n.label
+                    }
+                }
+                button(classes = "share-btn share-copy") {
+                    type = ButtonType.button
+                    attributes["hidden"] = ""
+                    attributes["data-method"] = "copy_link"
+                    +"Copy link"
+                }
+            }
+        }
+    }
+
+    private data class ShareLink(val id: String, val label: String, val href: String, val regions: String? = null)
 
     private fun articleLd(p: Post) = ld(
         buildJsonObject {

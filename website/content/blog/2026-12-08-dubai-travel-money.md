@@ -8,6 +8,7 @@ cover: images/dubai-travel-money.webp
 cover_alt: "Dubai's skyline lit up at night"
 cover_credit: "Next Dream"
 cover_credit_url: "https://unsplash.com/@nextdream"
+example: "TRAVEL 1000 GBP AED"
 ---
 
 Dubai is one of the most popular long-haul winter trips, especially from the UK and Europe. The good news: it's one of the easiest places in the world to pay by card. The catch: there are still a few ways to lose money on conversion.

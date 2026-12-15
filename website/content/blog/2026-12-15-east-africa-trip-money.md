@@ -8,6 +8,7 @@ cover: images/east-africa-trip-money.webp
 cover_alt: "A dhow sailing off the beach at low tide in Jambiani, Zanzibar"
 cover_credit: "Aron Marinelli"
 cover_credit_url: "https://unsplash.com/@aronmarinelli"
+example: "TRAVEL 300 USD TZS"
 ---
 
 A safari in the Maasai Mara, the Serengeti next door, gorillas in Uganda or Rwanda, and a few days on the beach in Zanzibar or Diani: East Africa is easy to combine into one trip. The money side is the only part that trips people up, because every country has its own currency and its own habits.

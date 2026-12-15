@@ -8,6 +8,7 @@ cover: images/coming-home-for-december.webp
 cover_alt: "Travellers with suitcases walking through a modern airport terminal"
 cover_credit: "CHUTTERSNAP"
 cover_credit_url: "https://unsplash.com/@chuttersnap"
+example: "TRAVEL 1000 USD KES"
 ---
 
 December is when the diaspora comes home. Flights from London, Dallas, Doha and Dubai fill up, and the plans fill up too: Christmas upcountry, a trip to the coast, weddings, gifts for family, and January school fees that arrive right after the holidays.

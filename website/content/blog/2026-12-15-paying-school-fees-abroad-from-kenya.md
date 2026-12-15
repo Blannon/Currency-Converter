@@ -8,6 +8,7 @@ cover: images/paying-school-fees-abroad-from-kenya.webp
 cover_alt: "A graduate in a green gown and cap on her graduation day"
 cover_credit: "Raymond Owusu-Afriyie"
 cover_credit_url: "https://unsplash.com/@raystudiosgh"
+example: "SEND 3100000 KES GBP"
 ---
 
 Thousands of Kenyan families send children to university in the UK, the US, Canada and Australia every year. Tuition alone often runs to millions of shillings a year, before rent and living costs. The exchange rate on those payments can quietly add tens of thousands of shillings to every invoice.

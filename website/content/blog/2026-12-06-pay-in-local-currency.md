@@ -8,6 +8,7 @@ cover: images/pay-in-local-currency.webp
 cover_alt: "A shopper holds a card machine showing 14.80, ready for a contactless payment"
 cover_credit: "SumUp"
 cover_credit_url: "https://unsplash.com/@sumup"
+example: "TRAVEL 500 USD EUR"
 ---
 
 You're paying for dinner in Rome. The card machine asks: **pay EUR 50.00 or USD 61.50?** Seeing your own currency feels safer. It almost never is.

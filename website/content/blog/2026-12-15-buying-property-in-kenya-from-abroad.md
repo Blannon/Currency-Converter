@@ -8,6 +8,7 @@ cover: images/buying-property-in-kenya-from-abroad.webp
 cover_alt: "Green farmland with houses in the distance near Limuru, Kenya"
 cover_credit: "Joe Ol"
 cover_credit_url: "https://unsplash.com/@joeol"
+example: "SEND 40000 USD KES"
 ---
 
 For many Kenyans abroad, buying land or a house back home is the biggest financial goal of all. Foreign buyers are also looking at apartments in Nairobi and holiday homes on the coast. Either way, you're moving millions of shillings across borders, often without being there in person.

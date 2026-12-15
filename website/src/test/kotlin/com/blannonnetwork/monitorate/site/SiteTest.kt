@@ -137,6 +137,17 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `blog posts have share links tagged for analytics`() {
+        val p = blog.posts().first()
+        val html = page("/" + p.path)
+        listOf("wa.me/?text=", "facebook.com/sharer", "x.com/intent/post", "linkedin.com/sharing", "t.me/share").forEach {
+            assertTrue(html.contains(it), "$it on ${p.slug}")
+        }
+        assertTrue(html.contains("utm_source%3Dwhatsapp%26utm_medium%3Dsocial%26utm_campaign%3Dshare"), "UTM tags on share links")
+        assertTrue(html.contains("data-related=\"true\""), "related posts are marked for click tracking")
+    }
+
+    @Test
     fun `sitemap has accurate lastmod and no priority`() {
         val xml = page("/sitemap.xml")
         assertTrue(!xml.contains("<priority>"), "priority is ignored by Google")

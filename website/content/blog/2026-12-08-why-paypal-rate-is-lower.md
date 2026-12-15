@@ -8,6 +8,7 @@ cover: images/why-paypal-rate-is-lower.webp
 cover_alt: "US dollar banknotes of 1, 10 and 20 dollars"
 cover_credit: "Ryan Quintal"
 cover_credit_url: "https://unsplash.com/@ryanquintal"
+example: "RECEIVE 1000 USD KES"
 ---
 
 Kenyan freelancers say it all the time: *"Google shows 130, PayPal gives me 125 to 127, and my bank gives me 123."* None of them are lying. They're quoting different rates, and the difference is a cost most people never see on a receipt.

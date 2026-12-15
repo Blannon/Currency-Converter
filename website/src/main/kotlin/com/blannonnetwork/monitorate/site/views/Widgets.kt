@@ -78,9 +78,12 @@ object Widgets {
         idPrefix: String = "tc",
         personal: Boolean = false,
         links: Map<String, PartnerLink> = emptyMap(),
+        localize: Boolean = false,
     ) {
         form(classes = "calc") {
             attributes["data-calc"] = ""
+            // Blog examples: site.js swaps in the reader's own currency, keeping the post's scenario.
+            if (localize) attributes["data-localize"] = ""
             // The home page follows the visitor's currency; pair pages keep their own pair.
             if (personal) attributes["data-personal"] = ""
             attributes["aria-label"] = "True cost calculator"

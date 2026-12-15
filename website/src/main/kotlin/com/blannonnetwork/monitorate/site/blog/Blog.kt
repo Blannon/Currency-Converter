@@ -1,6 +1,8 @@
 package com.blannonnetwork.monitorate.site.blog
 
 import com.blannonnetwork.monitorate.site.SiteProperties
+import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.Scenario
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
@@ -28,6 +30,8 @@ data class Post(
     /** Photographer credit shown under the cover, such as an Unsplash photographer, and a link to their page. */
     val coverCredit: String? = null,
     val coverCreditUrl: String? = null,
+    /** The post's worked example, run live in a calculator under the post and switched to the reader's currency. */
+    val example: Example? = null,
     val html: String,
     val minutes: Int,
 ) {
@@ -40,6 +44,19 @@ data class Post(
 
     private companion object {
         val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
+    }
+}
+
+/** `example: SEND 15000 GBP KES` in a post's front matter: scenario, amount, from, to. */
+data class Example(val scenario: Scenario, val amount: Double, val from: String, val to: String) {
+    companion object {
+        fun parse(text: String, file: String): Example {
+            val p = text.trim().split(Regex("\\s+"))
+            require(p.size == 4) { "$file: example must look like 'SEND 15000 GBP KES'" }
+            val ex = Example(Scenario.valueOf(p[0].uppercase()), p[1].replace(",", "").toDouble(), p[2].uppercase(), p[3].uppercase())
+            require(Currencies.all.any { it.code == ex.from } && Currencies.all.any { it.code == ex.to }) { "$file: unknown currency in example" }
+            return ex
+        }
     }
 }
 
@@ -89,6 +106,7 @@ class Blog(private val site: SiteProperties) {
             cover = meta["cover"]?.toString()?.takeIf { it.isNotBlank() }?.let(::imageUrl),
             coverAlt = meta["cover_alt"]?.toString().orEmpty(),
             coverCredit = meta["cover_credit"]?.toString()?.trim()?.takeIf { it.isNotEmpty() },
+            example = meta["example"]?.toString()?.let { Example.parse(it, file.name) },
             coverCreditUrl = meta["cover_credit_url"]?.toString()?.trim()?.takeIf { it.startsWith("https://") },
             html = renderer.render(parser.parse(body)).let(::fixImagePaths),
             minutes = maxOf(1, words / 220),

@@ -2,6 +2,7 @@ package com.blannonnetwork.monitorate.site.views
 
 import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.content.Currencies
+import com.blannonnetwork.monitorate.site.content.Markets
 import com.blannonnetwork.monitorate.site.content.PartnerLink
 import com.blannonnetwork.monitorate.site.content.Route
 import com.blannonnetwork.monitorate.site.content.RouteBook
@@ -10,6 +11,8 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.add
 import kotlinx.html.BODY
 import kotlinx.html.HTMLTag
 import kotlinx.html.HEAD
@@ -188,6 +191,11 @@ class Layout(private val site: SiteProperties, private val css: String) {
                         li { a(href = site.href("privacy.html")) { +"Privacy policy" } }
                     }
                 }
+                // Filled by site.js with rate pages in the visitor's currency. Hidden until then; nothing is removed.
+                p("small for-you") {
+                    attributes["data-for-you"] = ""
+                    attributes["hidden"] = ""
+                }
                 p("muted small") {
                     +rateSource
                     +" "
@@ -211,6 +219,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
         fun clientData(r: Rates, links: Map<String, PartnerLink>): String = buildJsonObject {
             putJsonObject("rates") { r.perUsd.forEach { (k, v) -> put(k, v) } }
             putJsonObject("decimals") { Currencies.all.forEach { put(it.code, it.decimals) } }
+            putJsonArray("pairs") { Markets.all.forEach { add(it.slug) } }
             put("routes", RouteBook.json.encodeToJsonElement(ListSerializer(Route.serializer()), RouteBook.catalog.routes))
             putJsonObject("links") {
                 links.forEach { (id, l) ->

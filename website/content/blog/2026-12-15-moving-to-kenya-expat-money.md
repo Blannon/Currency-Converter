@@ -8,6 +8,7 @@ cover: images/moving-to-kenya-expat-money.webp
 cover_alt: "Office and apartment towers in Westlands, Nairobi, with a palm tree in the foreground"
 cover_credit: "Tedd_ M"
 cover_credit_url: "https://unsplash.com/@tedmulei"
+example: "SEND 15000 GBP KES"
 ---
 
 Moving to Kenya for a job, a posting with an NGO, or to join a partner is exciting, and the money side is easier than most people expect. Kenya runs on two systems at once: banks for salaries, rent and large payments, and M-Pesa for almost everything else. Get both set up in your first few weeks and daily life gets much simpler.
