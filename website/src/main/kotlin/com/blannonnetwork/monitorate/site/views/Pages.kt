@@ -507,7 +507,7 @@ class Pages(
         }
     }
 
-    private fun FlowContent.finalCta(lang: String = I18n.DEFAULT) {
+    internal fun FlowContent.finalCta(lang: String = I18n.DEFAULT) {
         section("final") {
             div("wrap final-in") {
                 h2 { +I18n.t(lang, "final.h2") }
@@ -1115,7 +1115,7 @@ class Pages(
         }
     }
 
-    private fun FlowContent.faqBlock(list: List<Faq>) {
+    internal fun FlowContent.faqBlock(list: List<Faq>) {
         section("sec") {
             div("wrap faq-grid") {
                 div("sec-head") {
@@ -1230,7 +1230,7 @@ class Pages(
 
     // ---------- Structured data ----------
 
-    private fun ld(o: JsonObject) = Json.encodeToString(JsonObject.serializer(), o).replace("</", "<\\/")
+    internal fun ld(o: JsonObject) = Json.encodeToString(JsonObject.serializer(), o).replace("</", "<\\/")
 
     private fun appLd() = ld(
         buildJsonObject {
@@ -1275,7 +1275,7 @@ class Pages(
         },
     )
 
-    private fun crumbsLd(items: List<kotlin.Pair<String, String>>) = ld(
+    internal fun crumbsLd(items: List<kotlin.Pair<String, String>>) = ld(
         buildJsonObject {
             put("@context", "https://schema.org")
             put("@type", "BreadcrumbList")
@@ -1285,7 +1285,7 @@ class Pages(
         },
     )
 
-    private fun faqListLd(list: List<Faq>) = ld(
+    internal fun faqListLd(list: List<Faq>) = ld(
         buildJsonObject {
             put("@context", "https://schema.org")
             put("@type", "FAQPage")

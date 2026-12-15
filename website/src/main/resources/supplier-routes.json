@@ -1,0 +1,11 @@
+{
+  "checked": "2026-12-15",
+  "routes": [
+    {"id": "wise_business", "name": "Wise Business", "scenario": "SEND", "fixedFeeUsd": 0.5, "percentFee": 0.6, "note": "Estimate: fee varies by currency (about 0.4 to 1.5%). Not open to businesses in every country.", "partnerUrl": "https://wise.com/business/"},
+    {"id": "airwallex_business", "name": "Airwallex", "scenario": "SEND", "fxMarkupPercent": 0.6, "note": "Estimate: 0.5 to 1% above mid-market.", "availableIn": ["GB","US","CA","AU","NZ","SG","HK","JP","CH","NO","DE","FR","IT","ES","NL","BE","IE","PT","PL","SE","DK"], "partnerUrl": "https://www.airwallex.com"},
+    {"id": "payoneer_business", "name": "Payoneer (pay a supplier)", "scenario": "SEND", "fxMarkupPercent": 2.0, "note": "Estimate: free to another Payoneer account in the same currency; conversion costs up to about 2%.", "partnerUrl": "https://www.payoneer.com"},
+    {"id": "bank_wire_business", "name": "Bank wire (SWIFT)", "scenario": "SEND", "fixedFeeUsd": 35.0, "fxMarkupPercent": 2.5, "lastMileFeeUsd": 20.0, "note": "Estimate: sending fee, bank exchange spread, and intermediary fees you cover so the supplier gets the full amount."},
+    {"id": "card_marketplace", "name": "Card on a B2B marketplace", "scenario": "SEND", "percentFee": 2.95, "fxMarkupPercent": 3.0, "note": "Estimate: marketplace card processing fee (such as Alibaba.com) plus your card's foreign transaction fee."},
+    {"id": "paypal_business", "name": "PayPal", "scenario": "SEND", "fxMarkupPercent": 4.0, "note": "Estimate: free for the buyer in the same currency; PayPal's conversion adds about 3 to 4%. Many suppliers add their own PayPal fee to the price.", "partnerUrl": "https://www.paypal.com"}
+  ]
+}

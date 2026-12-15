@@ -290,3 +290,6 @@ content:
       - name: paypal
         label: PayPal link (PayPal has no referral rewards in most countries; usually leave empty)
         type: string
+      - name: airwallex
+        label: Airwallex referral link (shown on the importer calculator's supplier payments)
+        type: string

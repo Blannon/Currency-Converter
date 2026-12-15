@@ -1,0 +1,3710 @@
+{
+ "checked": "2026-12-15",
+ "categories": [
+  {
+   "id": "general",
+   "name": "Most other goods (typical rate)"
+  },
+  {
+   "id": "electronics_it",
+   "name": "Phones, laptops and tablets"
+  },
+  {
+   "id": "electronics",
+   "name": "Other electronics and appliances"
+  },
+  {
+   "id": "clothing",
+   "name": "Clothing and shoes"
+  },
+  {
+   "id": "machinery",
+   "name": "Machinery and spare parts"
+  },
+  {
+   "id": "cosmetics",
+   "name": "Cosmetics and personal care"
+  },
+  {
+   "id": "furniture",
+   "name": "Furniture and home goods"
+  },
+  {
+   "id": "toys",
+   "name": "Toys and sports gear"
+  }
+ ],
+ "groups": {
+  "EU": [
+   "AT",
+   "BE",
+   "BG",
+   "HR",
+   "CY",
+   "CZ",
+   "DK",
+   "EE",
+   "FI",
+   "FR",
+   "DE",
+   "GR",
+   "HU",
+   "IE",
+   "IT",
+   "LV",
+   "LT",
+   "LU",
+   "MT",
+   "NL",
+   "PL",
+   "PT",
+   "RO",
+   "SK",
+   "SI",
+   "ES",
+   "SE"
+  ],
+  "EAC": [
+   "KE",
+   "UG",
+   "TZ",
+   "RW",
+   "BI",
+   "SS",
+   "CD",
+   "SO"
+  ],
+  "COMESA": [
+   "KE",
+   "UG",
+   "RW",
+   "BI",
+   "CD",
+   "EG",
+   "ET",
+   "MW",
+   "ZM",
+   "ZW",
+   "MU",
+   "SD",
+   "MG",
+   "DJ",
+   "ER",
+   "SZ",
+   "KM",
+   "SC",
+   "LY",
+   "TN",
+   "SO"
+  ],
+  "ECOWAS": [
+   "NG",
+   "GH",
+   "SN",
+   "CI",
+   "ML",
+   "BF",
+   "NE",
+   "TG",
+   "BJ",
+   "GM",
+   "GN",
+   "GW",
+   "LR",
+   "SL",
+   "CV"
+  ],
+  "GCC": [
+   "AE",
+   "SA",
+   "QA",
+   "KW",
+   "BH",
+   "OM"
+  ],
+  "SACU": [
+   "ZA",
+   "BW",
+   "NA",
+   "LS",
+   "SZ"
+  ],
+  "ASEAN": [
+   "ID",
+   "MY",
+   "PH",
+   "SG",
+   "TH",
+   "VN",
+   "BN",
+   "KH",
+   "LA",
+   "MM"
+  ],
+  "USMCA": [
+   "US",
+   "CA",
+   "MX"
+  ],
+  "CPTPP": [
+   "AU",
+   "BN",
+   "CA",
+   "CL",
+   "JP",
+   "MY",
+   "MX",
+   "NZ",
+   "PE",
+   "SG",
+   "VN",
+   "GB"
+  ],
+  "RCEP": [
+   "AU",
+   "BN",
+   "KH",
+   "CN",
+   "ID",
+   "JP",
+   "KR",
+   "LA",
+   "MY",
+   "MM",
+   "NZ",
+   "PH",
+   "SG",
+   "TH",
+   "VN"
+  ],
+  "GAFTA": [
+   "AE",
+   "SA",
+   "QA",
+   "KW",
+   "BH",
+   "OM",
+   "EG",
+   "MA",
+   "TN",
+   "JO",
+   "LB",
+   "IQ",
+   "SD",
+   "LY",
+   "PS",
+   "SY",
+   "YE",
+   "DZ"
+  ],
+  "SAFTA": [
+   "IN",
+   "PK",
+   "BD",
+   "LK",
+   "NP",
+   "BT",
+   "MV",
+   "AF"
+  ]
+ },
+ "origins": [
+  {
+   "code": "CN",
+   "name": "China",
+   "currency": "USD"
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "currency": "USD"
+  },
+  {
+   "code": "AE",
+   "name": "United Arab Emirates",
+   "currency": "USD"
+  },
+  {
+   "code": "TR",
+   "name": "Turkey",
+   "currency": "USD"
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "currency": "USD"
+  },
+  {
+   "code": "TH",
+   "name": "Thailand",
+   "currency": "USD"
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "currency": "USD"
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia",
+   "currency": "USD"
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "currency": "USD"
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan",
+   "currency": "USD"
+  },
+  {
+   "code": "KR",
+   "name": "South Korea",
+   "currency": "USD"
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "currency": "JPY"
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan",
+   "currency": "USD"
+  },
+  {
+   "code": "HK",
+   "name": "Hong Kong",
+   "currency": "USD"
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "currency": "USD"
+  },
+  {
+   "code": "US",
+   "name": "United States",
+   "currency": "USD"
+  },
+  {
+   "code": "CA",
+   "name": "Canada",
+   "currency": "CAD"
+  },
+  {
+   "code": "MX",
+   "name": "Mexico",
+   "currency": "USD"
+  },
+  {
+   "code": "BR",
+   "name": "Brazil",
+   "currency": "USD"
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "currency": "GBP"
+  },
+  {
+   "code": "DE",
+   "name": "Germany",
+   "currency": "EUR"
+  },
+  {
+   "code": "IT",
+   "name": "Italy",
+   "currency": "EUR"
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "currency": "EUR"
+  },
+  {
+   "code": "ES",
+   "name": "Spain",
+   "currency": "EUR"
+  },
+  {
+   "code": "NL",
+   "name": "Netherlands",
+   "currency": "EUR"
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "currency": "EUR"
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland",
+   "currency": "CHF"
+  },
+  {
+   "code": "ZA",
+   "name": "South Africa",
+   "currency": "USD"
+  },
+  {
+   "code": "KE",
+   "name": "Kenya",
+   "currency": "USD"
+  },
+  {
+   "code": "EG",
+   "name": "Egypt",
+   "currency": "USD"
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria",
+   "currency": "USD"
+  },
+  {
+   "code": "SA",
+   "name": "Saudi Arabia",
+   "currency": "USD"
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "currency": "AUD"
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand",
+   "currency": "NZD"
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka",
+   "currency": "USD"
+  },
+  {
+   "code": "PH",
+   "name": "Philippines",
+   "currency": "USD"
+  },
+  {
+   "code": "UG",
+   "name": "Uganda",
+   "currency": "USD"
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania",
+   "currency": "USD"
+  }
+ ],
+ "countries": [
+  {
+   "code": "US",
+   "name": "United States",
+   "slug": "united-states",
+   "currency": "USD",
+   "valuation": "FOB",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 2.6,
+    "clothing": 16,
+    "machinery": 2.5,
+    "cosmetics": 2,
+    "furniture": 0,
+    "toys": 0,
+    "general": 3.4
+   },
+   "taxes": [],
+   "fees": [
+    {
+     "name": "Merchandise Processing Fee (MPF)",
+     "percent": 0.3464,
+     "base": "VALUE",
+     "min": 33.58,
+     "max": 651.5
+    },
+    {
+     "name": "Harbor Maintenance Fee (sea freight only)",
+     "percent": 0.125,
+     "base": "VALUE"
+    }
+   ],
+   "surcharges": [
+    {
+     "name": "Section 301 tariffs on Chinese goods plus the July 2026 duty (typical)",
+     "percent": 37.5,
+     "origins": [
+      "CN"
+     ],
+     "note": "Most Chinese goods pay 25% (some 7.5% or up to 100%) plus 12.5% since 24 July 2026."
+    },
+    {
+     "name": "Section 301 duty since July 2026 (estimate)",
+     "percent": 10,
+     "origins": [
+      "@EU",
+      "GB",
+      "IN",
+      "CA",
+      "MX"
+     ]
+    },
+    {
+     "name": "Section 301 duty since July 2026 (estimate)",
+     "percent": 12.5,
+     "origins": [
+      "*"
+     ]
+    }
+   ],
+   "preferences": [
+    {
+     "name": "USMCA",
+     "origins": [
+      "CA",
+      "MX"
+     ],
+     "note": "0% duty and no extra tariff for goods that meet USMCA rules of origin."
+    },
+    {
+     "name": "US free trade agreements",
+     "origins": [
+      "KR",
+      "AU",
+      "SG",
+      "CO",
+      "MA"
+     ],
+     "keepSurcharge": true,
+     "note": "Usually 0% duty with proof of origin; the July 2026 duty still applies."
+    }
+   ],
+   "notes": [
+    "US tariffs changed many times in 2025 and 2026. After the Supreme Court struck down the IEEPA tariffs (Feb 2026), new Section 301 duties took effect on 24 July 2026. Steel, aluminium, copper, cars and some other goods also pay Section 232 duties of 25 to 50%.",
+    "There's no federal VAT. Sales tax is charged when goods are sold, not at import.",
+    "Duty is charged on the price of the goods (FOB); shipping isn't included."
+   ],
+   "authority": {
+    "name": "U.S. Customs and Border Protection",
+    "url": "https://www.cbp.gov/trade"
+   },
+   "tariffUrl": "https://hts.usitc.gov/"
+  },
+  {
+   "code": "CA",
+   "name": "Canada",
+   "slug": "canada",
+   "currency": "CAD",
+   "valuation": "FOB",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 0,
+    "clothing": 18,
+    "machinery": 0,
+    "cosmetics": 6.5,
+    "furniture": 8,
+    "toys": 0,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "GST",
+     "percent": 5,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "CUSMA (USMCA)",
+     "origins": [
+      "US",
+      "MX"
+     ],
+     "note": "0% duty for goods that meet CUSMA rules of origin."
+    },
+    {
+     "name": "Canada free trade agreements",
+     "origins": [
+      "@EU",
+      "GB",
+      "JP",
+      "KR",
+      "AU",
+      "NZ",
+      "VN",
+      "MY",
+      "SG",
+      "CO",
+      "CH",
+      "NO"
+     ],
+     "note": "Usually 0% duty with proof of origin (CETA, CPTPP and others)."
+    }
+   ],
+   "notes": [
+    "GST is 5%. In HST provinces (Ontario 13%, the Atlantic provinces 14 to 15%) change the GST rate under 'Adjust rates'.",
+    "Canada adds surtaxes on some Chinese goods, such as 100% on electric vehicles and 25% on steel and aluminium."
+   ],
+   "authority": {
+    "name": "Canada Border Services Agency",
+    "url": "https://www.cbsa-asfc.gc.ca/import/menu-eng.html"
+   },
+   "tariffUrl": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/menu-eng.html",
+   "surcharges": []
+  },
+  {
+   "code": "MX",
+   "name": "Mexico",
+   "slug": "mexico",
+   "currency": "MXN",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 20,
+    "clothing": 35,
+    "machinery": 15,
+    "cosmetics": 15,
+    "furniture": 35,
+    "toys": 30,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "IVA",
+     "percent": 16,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Customs processing fee (DTA)",
+     "percent": 0.8,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "Mexico free trade agreements",
+     "origins": [
+      "US",
+      "CA",
+      "@EU",
+      "GB",
+      "JP",
+      "VN",
+      "MY",
+      "SG",
+      "AU",
+      "NZ",
+      "CO",
+      "CH",
+      "NO",
+      "KR"
+     ],
+     "note": "Usually 0% duty with a certificate of origin (USMCA, EU, CPTPP and others)."
+    }
+   ],
+   "notes": [
+    "Since January 2026 Mexico charges up to 50% on goods from countries without a trade deal, such as China, India, Thailand, Indonesia and Turkey. Rates here are for those countries.",
+    "Commercial importers must be on the Padrón de Importadores."
+   ],
+   "authority": {
+    "name": "ANAM (Mexican customs)",
+    "url": "https://www.anam.gob.mx/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "BR",
+   "name": "Brazil",
+   "slug": "brazil",
+   "currency": "BRL",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 16,
+    "electronics": 18,
+    "clothing": 35,
+    "machinery": 14,
+    "cosmetics": 18,
+    "furniture": 18,
+    "toys": 20,
+    "general": 16
+   },
+   "taxes": [
+    {
+     "name": "IPI (typical)",
+     "percent": 10,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "PIS and COFINS",
+     "percent": 11.75,
+     "base": "VALUE",
+     "recoverable": true
+    },
+    {
+     "name": "ICMS (state VAT, about 18% charged 'por dentro')",
+     "percent": 21.95,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Siscomex fee (approx.)",
+     "fixed": 185
+    }
+   ],
+   "preferences": [
+    {
+     "name": "Mercosur",
+     "origins": [
+      "AR",
+      "PY",
+      "UY"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Brazil stacks several taxes, and ICMS is calculated on a total that already includes itself, so the rate here is the 18% rate grossed up. ICMS ranges from 17 to 22% by state.",
+    "Most importers use a despachante aduaneiro (customs broker) and need RADAR registration."
+   ],
+   "authority": {
+    "name": "Receita Federal",
+    "url": "https://www.gov.br/receitafederal/pt-br"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "CO",
+   "name": "Colombia",
+   "slug": "colombia",
+   "currency": "COP",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 10,
+    "clothing": 15,
+    "machinery": 5,
+    "cosmetics": 10,
+    "furniture": 15,
+    "toys": 15,
+    "general": 10
+   },
+   "taxes": [
+    {
+     "name": "IVA",
+     "percent": 19,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "Colombia free trade agreements",
+     "origins": [
+      "US",
+      "@EU",
+      "MX",
+      "KR",
+      "GB",
+      "CA",
+      "CH"
+     ],
+     "note": "Usually 0% duty with a certificate of origin."
+    }
+   ],
+   "notes": [
+    "Some clothing and shoes also pay a specific duty per kilo or per pair on top of the percentage."
+   ],
+   "authority": {
+    "name": "DIAN",
+    "url": "https://www.dian.gov.co/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom",
+   "slug": "united-kingdom",
+   "currency": "GBP",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 2,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 0,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 20,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "UK trade agreements",
+     "origins": [
+      "@EU",
+      "JP",
+      "KR",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "TR",
+      "VN",
+      "SG",
+      "AU",
+      "NZ",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "MA",
+      "EG",
+      "CO",
+      "ZA"
+     ],
+     "note": "Usually 0% duty with proof of origin (the EU deal, CPTPP and others)."
+    },
+    {
+     "name": "UK Developing Countries Trading Scheme",
+     "origins": [
+      "BD",
+      "PK",
+      "NP",
+      "ET",
+      "UG",
+      "TZ",
+      "RW",
+      "SN",
+      "LK",
+      "PH",
+      "ID",
+      "IN",
+      "NG"
+     ],
+     "note": "Lower or 0% duty on many goods from developing countries."
+    }
+   ],
+   "notes": [
+    "Duty is waived on consignments worth £135 or less, but VAT still applies.",
+    "VAT-registered businesses can reclaim import VAT through postponed VAT accounting."
+   ],
+   "authority": {
+    "name": "HMRC",
+    "url": "https://www.gov.uk/import-goods-into-uk"
+   },
+   "tariffUrl": "https://www.trade-tariff.service.gov.uk/",
+   "surcharges": []
+  },
+  {
+   "code": "DE",
+   "name": "Germany",
+   "slug": "germany",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 19,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Germany's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "German customs (Zoll)",
+    "url": "https://www.zoll.de/EN/Home/home_node.html"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "FR",
+   "name": "France",
+   "slug": "france",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 20,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is France's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "French customs (douane)",
+    "url": "https://www.douane.gouv.fr/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "IT",
+   "name": "Italy",
+   "slug": "italy",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 22,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Italy's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "Agenzia delle Dogane",
+    "url": "https://www.adm.gov.it/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "ES",
+   "name": "Spain",
+   "slug": "spain",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 21,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Spain's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "Agencia Tributaria (Aduanas)",
+    "url": "https://sede.agenciatributaria.gob.es/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "NL",
+   "name": "Netherlands",
+   "slug": "netherlands",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 21,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Netherlands's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "Dutch Customs",
+    "url": "https://www.belastingdienst.nl/wps/wcm/connect/en/customs/customs"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "BE",
+   "name": "Belgium",
+   "slug": "belgium",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 21,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Belgium's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "EU TARIC database",
+    "url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "IE",
+   "name": "Ireland",
+   "slug": "ireland",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 23,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Ireland's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "Irish Revenue",
+    "url": "https://www.revenue.ie/en/customs/index.aspx"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "PT",
+   "name": "Portugal",
+   "slug": "portugal",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 23,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Portugal's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "EU TARIC database",
+    "url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "PL",
+   "name": "Poland",
+   "slug": "poland",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 23,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Poland's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "EU TARIC database",
+    "url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "SE",
+   "name": "Sweden",
+   "slug": "sweden",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 25,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Sweden's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "EU TARIC database",
+    "url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "DK",
+   "name": "Denmark",
+   "slug": "denmark",
+   "currency": "EUR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 25,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "EU single market",
+     "origins": [
+      "@EU"
+     ],
+     "internal": true,
+     "note": "Goods moving between EU countries don't go through customs. Business buyers usually account for VAT themselves (reverse charge)."
+    },
+    {
+     "name": "EU free trade agreements",
+     "origins": [
+      "GB",
+      "JP",
+      "KR",
+      "VN",
+      "CA",
+      "MX",
+      "CH",
+      "NO",
+      "SG",
+      "CO",
+      "MA",
+      "EG",
+      "ZA",
+      "KE",
+      "GH",
+      "CI",
+      "CM",
+      "NZ"
+     ],
+     "note": "Usually 0% duty with a valid statement or proof of origin."
+    },
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "TR"
+     ],
+     "auto": true,
+     "note": "Industrial goods in free circulation in Turkey enter without duty (A.TR certificate)."
+    }
+   ],
+   "notes": [
+    "Duty uses the EU's common tariff; VAT is Denmark's own rate. Parcels from outside the EU are no longer duty-free below €150."
+   ],
+   "authority": {
+    "name": "EU TARIC database",
+    "url": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "NO",
+   "name": "Norway",
+   "slug": "norway",
+   "currency": "NOK",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 0,
+    "clothing": 10.7,
+    "machinery": 0,
+    "cosmetics": 0,
+    "furniture": 0,
+    "toys": 0,
+    "general": 0
+   },
+   "taxes": [
+    {
+     "name": "Import VAT (MVA)",
+     "percent": 25,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "Norway trade agreements",
+     "origins": [
+      "@EU",
+      "GB",
+      "CH",
+      "CA",
+      "MX",
+      "SG",
+      "KR",
+      "CO",
+      "TR"
+     ],
+     "note": "Usually 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Norway charges no duty on most industrial goods. Clothing and many foods are the main exceptions."
+   ],
+   "authority": {
+    "name": "Norwegian Customs (Tolletaten)",
+    "url": "https://www.toll.no/en/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland",
+   "slug": "switzerland",
+   "currency": "CHF",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 0,
+    "clothing": 0,
+    "machinery": 0,
+    "cosmetics": 0,
+    "furniture": 0,
+    "toys": 0,
+    "general": 0
+   },
+   "taxes": [
+    {
+     "name": "Import VAT",
+     "percent": 8.1,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [],
+   "notes": [
+    "Switzerland abolished duty on industrial goods, including clothing, in January 2024. Food and farm products still pay duty."
+   ],
+   "authority": {
+    "name": "Federal Office for Customs and Border Security",
+    "url": "https://www.bazg.admin.ch/bazg/en/home.html"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "TR",
+   "name": "Turkey",
+   "slug": "turkey",
+   "currency": "TRY",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 3,
+    "clothing": 12,
+    "machinery": 2,
+    "cosmetics": 0,
+    "furniture": 2,
+    "toys": 4.7,
+    "general": 4
+   },
+   "taxes": [
+    {
+     "name": "KDV (import VAT)",
+     "percent": 20,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "surcharges": [
+    {
+     "name": "Additional customs duty (typical, non-FTA origins)",
+     "percent": 20,
+     "origins": [
+      "CN",
+      "IN",
+      "VN",
+      "TH",
+      "ID",
+      "BD",
+      "PK",
+      "US",
+      "JP",
+      "TW"
+     ],
+     "note": "Turkey adds extra duty of 0 to 50% on many goods from countries without a trade deal."
+    }
+   ],
+   "preferences": [
+    {
+     "name": "EU–Turkey customs union",
+     "origins": [
+      "@EU"
+     ],
+     "auto": true,
+     "note": "Industrial goods from the EU enter without duty (A.TR certificate)."
+    },
+    {
+     "name": "Turkey free trade agreements",
+     "origins": [
+      "GB",
+      "KR",
+      "MY",
+      "SG",
+      "MA",
+      "EG",
+      "AE",
+      "CH",
+      "NO"
+     ],
+     "note": "Usually 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Turkey uses the EU's tariff for industrial goods but adds 'additional customs duties' on goods from many other countries."
+   ],
+   "authority": {
+    "name": "Ministry of Trade (Customs)",
+    "url": "https://ticaret.gov.tr/"
+   }
+  },
+  {
+   "code": "AE",
+   "name": "United Arab Emirates",
+   "slug": "uae",
+   "currency": "AED",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 5,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "UAE trade agreements (CEPA)",
+     "origins": [
+      "IN",
+      "TR",
+      "ID",
+      "KR",
+      "GE",
+      "IL",
+      "KH",
+      "CR"
+     ],
+     "note": "Many goods enter at 0% with a certificate of origin."
+    },
+    {
+     "name": "Arab free trade area",
+     "origins": [
+      "@GAFTA"
+     ],
+     "note": "0% duty with an Arab certificate of origin."
+    }
+   ],
+   "notes": [
+    "Goods brought into a free zone and re-exported don't pay duty. Customs and port handling fees add a little more."
+   ],
+   "authority": {
+    "name": "UAE Federal Authority for Identity, Citizenship, Customs and Port Security",
+    "url": "https://icp.gov.ae/en/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "SA",
+   "name": "Saudi Arabia",
+   "slug": "saudi-arabia",
+   "currency": "SAR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 10,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 15,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 15,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "Arab free trade area",
+     "origins": [
+      "@GAFTA"
+     ],
+     "note": "0% duty with an Arab certificate of origin."
+    }
+   ],
+   "notes": [
+    "Many products need a SABER certificate of conformity before they ship."
+   ],
+   "authority": {
+    "name": "ZATCA",
+    "url": "https://zatca.gov.sa/en/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "QA",
+   "name": "Qatar",
+   "slug": "qatar",
+   "currency": "QAR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Qatar has no VAT yet."
+   ],
+   "authority": {
+    "name": "Qatar General Authority of Customs",
+    "url": "https://www.customs.gov.qa/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "KW",
+   "name": "Kuwait",
+   "slug": "kuwait",
+   "currency": "KWD",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Kuwait has no VAT yet."
+   ],
+   "authority": {
+    "name": "Kuwait General Administration of Customs",
+    "url": "https://www.customs.gov.kw/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "EG",
+   "name": "Egypt",
+   "slug": "egypt",
+   "currency": "EGP",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 10,
+    "electronics": 30,
+    "clothing": 40,
+    "machinery": 5,
+    "cosmetics": 40,
+    "furniture": 40,
+    "toys": 40,
+    "general": 30
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 14,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "Egypt trade agreements",
+     "origins": [
+      "@EU",
+      "GB",
+      "TR",
+      "@GAFTA"
+     ],
+     "note": "Usually 0% duty with proof of origin."
+    },
+    {
+     "name": "COMESA",
+     "origins": [
+      "@COMESA"
+     ],
+     "note": "0% duty with a COMESA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Shipments must be pre-registered on Nafeza (ACI) before they leave the supplier."
+   ],
+   "authority": {
+    "name": "Egyptian Customs Authority",
+    "url": "https://www.customs.gov.eg/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "KE",
+   "name": "Kenya",
+   "slug": "kenya",
+   "currency": "KES",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 25,
+    "clothing": 35,
+    "machinery": 10,
+    "cosmetics": 25,
+    "furniture": 35,
+    "toys": 25,
+    "general": 25
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 16,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Import Declaration Fee (IDF)",
+     "percent": 2.5,
+     "base": "VALUE"
+    },
+    {
+     "name": "Railway Development Levy (RDL)",
+     "percent": 2.0,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "East African Community",
+     "origins": [
+      "@EAC"
+     ],
+     "auto": true,
+     "note": "0% duty on goods made in the EAC, with a certificate of origin."
+    },
+    {
+     "name": "COMESA",
+     "origins": [
+      "@COMESA"
+     ],
+     "note": "0% duty with a COMESA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Rates follow the EAC Common External Tariff: 0% for raw materials and capital goods, 10% for inputs, 25% for finished goods and 35% for sensitive goods like clothing and furniture.",
+    "Some goods also pay excise duty. Most imports need a KEBS certificate of conformity (PVoC)."
+   ],
+   "authority": {
+    "name": "Kenya Revenue Authority",
+    "url": "https://www.kra.go.ke/business/companies-partnerships/companies-partnerships-pin-taxes/customs"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "UG",
+   "name": "Uganda",
+   "slug": "uganda",
+   "currency": "UGX",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 25,
+    "clothing": 35,
+    "machinery": 10,
+    "cosmetics": 25,
+    "furniture": 35,
+    "toys": 25,
+    "general": 25
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 18,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Withholding tax (creditable)",
+     "percent": 6,
+     "base": "VALUE",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Infrastructure levy",
+     "percent": 1.5,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "East African Community",
+     "origins": [
+      "@EAC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "COMESA",
+     "origins": [
+      "@COMESA"
+     ],
+     "note": "0% duty with a COMESA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Rates follow the EAC Common External Tariff. Used goods may pay an extra environmental levy."
+   ],
+   "authority": {
+    "name": "Uganda Revenue Authority",
+    "url": "https://ura.go.ug/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania",
+   "slug": "tanzania",
+   "currency": "TZS",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 25,
+    "clothing": 35,
+    "machinery": 10,
+    "cosmetics": 25,
+    "furniture": 35,
+    "toys": 25,
+    "general": 25
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 18,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Railway Development Levy",
+     "percent": 1.5,
+     "base": "VALUE"
+    },
+    {
+     "name": "Customs Processing Fee",
+     "percent": 0.6,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "East African Community",
+     "origins": [
+      "@EAC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "SADC",
+     "origins": [
+      "ZA",
+      "BW",
+      "NA",
+      "LS",
+      "SZ",
+      "MZ",
+      "MW",
+      "ZM",
+      "ZW",
+      "MU",
+      "MG",
+      "AO",
+      "SC",
+      "KM",
+      "CD"
+     ],
+     "note": "Lower or 0% duty with a SADC certificate of origin."
+    }
+   ],
+   "notes": [
+    "Rates follow the EAC Common External Tariff."
+   ],
+   "authority": {
+    "name": "Tanzania Revenue Authority",
+    "url": "https://www.tra.go.tz/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "RW",
+   "name": "Rwanda",
+   "slug": "rwanda",
+   "currency": "RWF",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 25,
+    "clothing": 35,
+    "machinery": 10,
+    "cosmetics": 25,
+    "furniture": 35,
+    "toys": 25,
+    "general": 25
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 18,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Withholding tax (creditable)",
+     "percent": 5,
+     "base": "VALUE",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Infrastructure Development Levy",
+     "percent": 1.5,
+     "base": "VALUE"
+    },
+    {
+     "name": "Quality inspection fee",
+     "percent": 0.2,
+     "base": "VALUE"
+    },
+    {
+     "name": "African Union levy",
+     "percent": 0.2,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "East African Community",
+     "origins": [
+      "@EAC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "COMESA",
+     "origins": [
+      "@COMESA"
+     ],
+     "note": "0% duty with a COMESA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Rates follow the EAC Common External Tariff."
+   ],
+   "authority": {
+    "name": "Rwanda Revenue Authority",
+    "url": "https://www.rra.gov.rw/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "ET",
+   "name": "Ethiopia",
+   "slug": "ethiopia",
+   "currency": "ETB",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 20,
+    "clothing": 35,
+    "machinery": 5,
+    "cosmetics": 30,
+    "furniture": 35,
+    "toys": 30,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "Surtax",
+     "percent": 10,
+     "base": "LANDED",
+     "recoverable": false
+    },
+    {
+     "name": "VAT",
+     "percent": 15,
+     "base": "LANDED",
+     "recoverable": true
+    },
+    {
+     "name": "Withholding tax (creditable)",
+     "percent": 3,
+     "base": "VALUE",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "COMESA",
+     "origins": [
+      "@COMESA"
+     ],
+     "note": "Reduced duty with a COMESA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Many goods also pay excise tax. Importers need a bank permit and foreign currency from their bank, which can take time."
+   ],
+   "authority": {
+    "name": "Ethiopian Customs Commission",
+    "url": "https://www.ecc.gov.et/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria",
+   "slug": "nigeria",
+   "currency": "NGN",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 10,
+    "electronics": 20,
+    "clothing": 35,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 35,
+    "toys": 20,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 7.5,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Customs surcharge (7% of duty)",
+     "percent": 7,
+     "base": "DUTY"
+    },
+    {
+     "name": "ECOWAS trade levy (ETLS)",
+     "percent": 0.5,
+     "base": "VALUE"
+    },
+    {
+     "name": "Comprehensive Import Supervision Scheme (CISS)",
+     "percent": 1,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "ECOWAS",
+     "origins": [
+      "@ECOWAS"
+     ],
+     "auto": true,
+     "note": "0% duty on goods made in ECOWAS, under the ETLS scheme."
+    }
+   ],
+   "notes": [
+    "Nigeria bans imports of some goods, including furniture and many textiles. Check the import prohibition list first.",
+    "Importers file a Form M through their bank before shipping."
+   ],
+   "authority": {
+    "name": "Nigeria Customs Service",
+    "url": "https://customs.gov.ng/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "GH",
+   "name": "Ghana",
+   "slug": "ghana",
+   "currency": "GHS",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 10,
+    "electronics": 20,
+    "clothing": 35,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 35,
+    "toys": 20,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "VAT, NHIL and GETFund levy",
+     "percent": 20,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "ECOWAS levy",
+     "percent": 0.5,
+     "base": "VALUE"
+    },
+    {
+     "name": "African Union levy",
+     "percent": 0.2,
+     "base": "VALUE"
+    },
+    {
+     "name": "EXIM levy",
+     "percent": 0.75,
+     "base": "VALUE"
+    },
+    {
+     "name": "Special import levy",
+     "percent": 2,
+     "base": "VALUE"
+    },
+    {
+     "name": "Network (ICUMS) charge",
+     "percent": 0.4,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "ECOWAS",
+     "origins": [
+      "@ECOWAS"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Ghana's VAT of 15% plus the 2.5% NHIL and 2.5% GETFund levies are shown together."
+   ],
+   "authority": {
+    "name": "Ghana Revenue Authority (Customs)",
+    "url": "https://gra.gov.gh/customs/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "SN",
+   "name": "Senegal",
+   "slug": "senegal",
+   "currency": "XOF",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 20,
+    "clothing": 35,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 35,
+    "toys": 20,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "TVA",
+     "percent": 18,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Statistical fee (RS)",
+     "percent": 1,
+     "base": "VALUE"
+    },
+    {
+     "name": "WAEMU solidarity levy (PCS)",
+     "percent": 0.8,
+     "base": "VALUE"
+    },
+    {
+     "name": "ECOWAS levy (PC)",
+     "percent": 0.5,
+     "base": "VALUE"
+    },
+    {
+     "name": "COSEC levy",
+     "percent": 0.4,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "ECOWAS",
+     "origins": [
+      "@ECOWAS"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Rates follow the ECOWAS Common External Tariff."
+   ],
+   "authority": {
+    "name": "Senegal Customs (Douanes)",
+    "url": "https://www.douanes.sn/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "CI",
+   "name": "Côte d'Ivoire",
+   "slug": "cote-divoire",
+   "currency": "XOF",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 20,
+    "clothing": 35,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 35,
+    "toys": 20,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "TVA",
+     "percent": 18,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Statistical fee (RS)",
+     "percent": 1,
+     "base": "VALUE"
+    },
+    {
+     "name": "WAEMU solidarity levy (PCS)",
+     "percent": 0.8,
+     "base": "VALUE"
+    },
+    {
+     "name": "ECOWAS levy (PC)",
+     "percent": 0.5,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "ECOWAS",
+     "origins": [
+      "@ECOWAS"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Rates follow the ECOWAS Common External Tariff."
+   ],
+   "authority": {
+    "name": "Direction Générale des Douanes",
+    "url": "https://www.douanes.ci/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "CM",
+   "name": "Cameroon",
+   "slug": "cameroon",
+   "currency": "XAF",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 10,
+    "electronics": 20,
+    "clothing": 30,
+    "machinery": 10,
+    "cosmetics": 30,
+    "furniture": 30,
+    "toys": 30,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "TVA",
+     "percent": 19.25,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "CEMAC integration tax",
+     "percent": 1,
+     "base": "VALUE"
+    },
+    {
+     "name": "Other levies (approx.)",
+     "percent": 1.45,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "CEMAC customs union",
+     "origins": [
+      "GA",
+      "CG",
+      "TD",
+      "CF",
+      "GQ"
+     ],
+     "auto": true
+    }
+   ],
+   "notes": [
+    "Rates follow the CEMAC Common External Tariff."
+   ],
+   "authority": {
+    "name": "Cameroon Customs (Douanes)",
+    "url": "https://www.douanes.cm/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "ZA",
+   "name": "South Africa",
+   "slug": "south-africa",
+   "currency": "ZAR",
+   "valuation": "FOB",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 15,
+    "clothing": 45,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 20,
+    "toys": 20,
+    "general": 15
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 15,
+     "base": "DUTY_PAID",
+     "recoverable": true,
+     "upliftPercent": 10
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "SACU",
+     "origins": [
+      "@SACU"
+     ],
+     "internal": true,
+     "note": "No duty between Southern African Customs Union members."
+    },
+    {
+     "name": "South Africa trade agreements",
+     "origins": [
+      "@EU",
+      "GB",
+      "MZ",
+      "MW",
+      "ZM",
+      "ZW",
+      "TZ",
+      "MU",
+      "AO"
+     ],
+     "note": "Lower or 0% duty with proof of origin (EU and UK deals, SADC)."
+    }
+   ],
+   "notes": [
+    "VAT is charged on the customs value plus 10%, plus duty: that's why it looks higher than 15%.",
+    "Duty is charged on the price of the goods (FOB); shipping isn't included."
+   ],
+   "authority": {
+    "name": "South African Revenue Service",
+    "url": "https://www.sars.gov.za/customs-and-excise/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "MA",
+   "name": "Morocco",
+   "slug": "morocco",
+   "currency": "MAD",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 2.5,
+    "electronics": 17.5,
+    "clothing": 40,
+    "machinery": 2.5,
+    "cosmetics": 17.5,
+    "furniture": 40,
+    "toys": 30,
+    "general": 17.5
+   },
+   "taxes": [
+    {
+     "name": "TVA",
+     "percent": 20,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Parafiscal import tax",
+     "percent": 0.25,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "Morocco trade agreements",
+     "origins": [
+      "@EU",
+      "US",
+      "GB",
+      "TR",
+      "AE",
+      "EG",
+      "TN",
+      "JO"
+     ],
+     "note": "Usually 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Morocco's top duty rate is 40%, mostly on consumer goods like clothing."
+   ],
+   "authority": {
+    "name": "Administration des Douanes",
+    "url": "https://www.douane.gov.ma/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "IN",
+   "name": "India",
+   "slug": "india",
+   "currency": "INR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 15,
+    "electronics": 20,
+    "clothing": 20,
+    "machinery": 7.5,
+    "cosmetics": 20,
+    "furniture": 25,
+    "toys": 70,
+    "general": 10
+   },
+   "taxes": [
+    {
+     "name": "IGST",
+     "percent": 18,
+     "base": "DUTY_PAID",
+     "recoverable": true,
+     "byCategory": {
+      "clothing": 5,
+      "toys": 5
+     }
+    }
+   ],
+   "fees": [
+    {
+     "name": "Social Welfare Surcharge (10% of duty)",
+     "percent": 10,
+     "base": "DUTY"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "India trade agreements",
+     "origins": [
+      "AE",
+      "AU",
+      "JP",
+      "KR",
+      "@ASEAN",
+      "LK",
+      "NP",
+      "BT",
+      "CH",
+      "NO"
+     ],
+     "note": "Lower or 0% duty on many goods with a certificate of origin."
+    },
+    {
+     "name": "SAFTA",
+     "origins": [
+      "@SAFTA"
+     ],
+     "note": "Lower duty with a SAFTA certificate of origin."
+    }
+   ],
+   "notes": [
+    "IGST is 18% for most goods and 5% for basics; it's charged on the value plus duty. Registered businesses can claim it back as input tax credit.",
+    "Importers need an IEC (Importer Exporter Code). Many electronics need BIS registration."
+   ],
+   "authority": {
+    "name": "CBIC (Indian Customs)",
+    "url": "https://www.cbic.gov.in/"
+   },
+   "tariffUrl": "https://www.icegate.gov.in/",
+   "surcharges": []
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan",
+   "slug": "pakistan",
+   "currency": "PKR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 11,
+    "electronics": 20,
+    "clothing": 20,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 20,
+    "toys": 20,
+    "general": 20
+   },
+   "taxes": [
+    {
+     "name": "Sales tax",
+     "percent": 18,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Additional sales tax (commercial importers)",
+     "percent": 3,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Income tax withholding (typical)",
+     "percent": 6,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Additional customs duty (typical)",
+     "percent": 4,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "Pakistan–China FTA",
+     "origins": [
+      "CN"
+     ],
+     "note": "Lower duty on many goods with a certificate of origin."
+    },
+    {
+     "name": "SAFTA",
+     "origins": [
+      "@SAFTA"
+     ],
+     "note": "Lower duty with a SAFTA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Many goods also pay regulatory duty, which can be high on consumer goods."
+   ],
+   "authority": {
+    "name": "Federal Board of Revenue (Customs)",
+    "url": "https://www.fbr.gov.pk/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh",
+   "slug": "bangladesh",
+   "currency": "BDT",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 10,
+    "electronics": 25,
+    "clothing": 25,
+    "machinery": 5,
+    "cosmetics": 25,
+    "furniture": 25,
+    "toys": 25,
+    "general": 25
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 15,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Advance tax (AT)",
+     "percent": 5,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Advance income tax (AIT)",
+     "percent": 5,
+     "base": "VALUE",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Regulatory duty (typical)",
+     "percent": 3,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "SAFTA",
+     "origins": [
+      "@SAFTA"
+     ],
+     "note": "Lower duty with a SAFTA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Many consumer goods also pay supplementary duty, from 10% to over 100%."
+   ],
+   "authority": {
+    "name": "National Board of Revenue",
+    "url": "https://nbr.gov.bd/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka",
+   "slug": "sri-lanka",
+   "currency": "LKR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 15,
+    "clothing": 15,
+    "machinery": 0,
+    "cosmetics": 15,
+    "furniture": 15,
+    "toys": 15,
+    "general": 15
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 18,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Social Security Contribution Levy (approx.)",
+     "percent": 2.5,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "Sri Lanka trade agreements",
+     "origins": [
+      "IN",
+      "PK",
+      "SG"
+     ],
+     "note": "Lower duty with a certificate of origin."
+    },
+    {
+     "name": "SAFTA",
+     "origins": [
+      "@SAFTA"
+     ],
+     "note": "Lower duty with a SAFTA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Many goods also pay CESS and excise, so check the tariff for your item."
+   ],
+   "authority": {
+    "name": "Sri Lanka Customs",
+    "url": "https://www.customs.gov.lk/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "NP",
+   "name": "Nepal",
+   "slug": "nepal",
+   "currency": "NPR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 5,
+    "electronics": 15,
+    "clothing": 20,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 20,
+    "toys": 15,
+    "general": 15
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 13,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Customs service charge (approx.)",
+     "percent": 0.5,
+     "base": "VALUE"
+    }
+   ],
+   "preferences": [
+    {
+     "name": "India–Nepal trade treaty",
+     "origins": [
+      "IN"
+     ],
+     "note": "Many Indian-made goods pay lower duty."
+    },
+    {
+     "name": "SAFTA",
+     "origins": [
+      "@SAFTA"
+     ],
+     "note": "Lower duty with a SAFTA certificate of origin."
+    }
+   ],
+   "notes": [
+    "Some goods also pay excise and an agricultural reform fee."
+   ],
+   "authority": {
+    "name": "Department of Customs",
+    "url": "https://www.customs.gov.np/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "PH",
+   "name": "Philippines",
+   "slug": "philippines",
+   "currency": "PHP",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 10,
+    "clothing": 15,
+    "machinery": 3,
+    "cosmetics": 10,
+    "furniture": 15,
+    "toys": 10,
+    "general": 7
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 12,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Import processing and documentary stamp fees (approx.)",
+     "fixed": 1500
+    }
+   ],
+   "preferences": [
+    {
+     "name": "ASEAN and ASEAN–China deals",
+     "origins": [
+      "@ASEAN",
+      "CN"
+     ],
+     "note": "0% duty on most goods with a Form E (China) or Form D (ASEAN)."
+    },
+    {
+     "name": "RCEP and other deals",
+     "origins": [
+      "JP",
+      "KR",
+      "AU",
+      "NZ"
+     ],
+     "note": "Lower or 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Brokerage and arrastre (port) charges are extra."
+   ],
+   "authority": {
+    "name": "Bureau of Customs",
+    "url": "https://customs.gov.ph/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia",
+   "slug": "indonesia",
+   "currency": "IDR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 10,
+    "clothing": 25,
+    "machinery": 5,
+    "cosmetics": 15,
+    "furniture": 25,
+    "toys": 10,
+    "general": 10
+   },
+   "taxes": [
+    {
+     "name": "VAT (PPN, effective rate)",
+     "percent": 11,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    },
+    {
+     "name": "Income tax (PPh 22, with an API licence)",
+     "percent": 2.5,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "ASEAN and ASEAN–China deals",
+     "origins": [
+      "@ASEAN",
+      "CN"
+     ],
+     "note": "0% duty on most goods with a Form E (China) or Form D (ASEAN)."
+    },
+    {
+     "name": "RCEP and other deals",
+     "origins": [
+      "JP",
+      "KR",
+      "AU",
+      "NZ",
+      "AE"
+     ],
+     "note": "Lower or 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Without an importer licence (API), PPh 22 rises to 7.5%. Some goods need import approvals and SNI certification."
+   ],
+   "authority": {
+    "name": "Directorate General of Customs and Excise",
+    "url": "https://www.beacukai.go.id/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia",
+   "slug": "malaysia",
+   "currency": "MYR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 5,
+    "clothing": 0,
+    "machinery": 0,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 0,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "Sales tax",
+     "percent": 10,
+     "base": "DUTY_PAID",
+     "recoverable": false
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "ASEAN and ASEAN–China deals",
+     "origins": [
+      "@ASEAN",
+      "CN"
+     ],
+     "note": "0% duty on most goods with a Form E or Form D."
+    },
+    {
+     "name": "RCEP, CPTPP and other deals",
+     "origins": [
+      "JP",
+      "KR",
+      "AU",
+      "NZ",
+      "IN",
+      "PK",
+      "TR",
+      "CA",
+      "MX",
+      "GB"
+     ],
+     "note": "Lower or 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Sales tax is 10% on most goods and 5% on some; a few essentials are exempt."
+   ],
+   "authority": {
+    "name": "Royal Malaysian Customs",
+    "url": "https://www.customs.gov.my/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "TH",
+   "name": "Thailand",
+   "slug": "thailand",
+   "currency": "THB",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 10,
+    "clothing": 30,
+    "machinery": 5,
+    "cosmetics": 20,
+    "furniture": 20,
+    "toys": 10,
+    "general": 10
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 7,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "ASEAN and ASEAN–China deals",
+     "origins": [
+      "@ASEAN",
+      "CN"
+     ],
+     "note": "0% duty on most goods with a Form E or Form D."
+    },
+    {
+     "name": "RCEP and other deals",
+     "origins": [
+      "JP",
+      "KR",
+      "AU",
+      "NZ",
+      "IN"
+     ],
+     "note": "Lower or 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Some goods also pay excise tax."
+   ],
+   "authority": {
+    "name": "Thai Customs",
+    "url": "https://www.customs.go.th/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam",
+   "slug": "vietnam",
+   "currency": "VND",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 15,
+    "clothing": 20,
+    "machinery": 5,
+    "cosmetics": 15,
+    "furniture": 25,
+    "toys": 20,
+    "general": 10
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 10,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "ASEAN and ASEAN–China deals",
+     "origins": [
+      "@ASEAN",
+      "CN"
+     ],
+     "note": "0% duty on most goods with a Form E or Form D."
+    },
+    {
+     "name": "Vietnam trade agreements",
+     "origins": [
+      "@EU",
+      "GB",
+      "JP",
+      "KR",
+      "AU",
+      "NZ",
+      "CA",
+      "MX",
+      "IN"
+     ],
+     "note": "Lower or 0% duty with proof of origin (EVFTA, CPTPP, RCEP and others)."
+    }
+   ],
+   "notes": [
+    "Vietnam cut VAT to 8% on many goods through 2026. Change the rate under 'Adjust rates' if yours qualifies."
+   ],
+   "authority": {
+    "name": "Vietnam Customs",
+    "url": "https://www.customs.gov.vn/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "SG",
+   "name": "Singapore",
+   "slug": "singapore",
+   "currency": "SGD",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 0,
+    "clothing": 0,
+    "machinery": 0,
+    "cosmetics": 0,
+    "furniture": 0,
+    "toys": 0,
+    "general": 0
+   },
+   "taxes": [
+    {
+     "name": "GST",
+     "percent": 9,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [],
+   "notes": [
+    "Singapore charges duty only on alcohol, tobacco, motor vehicles and petroleum."
+   ],
+   "authority": {
+    "name": "Singapore Customs",
+    "url": "https://www.customs.gov.sg/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "HK",
+   "name": "Hong Kong",
+   "slug": "hong-kong",
+   "currency": "HKD",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 0,
+    "clothing": 0,
+    "machinery": 0,
+    "cosmetics": 0,
+    "furniture": 0,
+    "toys": 0,
+    "general": 0
+   },
+   "taxes": [],
+   "fees": [],
+   "preferences": [],
+   "notes": [
+    "Hong Kong is a free port: no duty and no VAT, except on alcohol, tobacco, hydrocarbon oil and methyl alcohol. A small import declaration charge applies."
+   ],
+   "authority": {
+    "name": "Hong Kong Customs and Excise",
+    "url": "https://www.customs.gov.hk/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "JP",
+   "name": "Japan",
+   "slug": "japan",
+   "currency": "JPY",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 0,
+    "clothing": 9,
+    "machinery": 0,
+    "cosmetics": 0,
+    "furniture": 0,
+    "toys": 0,
+    "general": 3
+   },
+   "taxes": [
+    {
+     "name": "Consumption tax",
+     "percent": 10,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "Japan trade agreements",
+     "origins": [
+      "@EU",
+      "GB",
+      "@ASEAN",
+      "AU",
+      "NZ",
+      "CA",
+      "MX",
+      "CH",
+      "IN",
+      "CN",
+      "KR"
+     ],
+     "note": "Lower or 0% duty with proof of origin (EU deal, CPTPP, RCEP and others)."
+    }
+   ],
+   "notes": [
+    "Leather goods, shoes and some foods carry much higher duties."
+   ],
+   "authority": {
+    "name": "Japan Customs",
+    "url": "https://www.customs.go.jp/english/"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "KR",
+   "name": "South Korea",
+   "slug": "south-korea",
+   "currency": "KRW",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 8,
+    "clothing": 13,
+    "machinery": 8,
+    "cosmetics": 8,
+    "furniture": 8,
+    "toys": 8,
+    "general": 8
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 10,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "Korea trade agreements",
+     "origins": [
+      "US",
+      "@EU",
+      "GB",
+      "CN",
+      "@ASEAN",
+      "AU",
+      "NZ",
+      "CA",
+      "IN",
+      "TR",
+      "CO"
+     ],
+     "note": "Lower or 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Korea's standard duty is 8%; farm products can pay far more."
+   ],
+   "authority": {
+    "name": "Korea Customs Service",
+    "url": "https://www.customs.go.kr/english/main.do"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "AU",
+   "name": "Australia",
+   "slug": "australia",
+   "currency": "AUD",
+   "valuation": "FOB",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 0,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "GST",
+     "percent": 10,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Import processing charge (sea, approx.)",
+     "fixed": 97.4
+    }
+   ],
+   "preferences": [
+    {
+     "name": "Australia trade agreements",
+     "origins": [
+      "US",
+      "CN",
+      "JP",
+      "KR",
+      "NZ",
+      "SG",
+      "MY",
+      "TH",
+      "ID",
+      "VN",
+      "PH",
+      "GB",
+      "IN",
+      "AE",
+      "CA",
+      "MX"
+     ],
+     "note": "Usually 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Consignments over AUD 1,000 go through formal customs entry. Below that, GST is usually collected by the seller.",
+    "Duty is charged on the price of the goods (FOB); GST is charged on the goods, duty, shipping and insurance."
+   ],
+   "authority": {
+    "name": "Australian Border Force",
+    "url": "https://www.abf.gov.au/importing-exporting-and-manufacturing/importing"
+   },
+   "surcharges": []
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand",
+   "slug": "new-zealand",
+   "currency": "NZD",
+   "valuation": "FOB",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 5,
+    "clothing": 10,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 0,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "GST",
+     "percent": 15,
+     "base": "LANDED",
+     "recoverable": true
+    }
+   ],
+   "fees": [
+    {
+     "name": "Import entry and biosecurity levies (approx.)",
+     "fixed": 56
+    }
+   ],
+   "preferences": [
+    {
+     "name": "New Zealand trade agreements",
+     "origins": [
+      "AU",
+      "CN",
+      "@ASEAN",
+      "JP",
+      "KR",
+      "GB",
+      "@EU",
+      "CA",
+      "MX",
+      "IN"
+     ],
+     "note": "Usually 0% duty with proof of origin."
+    }
+   ],
+   "notes": [
+    "Goods worth over NZD 1,000 need a formal import entry."
+   ],
+   "authority": {
+    "name": "New Zealand Customs Service",
+    "url": "https://www.customs.govt.nz/business/import/"
+   },
+   "surcharges": []
+  }
+ ]
+}

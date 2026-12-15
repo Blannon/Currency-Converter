@@ -2,9 +2,11 @@ package com.blannonnetwork.monitorate.site.web
 
 import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.blog.Blog
+import com.blannonnetwork.monitorate.site.content.ImportCosts
 import com.blannonnetwork.monitorate.site.content.Markets
 import com.blannonnetwork.monitorate.site.content.Partners
 import com.blannonnetwork.monitorate.site.rates.RateService
+import com.blannonnetwork.monitorate.site.views.ImportPages
 import com.blannonnetwork.monitorate.site.views.Layout
 import com.blannonnetwork.monitorate.site.views.Pages
 import org.springframework.http.HttpStatus
@@ -19,11 +21,13 @@ import java.time.ZoneOffset
 
 @RestController
 class SiteController(private val site: SiteProperties, rates: RateService, private val blog: Blog, partners: Partners) {
-    val pages = Pages(site, Layout(site, Layout.minifiedCss("/site.css")), rates::rates, partners::links)
+    private val layout = Layout(site, Layout.minifiedCss("/site.css"))
+    val pages = Pages(site, layout, rates::rates, partners::links)
+    val importPages = ImportPages(site, layout, rates::rates, partners::links, pages)
 
     /** Every public page, in sitemap order. The exporter starts from these and follows links. */
     fun publicPaths(): List<String> =
-        listOf("", "currencies/") + Markets.all.flatMap { m ->
+        listOf("", "currencies/", ImportPages.PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
             listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
         } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
             "privacy.html"
@@ -44,6 +48,13 @@ class SiteController(private val site: SiteProperties, rates: RateService, priva
         return if (m != null && amount in Markets.amounts(m.from)) html(pages.amount(m, amount))
         else html(pages.notFound(), HttpStatus.NOT_FOUND)
     }
+
+    @GetMapping("/import-cost-calculator/")
+    fun importCalculator() = html(importPages.calculatorPage(blog.posts()))
+
+    @GetMapping("/import-duty/{slug:[a-z-]+}/")
+    fun importCountry(@PathVariable slug: String): ResponseEntity<String> =
+        ImportCosts.bySlug(slug)?.let { html(importPages.countryPage(it, blog.posts())) } ?: html(pages.notFound(), HttpStatus.NOT_FOUND)
 
     @GetMapping("/currencies/")
     fun currencies() = html(pages.currencies())

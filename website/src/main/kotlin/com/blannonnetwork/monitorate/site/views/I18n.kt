@@ -51,6 +51,7 @@ object I18n {
         "nav.truecost" to s("True cost", "Costo real", "Coût réel", "Custo real", "التكلفة الحقيقية"),
         "nav.features" to s("Features", "Funciones", "Fonctions", "Recursos", "المزايا"),
         "nav.pro" to s("Pro", "Pro", "Pro", "Pro", "Pro"),
+        "nav.import" to s("Import costs", "Importaciones", "Importations", "Importações", "تكاليف الاستيراد"),
         "nav.blog" to s("Blog", "Blog", "Blog", "Blog", "المدونة"),
         "nav.faq" to s("FAQ", "Preguntas", "FAQ", "Perguntas", "الأسئلة"),
         "app.get" to s("Get the app", "Descargar la app", "Obtenir l'app", "Baixar o app", "حمّل التطبيق"),
