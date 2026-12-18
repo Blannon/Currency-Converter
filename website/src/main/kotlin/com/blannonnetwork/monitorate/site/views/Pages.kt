@@ -278,7 +278,7 @@ class Pages(
             div("ticker-track") {
                 repeat(2) {
                     codes.forEach { c -> span { +c } ; span("tk-dot") { +"•" } }
-                    span { +"160+ currencies in the app" }
+                    span { +"${Currencies.all.size} currencies on this site, 160+ in the app" }
                     span("tk-dot") { +"•" }
                 }
             }
@@ -450,7 +450,7 @@ class Pages(
                         h3 { +"Free" }
                         p("price") { strong { +"$0" } }
                         ul("ticks") {
-                            li { raw(Icons.check); +"Converter, offline, 160+ currencies" }
+                            li { raw(Icons.check); +"Offline converter: 160+ currencies in the app, ${Currencies.all.size} on this site" }
                             li { raw(Icons.check); +"True cost, card and board checks" }
                             li { raw(Icons.check); +"Widget and favourites" }
                             li { raw(Icons.check); +"${Pro.FREE_ALERTS} rate alerts" }
