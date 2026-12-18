@@ -34,7 +34,11 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // The suite renders every page (3,000+) in one JVM; Gradle's default 512 MB test heap runs out.
+    maxHeapSize = "1g"
+}
 
 /** Renders every page to static files in build/site, ready for GitHub Pages. */
 val exportSite by tasks.registering(JavaExec::class) {
