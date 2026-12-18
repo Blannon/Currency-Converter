@@ -35,6 +35,8 @@ data class RouteResult(
     val received: Double,
     val lostPercent: Double,
     val name: String = route.name,
+    /** The fixed fee in the sender's currency when it is most of the loss, else 0. */
+    val fixedFee: Double = 0.0,
 ) {
     /** The fees eat the whole amount, so nothing arrives. */
     val feeOverAmount: Boolean get() = received <= 0.0
@@ -62,7 +64,9 @@ object RouteBook {
                 val afterFees = (amount - route.fixedFeeUsd * usdToFrom) * (1 - route.percentFee / 100)
                 val converted = afterFees * rate * (1 - route.fxMarkupPercent / 100)
                 val received = (converted - route.lastMileFeeUsd * usdToTo).coerceAtLeast(0.0)
-                RouteResult(route, received, (ideal - received) / ideal * 100, route.nameFor(to))
+                val fixed = route.fixedFeeUsd * usdToFrom
+                val fixedShown = if (fixed > 0 && fixed * rate > (ideal - received) / 2) fixed else 0.0
+                RouteResult(route, received, (ideal - received) / ideal * 100, route.nameFor(to), fixedShown)
             }.sortedByDescending { it.received }
     }
 }

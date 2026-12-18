@@ -341,7 +341,7 @@ class Pages(
             id = "card-check"
             div("wrap card-grid") {
                 div("sec-head") {
-                    p("eyebrow eyebrow-dark") { +"Card machine check" }
+                    p("eyebrow") { +"Card machine check" }
                     h2 { +"The card machine is asking you a trick question." }
                     p("lead") {
                         +("\"Pay in your own currency?\" sounds helpful. It usually costs 3 to 8% more. Type both prices " +

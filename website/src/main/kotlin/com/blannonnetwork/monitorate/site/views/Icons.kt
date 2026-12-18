@@ -6,6 +6,7 @@ object Icons {
         """<svg aria-hidden="true" width="$size" height="$size" viewBox="0 0 24 24" fill="none" stroke="currentColor" """ +
             """stroke-width="2" stroke-linecap="round" stroke-linejoin="round">$body</svg>"""
 
+    val menu = svg("""<path d="M4 7h16M4 12h16M4 17h16"/>""")
     val mark = """<svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#FF6D00"/>""" +
         """<path d="M7 23l7-7 5 5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>""" +
         """<path d="M21 12h6v6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
