@@ -40,7 +40,8 @@ object I18n {
     private val scriptKeys = listOf(
         "calc.mid", "calc.most", "calc.best", "calc.lose", "calc.open", "calc.partner",
         "calc.same", "calc.badAmount", "calc.nothing", "calc.feeOver", "calc.fixed",
-        "share.copy", "share.copied", "try.local",
+        "share.copy", "share.copied", "share.native", "try.local",
+        "rcard.eyebrow", "rcard.head", "rcard.more", "rcard.note", "rcard.text", "rcard.save", "rcard.label",
     )
 
     private fun s(en: String, es: String, fr: String, pt: String, ar: String) =
@@ -225,6 +226,44 @@ object I18n {
             "L'essentiel vient des frais fixes de %s.",
             "A maior parte é a taxa fixa de %s.",
             "معظم ذلك هو الرسم الثابت البالغ %s.",
+        ),
+        // Shareable result card. {route} is the costliest route, {best} the cheapest; amounts are already formatted.
+        "rcard.eyebrow" to s("Your result", "Tu resultado", "Votre résultat", "Seu resultado", "نتيجتك"),
+        "rcard.head" to s(
+            "{route} takes about {lost} ({pct}) of {amount}.",
+            "{route} se queda con unos {lost} ({pct}) de {amount}.",
+            "{route} prend environ {lost} ({pct}) sur {amount}.",
+            "{route} fica com cerca de {lost} ({pct}) de {amount}.",
+            "{route} يأخذ نحو {lost} ({pct}) من {amount}.",
+        ),
+        "rcard.more" to s(
+            "{best} leaves you {diff} more.",
+            "Con {best} te quedan {diff} más.",
+            "Avec {best}, il vous reste {diff} de plus.",
+            "Com {best}, sobram {diff} a mais.",
+            "مع {best} يبقى لك {diff} إضافية.",
+        ),
+        "rcard.note" to s(
+            "Estimates from providers' published fees and today's mid-market rate.",
+            "Estimaciones con las comisiones publicadas y el tipo medio de hoy.",
+            "Estimations d'après les frais publiés et le taux moyen du jour.",
+            "Estimativas com as taxas publicadas e o câmbio médio de hoje.",
+            "تقديرات وفق الرسوم المنشورة وسعر السوق المتوسط اليوم.",
+        ),
+        "rcard.text" to s(
+            "{route} takes about {lost} ({pct}) of {amount}. {best} leaves {diff} more. How much is your route taking?",
+            "{route} se queda con unos {lost} ({pct}) de {amount}. Con {best} quedan {diff} más. ¿Cuánto te quita el tuyo?",
+            "{route} prend environ {lost} ({pct}) sur {amount}. Avec {best}, il reste {diff} de plus. Et le vôtre, il vous prend combien ?",
+            "{route} fica com cerca de {lost} ({pct}) de {amount}. Com {best} sobram {diff} a mais. Quanto o seu leva?",
+            "{route} يأخذ نحو {lost} ({pct}) من {amount}. مع {best} يبقى {diff} إضافية. كم تأخذ طريقتك؟",
+        ),
+        "rcard.save" to s("Save image", "Guardar imagen", "Enregistrer l'image", "Salvar imagem", "حفظ الصورة"),
+        "rcard.label" to s(
+            "Share this result",
+            "Compartir este resultado",
+            "Partager ce résultat",
+            "Compartilhar este resultado",
+            "شارك هذه النتيجة",
         ),
         "calc.nothing" to s("Nothing arrives", "No llega nada", "Rien n'arrive", "Nada chega", "لا يصل شيء"),
         "calc.feeOver" to s(
