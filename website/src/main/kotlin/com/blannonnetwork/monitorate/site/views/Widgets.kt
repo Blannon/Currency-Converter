@@ -125,7 +125,8 @@ object Widgets {
                 val results = RouteBook.compare(amount, from, to, scenario, rates)
                 results.forEachIndexed { i, r ->
                     val lost = ideal - r.received
-                    val best = i == 0 && !r.feeOverAmount
+                    // Routes that tie with the top one share the badge.
+                    val best = !r.feeOverAmount && kotlin.math.abs(r.received - results.first().received) <= results.first().received * 1e-9
                     li(if (best) "route best" else if (r.feeOverAmount) "route route-out" else "route") {
                         div("r-top") {
                             span("r-name") { +r.name }
@@ -141,6 +142,7 @@ object Widgets {
                                 +t("calc.feeOver")
                             } else {
                                 +"${t("calc.lose")} ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
+                                if (r.fixedFee > 0) +(" " + t("calc.fixed").replace("%s", "$from ${Currencies.format(r.fixedFee, from)}"))
                             }
                         }
                         val link = links[r.route.id]

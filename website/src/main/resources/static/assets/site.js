@@ -3,6 +3,15 @@
 // no cookies. A manual choice is remembered in this browser's localStorage.
 (function () {
   "use strict";
+  // Phone menu: the nav links fold behind a button under 760px.
+  var menuBtn = document.querySelector(".menu-btn"), navBar = document.querySelector(".nav");
+  if (menuBtn && navBar) {
+    var setMenu = function (open) { navBar.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+    menuBtn.hidden = false;
+    menuBtn.addEventListener("click", function () { setMenu(!navBar.classList.contains("open")); });
+    navBar.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("nav a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && navBar.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+  }
   var el = document.getElementById("mr-data");
   if (!el) return;
   var D = JSON.parse(el.textContent);
@@ -73,7 +82,12 @@
       var afterFees = (amount - (x.fixedFeeUsd || 0) * usdFrom) * (1 - (x.percentFee || 0) / 100);
       var converted = afterFees * r * (1 - (x.fxMarkupPercent || 0) / 100);
       var received = Math.max(0, converted - (x.lastMileFeeUsd || 0) * usdTo);
-      return { id: x.id, name: routeName(x, to), received: received, lost: (ideal - received) / ideal * 100, out: !(received > 0) };
+      var fixed = (x.fixedFeeUsd || 0) * usdFrom;
+      return {
+        id: x.id, name: routeName(x, to), received: received, lost: (ideal - received) / ideal * 100, out: !(received > 0),
+        // The fixed fee, in the sender's currency, when it is most of what's lost: small amounts look alarming otherwise.
+        fixedFee: fixed > 0 && fixed * r > (ideal - received) / 2 ? fixed : 0
+      };
     }).sort(function (a, b) { return b.received - a.received; });
   }
 
@@ -174,8 +188,10 @@
       var ideal = amount * rate(from, to);
       mid.append(tr("calc.mid", "Mid-market: "), h("strong", null, to + " " + fmt(ideal, to)), tr("calc.most", ", the most anyone could ever get."));
       var rows = compare(amount, from, to, scenario());
+      var most = rows.length ? rows[0].received : 0;
       rows.forEach(function (r, i) {
-        var best = i === 0 && !r.out;
+        // Routes that tie with the top one share the badge.
+        var best = !r.out && Math.abs(r.received - most) <= most * 1e-9;
         var li = h("li", best ? "route best" : r.out ? "route route-out" : "route");
         var top = h("div", "r-top");
         top.append(h("span", "r-name", r.name));
@@ -184,7 +200,8 @@
         var fill = h("span"); fill.style.setProperty("--kept", Math.max(0, 100 - r.lost).toFixed(1) + "%"); bar.append(fill);
         li.append(top, h("div", "r-amt", r.out ? tr("calc.nothing", "Nothing arrives") : to + " " + fmt(r.received, to)), bar,
           h("div", "r-lost", r.out ? tr("calc.feeOver", "The fee is more than the amount.")
-            : tr("calc.lose", "You lose") + " " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
+            : tr("calc.lose", "You lose") + " " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")" +
+              (r.fixedFee ? " " + tr("calc.fixed", "Most of that is the fixed %s fee.").replace("%s", from + " " + fmt(r.fixedFee, from)) : "")));
         var link = D.links && D.links[r.id];
         if (best && link) {
           var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", tr("calc.open", "Open") + " " + link.name);

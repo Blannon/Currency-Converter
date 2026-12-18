@@ -19,6 +19,8 @@ import kotlinx.html.HEAD
 import kotlinx.html.id
 import kotlinx.html.a
 import kotlinx.html.body
+import kotlinx.html.button
+import kotlinx.html.ButtonType
 import kotlinx.html.div
 import kotlinx.html.footer
 import kotlinx.html.head
@@ -179,6 +181,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                     span { +"MonitoRate" }
                 }
                 nav {
+                    id = "site-menu"
                     attributes["aria-label"] = t("nav.main")
                     ul {
                         li { a(href = site.href("#true-cost")) { +t("nav.truecost") } }
@@ -192,6 +195,15 @@ class Layout(private val site: SiteProperties, private val css: String) {
                 a(href = site.playUrl, classes = "btn btn-ink btn-sm") {
                     unsafe { +Icons.play }
                     span { +t("app.get") }
+                }
+                // Phones: the links above fold into this menu. Hidden until site.js can open it.
+                button(classes = "menu-btn") {
+                    type = ButtonType.button
+                    attributes["hidden"] = ""
+                    attributes["aria-expanded"] = "false"
+                    attributes["aria-controls"] = "site-menu"
+                    attributes["aria-label"] = t("nav.menu")
+                    unsafe { +Icons.menu }
                 }
             }
         }

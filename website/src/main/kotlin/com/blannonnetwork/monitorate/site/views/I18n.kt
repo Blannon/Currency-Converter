@@ -39,7 +39,7 @@ object I18n {
 
     private val scriptKeys = listOf(
         "calc.mid", "calc.most", "calc.best", "calc.lose", "calc.open", "calc.partner",
-        "calc.same", "calc.badAmount", "calc.nothing", "calc.feeOver",
+        "calc.same", "calc.badAmount", "calc.nothing", "calc.feeOver", "calc.fixed",
         "share.copy", "share.copied", "try.local",
     )
 
@@ -49,6 +49,7 @@ object I18n {
     private val strings: Map<String, Map<String, String>> = mapOf(
         "skip" to s("Skip to content", "Ir al contenido", "Aller au contenu", "Ir para o conteúdo", "انتقل إلى المحتوى"),
         "nav.main" to s("Main", "Principal", "Principal", "Principal", "الرئيسية"),
+        "nav.menu" to s("Menu", "Menú", "Menu", "Menu", "القائمة"),
         "nav.truecost" to s("True cost", "Costo real", "Coût réel", "Custo real", "التكلفة الحقيقية"),
         "nav.features" to s("Features", "Funciones", "Fonctions", "Recursos", "المزايا"),
         "nav.pro" to s("Pro", "Pro", "Pro", "Pro", "Pro"),
@@ -217,6 +218,13 @@ object I18n {
             "Saisissez un montant supérieur à zéro, par exemple 2,500.50.",
             "Digite um valor maior que zero, como 2,500.50.",
             "اكتب مبلغًا أكبر من صفر، مثل 2,500.50.",
+        ),
+        "calc.fixed" to s(
+            "Most of that is the fixed %s fee.",
+            "Casi todo es la comisión fija de %s.",
+            "L'essentiel vient des frais fixes de %s.",
+            "A maior parte é a taxa fixa de %s.",
+            "معظم ذلك هو الرسم الثابت البالغ %s.",
         ),
         "calc.nothing" to s("Nothing arrives", "No llega nada", "Rien n'arrive", "Nada chega", "لا يصل شيء"),
         "calc.feeOver" to s(
