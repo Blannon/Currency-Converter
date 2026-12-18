@@ -11,6 +11,8 @@ enum class Scenario { RECEIVE, SEND, TRAVEL }
 data class Route(
     val id: String,
     val name: String,
+    /** Names for one payout currency, when the last step differs there, such as M-Pesa for KES. */
+    val names: Map<String, String> = emptyMap(),
     val scenario: Scenario,
     val fixedFeeUsd: Double = 0.0,
     val percentFee: Double = 0.0,
@@ -20,12 +22,23 @@ data class Route(
     val partnerUrl: String? = null,
     /** Supplier payments only: countries where businesses can open it. Null means widely available. */
     val availableIn: List<String>? = null,
-)
+) {
+    /** What to call this route when the money lands in [to]. */
+    fun nameFor(to: String): String = names[to] ?: name
+}
 
 @Serializable
 data class RouteCatalog(val checked: String, val routes: List<Route>)
 
-data class RouteResult(val route: Route, val received: Double, val lostPercent: Double)
+data class RouteResult(
+    val route: Route,
+    val received: Double,
+    val lostPercent: Double,
+    val name: String = route.name,
+) {
+    /** The fees eat the whole amount, so nothing arrives. */
+    val feeOverAmount: Boolean get() = received <= 0.0
+}
 
 object RouteBook {
     val json = Json { ignoreUnknownKeys = true }
@@ -41,14 +54,15 @@ object RouteBook {
         val usdToFrom = rates.rate("USD", from)
         val usdToTo = rates.rate("USD", to)
         val ideal = amount * rate
-        if (ideal <= 0.0) return emptyList()
+        // Same currency on both sides: nothing is converted, so there is nothing to compare.
+        if (ideal <= 0.0 || from == to) return emptyList()
         return catalog.routes
             .filter { it.scenario == scenario }
             .map { route ->
                 val afterFees = (amount - route.fixedFeeUsd * usdToFrom) * (1 - route.percentFee / 100)
                 val converted = afterFees * rate * (1 - route.fxMarkupPercent / 100)
                 val received = (converted - route.lastMileFeeUsd * usdToTo).coerceAtLeast(0.0)
-                RouteResult(route, received, (ideal - received) / ideal * 100)
+                RouteResult(route, received, (ideal - received) / ideal * 100, route.nameFor(to))
             }.sortedByDescending { it.received }
     }
 }
