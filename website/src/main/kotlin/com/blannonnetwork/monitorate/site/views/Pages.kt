@@ -380,9 +380,23 @@ class Pages(
                     tile(Icons.widget, "Home-screen widget", "Today's rate for your pair, right on your home screen. Updates itself, works offline.")
                     tile(Icons.board, "Exchange board check", "Type the rate on the bureau's board. See how much it hides compared with the real rate.")
                     tile(Icons.star, "Favourites", "Your currencies, one tap away, converted together.")
-                    tile(Icons.shield, "Private by design", "No account, no sign-up. Your alerts and favourites stay on your phone. This website has no cookies or trackers either.", wide = true)
+                    tile(Icons.shield, "Private by design", "No account, no sign-up. Your alerts and favourites stay on your phone. ${websitePrivacy()}", wide = true)
                 }
             }
+        }
+    }
+
+    /** Must match what the site really loads: the analytics line only when an analytics id is set. */
+    private fun websitePrivacy(): String {
+        val tools = listOfNotNull(
+            "Google Analytics".takeIf { site.analyticsId.isNotBlank() },
+            "Microsoft Clarity".takeIf { site.clarityId.isNotBlank() },
+        )
+        return if (tools.isEmpty()) {
+            "This website has no cookies or trackers either."
+        } else {
+            "This website has no ads and no ad tracking. It counts visits with ${tools.joinToString(" and ")}, " +
+                "which set cookies for visitors outside the EEA, UK and Switzerland. The privacy policy explains what they collect."
         }
     }
 
