@@ -122,25 +122,32 @@ object Widgets {
             ol("routes") {
                 attributes["data-routes"] = ""
                 attributes["aria-live"] = "polite"
-                RouteBook.compare(amount, from, to, scenario, rates).forEachIndexed { i, r ->
+                val results = RouteBook.compare(amount, from, to, scenario, rates)
+                results.forEachIndexed { i, r ->
                     val lost = ideal - r.received
-                    li(if (i == 0) "route best" else "route") {
+                    val best = i == 0 && !r.feeOverAmount
+                    li(if (best) "route best" else if (r.feeOverAmount) "route route-out" else "route") {
                         div("r-top") {
-                            span("r-name") { +r.route.name }
-                            if (i == 0) span("badge") { +t("calc.best") }
+                            span("r-name") { +r.name }
+                            if (best) span("badge") { +t("calc.best") }
                         }
-                        div("r-amt") { +"$to ${Currencies.format(r.received, to)}" }
+                        div("r-amt") { +(if (r.feeOverAmount) t("calc.nothing") else "$to ${Currencies.format(r.received, to)}") }
                         div("bar") {
                             attributes["aria-hidden"] = "true"
                             span { attributes["style"] = "--kept:${"%.1f".format(java.util.Locale.US, 100 - r.lostPercent)}%" }
                         }
                         div("r-lost") {
-                            +"${t("calc.lose")} ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
+                            if (r.feeOverAmount) {
+                                +t("calc.feeOver")
+                            } else {
+                                +"${t("calc.lose")} ${"%.1f".format(java.util.Locale.US, r.lostPercent)}% ($to ${Currencies.format(lost, to)})"
+                            }
                         }
                         val link = links[r.route.id]
-                        if (i == 0 && link != null) partnerButton(link, lang)
+                        if (best && link != null) partnerButton(link, lang)
                     }
                 }
+                if (results.isEmpty() && from == to) li("route route-msg") { +t("calc.same") }
             }
         }
     }

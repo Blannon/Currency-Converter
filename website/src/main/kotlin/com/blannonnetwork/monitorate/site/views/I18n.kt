@@ -39,6 +39,7 @@ object I18n {
 
     private val scriptKeys = listOf(
         "calc.mid", "calc.most", "calc.best", "calc.lose", "calc.open", "calc.partner",
+        "calc.same", "calc.badAmount", "calc.nothing", "calc.feeOver",
         "share.copy", "share.copied", "try.local",
     )
 
@@ -202,6 +203,28 @@ object I18n {
             "Lien partenaire. Nous pouvons toucher une commission ; le classement n'est jamais payé.",
             "Link de parceiro. Podemos ganhar uma comissão; a classificação nunca é paga.",
             "رابط شريك. قد نحصل على عمولة؛ لكن الترتيب لا يُدفع مقابله أبدًا.",
+        ),
+        "calc.same" to s(
+            "Pick two different currencies to compare routes.",
+            "Elige dos monedas distintas para comparar las opciones.",
+            "Choisissez deux devises différentes pour comparer les options.",
+            "Escolha duas moedas diferentes para comparar as opções.",
+            "اختر عملتين مختلفتين لمقارنة الطرق.",
+        ),
+        "calc.badAmount" to s(
+            "Type an amount above zero, like 2,500.50.",
+            "Escribe un importe mayor que cero, como 2,500.50.",
+            "Saisissez un montant supérieur à zéro, par exemple 2,500.50.",
+            "Digite um valor maior que zero, como 2,500.50.",
+            "اكتب مبلغًا أكبر من صفر، مثل 2,500.50.",
+        ),
+        "calc.nothing" to s("Nothing arrives", "No llega nada", "Rien n'arrive", "Nada chega", "لا يصل شيء"),
+        "calc.feeOver" to s(
+            "The fee is more than the amount.",
+            "La comisión supera el importe.",
+            "Les frais dépassent le montant.",
+            "A taxa é maior que o valor.",
+            "الرسوم أكبر من المبلغ.",
         ),
     )
 }

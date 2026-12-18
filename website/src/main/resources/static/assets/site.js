@@ -10,7 +10,37 @@
   function tr(key, en) { return T[key] || en; }
 
   function rate(from, to) { return D.rates[to] / D.rates[from]; }
-  function num(s) { var n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; }
+  /**
+   * Reads a typed amount: "2,500.50", "2 500,50", "1.250" and "50" all work. Anything else, such as "1e9", "-50"
+   * or "12abc", gives NaN so the page can say so instead of quietly guessing.
+   */
+  function amountOf(s) {
+    var t = String(s == null ? "" : s).trim().replace(/[\s\u00a0\u202f']/g, "");
+    if (!/^\d[\d.,]*$/.test(t) && !/^[.,]\d+$/.test(t)) return NaN;
+    var dot = t.lastIndexOf("."), comma = t.lastIndexOf(",");
+    var dec = -1;
+    if (dot >= 0 && comma >= 0) dec = Math.max(dot, comma);
+    else if (dot >= 0 || comma >= 0) {
+      var at = Math.max(dot, comma), mark = t.charAt(at), count = t.split(mark).length - 1;
+      // One mark followed by exactly three digits is a thousands separator ("1,250"); otherwise it's a decimal.
+      if (count === 1 && t.length - at - 1 !== 3) dec = at;
+      else if (count === 1 && mark === "." ) dec = at;
+    }
+    var whole = dec >= 0 ? t.slice(0, dec) : t, frac = dec >= 0 ? t.slice(dec + 1) : "";
+    if (/[.,]/.test(frac)) return NaN;
+    var groups = whole.split(/[.,]/);
+    // Groups of three, or India's lakh style (1,00,000): the last group has three digits, the ones before it two.
+    if (groups.length > 1) {
+      var tail = groups.slice(1), western = tail.every(function (g) { return g.length === 3; });
+      var lakh = tail[tail.length - 1].length === 3 && tail.slice(0, -1).every(function (g) { return g.length === 2; }) && groups[0].length <= 2;
+      if (!groups[0].length || groups[0].length > 3 || !(western || lakh)) return NaN;
+    }
+    var n = parseFloat((groups.join("") || "0") + (frac ? "." + frac : ""));
+    return isFinite(n) ? n : NaN;
+  }
+  /** The amount, or 0 when it can't be read: for the simple converters that just show nothing then. */
+  function num(s) { var n = amountOf(s); return n > 0 ? n : 0; }
+  function routeName(x, to) { return (x.names && x.names[to]) || x.name; }
   function fmt(v, code) {
     var d = v >= 10000 ? 0 : (D.decimals[code] != null ? D.decimals[code] : 2);
     return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -38,12 +68,12 @@
 
   function compare(amount, from, to, scenario) {
     var r = rate(from, to), usdFrom = rate("USD", from), usdTo = rate("USD", to), ideal = amount * r;
-    if (!(ideal > 0)) return [];
+    if (!(ideal > 0) || from === to) return [];
     return D.routes.filter(function (x) { return x.scenario === scenario; }).map(function (x) {
       var afterFees = (amount - (x.fixedFeeUsd || 0) * usdFrom) * (1 - (x.percentFee || 0) / 100);
       var converted = afterFees * r * (1 - (x.fxMarkupPercent || 0) / 100);
       var received = Math.max(0, converted - (x.lastMileFeeUsd || 0) * usdTo);
-      return { id: x.id, name: x.name, received: received, lost: (ideal - received) / ideal * 100 };
+      return { id: x.id, name: routeName(x, to), received: received, lost: (ideal - received) / ideal * 100, out: !(received > 0) };
     }).sort(function (a, b) { return b.received - a.received; });
   }
 
@@ -128,23 +158,35 @@
     var list = form.querySelector("[data-routes]"), mid = form.querySelector("[data-mid]");
     function scenario() { var c = form.querySelector("input[name=scenario]:checked"); return c ? c.value : "RECEIVE"; }
     function render() {
-      var amount = num(form.amount.value), from = form.from.value, to = form.to.value;
-      var ideal = amount * rate(from, to);
+      var amount = amountOf(form.amount.value), from = form.from.value, to = form.to.value;
+      var bad = !(amount > 0);
+      form.amount.setAttribute("aria-invalid", bad ? "true" : "false");
       mid.textContent = "";
+      list.textContent = "";
+      if (bad) {
+        mid.append(h("strong", null, tr("calc.badAmount", "Type an amount above zero, like 2,500.50.")));
+        return;
+      }
+      if (from === to) {
+        mid.append(h("strong", null, tr("calc.same", "Pick two different currencies to compare routes.")));
+        return;
+      }
+      var ideal = amount * rate(from, to);
       mid.append(tr("calc.mid", "Mid-market: "), h("strong", null, to + " " + fmt(ideal, to)), tr("calc.most", ", the most anyone could ever get."));
       var rows = compare(amount, from, to, scenario());
-      list.textContent = "";
       rows.forEach(function (r, i) {
-        var li = h("li", i === 0 ? "route best" : "route");
+        var best = i === 0 && !r.out;
+        var li = h("li", best ? "route best" : r.out ? "route route-out" : "route");
         var top = h("div", "r-top");
         top.append(h("span", "r-name", r.name));
-        if (i === 0) top.append(h("span", "badge", tr("calc.best", "Most arrives")));
+        if (best) top.append(h("span", "badge", tr("calc.best", "Most arrives")));
         var bar = h("div", "bar"); bar.setAttribute("aria-hidden", "true");
         var fill = h("span"); fill.style.setProperty("--kept", Math.max(0, 100 - r.lost).toFixed(1) + "%"); bar.append(fill);
-        li.append(top, h("div", "r-amt", to + " " + fmt(r.received, to)), bar,
-          h("div", "r-lost", tr("calc.lose", "You lose") + " " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
+        li.append(top, h("div", "r-amt", r.out ? tr("calc.nothing", "Nothing arrives") : to + " " + fmt(r.received, to)), bar,
+          h("div", "r-lost", r.out ? tr("calc.feeOver", "The fee is more than the amount.")
+            : tr("calc.lose", "You lose") + " " + pct(r.lost) + " (" + to + " " + fmt(ideal - r.received, to) + ")"));
         var link = D.links && D.links[r.id];
-        if (i === 0 && link) {
+        if (best && link) {
           var go = h("div", "r-go"), btn = h("a", "btn btn-deep btn-sm", tr("calc.open", "Open") + " " + link.name);
           btn.href = link.url; btn.target = "_blank"; btn.rel = link.referral ? "sponsored noopener" : "noopener";
           go.append(btn);
@@ -154,17 +196,29 @@
         list.append(li);
       });
     }
+    // Once the visitor types an amount or picks a currency, switching tabs keeps their numbers.
+    var touched = false, last = { from: form.from.value, to: form.to.value };
     function set(sc, from, to, amount) {
       var radio = form.querySelector("input[name=scenario][value=" + sc + "]");
       if (radio) radio.checked = true;
       form.from.value = from; form.to.value = to; form.amount.value = String(amount);
+      last = { from: from, to: to };
       render();
     }
     form.addEventListener("input", function (e) {
-      if (e.target.name === "scenario") {
-        var d = tabDefaults(currentHome || "KES", e.target.value);
-        form.from.value = d[0]; form.to.value = d[1]; form.amount.value = String(d[2]);
+      var name = e.target.name;
+      if (name === "scenario") {
+        if (!touched) {
+          var d = tabDefaults(currentHome || "KES", e.target.value);
+          form.from.value = d[0]; form.to.value = d[1]; form.amount.value = String(d[2]);
+        }
+      } else {
+        touched = true;
+        // Picking the currency already on the other side swaps the two, like most converters do.
+        if (name === "from" && form.from.value === form.to.value) form.to.value = last.from;
+        if (name === "to" && form.to.value === form.from.value) form.from.value = last.to;
       }
+      last = { from: form.from.value, to: form.to.value };
       render();
       trackLater("calc", "true_cost", function () {
         return { scenario: scenario(), pair: form.from.value + "_" + form.to.value, amount: num(form.amount.value) };
@@ -173,7 +227,8 @@
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     var swap = form.querySelector("[data-swap]");
     if (swap) swap.addEventListener("click", function () {
-      var f = form.from.value; form.from.value = form.to.value; form.to.value = f; render();
+      var f = form.from.value; form.from.value = form.to.value; form.to.value = f;
+      last = { from: form.from.value, to: form.to.value }; touched = true; render();
     });
     calcs.push({ personal: form.hasAttribute("data-personal"), localize: form.hasAttribute("data-localize"), form: form, set: set, scenario: scenario });
   });
@@ -188,7 +243,12 @@
       tLocal.textContent = local + " " + fmt(bill, local);
       tHome.textContent = home + " " + fmt(offered, home);
       out.textContent = "";
-      if (!(bill > 0) || !(offered > 0) || local === home) {
+      if (local === home) {
+        out.append(h("strong", null, "Pick two different currencies"), "The bill's currency and yours are the same, so there's nothing to convert.");
+        tLocal.className = tHome.className = "t-opt";
+        return;
+      }
+      if (!(bill > 0) || !(offered > 0)) {
         out.append(h("strong", null, "Enter both prices"), "Type the bill amount and what the machine offers in your currency.");
         tLocal.className = tHome.className = "t-opt";
         return;
@@ -334,7 +394,8 @@
     var from = form.getAttribute("data-from"), to = form.getAttribute("data-to");
     var input = form.querySelector("input"), out = form.querySelector("[data-quick-out]");
     input.addEventListener("input", function () {
-      out.textContent = "= " + fmt(num(input.value) * rate(from, to), to) + " " + to;
+      var a = amountOf(input.value);
+      out.textContent = a >= 0 ? "= " + fmt(a * rate(from, to), to) + " " + to : "= …";
       trackLater("quick", "convert", function () { return { pair: from + "_" + to, amount: num(input.value) }; });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
@@ -378,7 +439,8 @@
     var stmt = q("[data-stmt]");
     if (stmt) {
       var rows = compare(s.amount, s.from, s.to, s.sc);
-      var gap = rows[0].received - rows[rows.length - 1].received;
+      // What the worst route loses against the mid-market rate: the same figure the calculator shows.
+      var gap = rows.length ? s.amount * rate(s.from, s.to) - rows[rows.length - 1].received : 0;
       stmt.textContent = "";
       if (s.sc === "RECEIVE") {
         stmt.append("A client pays you " + money(s.amount, s.from) + ". Depending on the route, up to ",
@@ -497,7 +559,7 @@
       for (var i = 0; i < dest.surcharges.length; i++) if (matches(dest.surcharges[i].origins, origin)) return dest.surcharges[i];
       return null;
     }
-    function optNum(s) { var t = String(s || "").trim(); if (!t) return null; var n = parseFloat(t.replace(/[^0-9.]/g, "")); return isFinite(n) ? n : null; }
+    function optNum(s) { var t = String(s || "").trim(); if (!t) return null; var n = amountOf(t); return n >= 0 ? n : null; }
 
     function landed(o) {
       var dest = o.dest, fx = rate(o.currency, dest.currency);
@@ -541,7 +603,7 @@
 
     function payments(target, from, to, country) {
       var r = rate(from, to), ideal = target / r, usdFrom = rate("USD", from), usdTo = rate("USD", to);
-      if (!(ideal > 0)) return [];
+      if (!(ideal > 0) || from === to) return [];
       return I.routes.filter(function (x) { return !x.availableIn || x.availableIn.indexOf(country) >= 0; }).map(function (x) {
         var markup = from === to ? 0 : (x.fxMarkupPercent || 0);
         var needed = (target + (x.lastMileFeeUsd || 0) * usdTo) / (1 - markup / 100) / r;

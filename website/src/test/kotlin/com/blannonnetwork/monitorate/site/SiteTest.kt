@@ -191,6 +191,26 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `route names fit where the money lands`() {
+        val kes = RouteBook.compare(500.0, "USD", "KES", Scenario.RECEIVE, Currencies.sample).map { it.name }
+        val inr = RouteBook.compare(500.0, "GBP", "INR", Scenario.RECEIVE, Currencies.sample).map { it.name }
+        assertTrue(kes.any { "M-Pesa" in it })
+        assertTrue(inr.none { "M-Pesa" in it || "PesaLink" in it }, inr.toString())
+    }
+
+    @Test
+    fun `same currency on both sides has nothing to compare`() {
+        assertTrue(RouteBook.compare(1000.0, "GBP", "GBP", Scenario.RECEIVE, Currencies.sample).isEmpty())
+    }
+
+    @Test
+    fun `a fee bigger than the amount is flagged, not shown as a 100 percent loss`() {
+        val wire = RouteBook.compare(10.0, "USD", "KES", Scenario.RECEIVE, Currencies.sample)
+            .first { it.route.id == "bank_wire_receive" }
+        assertTrue(wire.feeOverAmount)
+    }
+
+    @Test
     fun `og image is a png`() {
         val bytes = mvc.get("/og.png").andExpect { status { isOk() } }.andReturn().response.contentAsByteArray
         assertEquals(0x89.toByte(), bytes[0])

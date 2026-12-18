@@ -139,7 +139,8 @@ class Pages(
     fun home(latest: List<Post> = emptyList()): String {
         val r = rates()
         val results = RouteBook.compare(500.0, "USD", "KES", Scenario.RECEIVE, r)
-        val gap = results.first().received - results.last().received
+        // What the worst route loses against the mid-market rate, the same figure the calculator shows.
+        val gap = 500.0 * r.rate("USD", "KES") - results.last().received
         val gapUsd = gap * r.rate("KES", "USD")
         val meta = PageMeta(
             path = "",
@@ -277,7 +278,7 @@ class Pages(
             div("ticker-track") {
                 repeat(2) {
                     codes.forEach { c -> span { +c } ; span("tk-dot") { +"•" } }
-                    span { +"160+ currencies" }
+                    span { +"160+ currencies in the app" }
                     span("tk-dot") { +"•" }
                 }
             }
@@ -1248,9 +1249,16 @@ class Pages(
                 add(
                     Faq(
                         "What is the cheapest way to convert $n ${m.from} to ${m.to}?",
-                        "Of the ways we compare, ${routes.first().route.name} leaves the most: about " +
-                            "${money(routes.first().received, m.to)}. ${routes.last().route.name} leaves the least: about " +
-                            "${money(routes.last().received, m.to)}. Fees are estimates, so confirm with the provider.",
+                        "Of the ways we compare, ${routes.first().name} leaves the most: about " +
+                            "${money(routes.first().received, m.to)}. " +
+                            (
+                                if (routes.last().feeOverAmount) {
+                                    "With ${routes.last().name} the fee is more than the amount itself. "
+                                } else {
+                                    "${routes.last().name} leaves the least: about ${money(routes.last().received, m.to)}. "
+                                }
+                                ) +
+                            "Fees are estimates, so confirm with the provider.",
                     ),
                 )
             }

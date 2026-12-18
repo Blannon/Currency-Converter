@@ -124,7 +124,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 @keyframes slide{to{transform:translateX(-50%)}}
 
 /* Big statement */
-.statement{padding:clamp(72px,10vw,140px) 0}
+.statement{padding:clamp(72px,10vw,140px) 0;overflow-x:clip}
+/* The floating badges sit outside the phone; keep them inside the window when there's no spare margin. */
+@media (max-width:1120px){.statement .f1,.statement .f3{left:-10px}.statement .f2{right:-10px}}
 .big{font:600 clamp(30px,4.6vw,58px)/1.12 var(--display);letter-spacing:-.03em;max-width:22ch;text-wrap:balance}
 .big .hl{color:var(--accent-text);background:linear-gradient(transparent 62%,var(--peach) 62%)}
 .big .soft{color:var(--mute)}
@@ -165,6 +167,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .routes{display:grid;gap:10px;counter-reset:r}
 .route{position:relative;border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
 .route:nth-child(2){animation-delay:.04s}.route:nth-child(3){animation-delay:.08s}.route:nth-child(4){animation-delay:.12s}.route:nth-child(5){animation-delay:.16s}
+.route-out{border-style:dashed}.route-out .r-amt,.route-out .r-lost{color:var(--bad)}
+.route-msg{border:1.5px dashed var(--line);border-radius:18px;padding:16px 18px;color:var(--mute);list-style:none}
 .route.best{border:2px solid var(--orange);background:color-mix(in srgb,var(--peach) 45%,var(--card))}
 .r-top{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0}
 .badge{display:inline-block;background:var(--peach);color:var(--deeper);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
