@@ -8,7 +8,7 @@ import kotlinx.html.p
 
 /** The app's privacy policy. Play Console links to /privacy.html, so the path must not change. */
 object Privacy {
-    fun render(c: FlowContent, analytics: Boolean = false, clarity: Boolean = false) = with(c) {
+    fun render(c: FlowContent, analytics: Boolean = false, clarity: Boolean = false, donations: Boolean = false) = with(c) {
         h1 { +"MonitoRate privacy policy" }
         p("muted") { +"Last updated: 6 December 2026" }
         p { +"MonitoRate is a currency converter for Android made by Blannon Network. This policy explains what data the app uses and why." }
@@ -39,6 +39,16 @@ object Privacy {
                 "your Google account owns Pro. See the ")
             a(href = "https://policies.google.com/privacy") { +"Google Privacy Policy" }
             +"."
+        }
+        if (donations) {
+            h2 { +"Supporting MonitoRate" }
+            p {
+                +("If you choose to support MonitoRate on this website, you pay on PayPal's own page. Your card and bank " +
+                    "details go to PayPal, never to us. PayPal tells us your name, email address and the amount, as it " +
+                    "does for any payment. See the ")
+                a(href = "https://www.paypal.com/privacy") { +"PayPal Privacy Statement" }
+                +"."
+            }
         }
         h2 { +"Links to other services" }
         p {

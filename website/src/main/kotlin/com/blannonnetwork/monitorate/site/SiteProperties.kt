@@ -21,7 +21,31 @@ data class SiteProperties(
     val bingVerification: String = "",
     /** Public contact email shown on the about page. Google News asks publishers for clear contact details. */
     val contactEmail: String = "",
+    /**
+     * PayPal hosted Donate button id (the hosted_button_id value PayPal shows after you make a Donate button). It is
+     * public: it only says which button to open. Never put a PayPal Client Secret or any other secret here.
+     * Empty: no support page at all.
+     */
+    val paypalDonateButtonId: String = "",
+    /** true: the button opens PayPal's sandbox and the page is a hidden, noindex test page. false: real payments. */
+    val paypalSandbox: Boolean = true,
 ) {
+    init {
+        require(paypalDonateButtonId.all { it.isLetterOrDigit() && it.code < 128 }) {
+            "site.paypal-donate-button-id must be the hosted_button_id from PayPal (letters and digits only)"
+        }
+    }
+
+    /** The support page exists (in test or live mode). */
+    val donationsOn: Boolean get() = paypalDonateButtonId.isNotBlank()
+
+    /** Real payments: the support page is linked from the footer, indexed and listed in the sitemap. */
+    val donationsLive: Boolean get() = donationsOn && !paypalSandbox
+
+    /** PayPal's own hosted donate page. The form posts there, so payment details never touch this site. */
+    val paypalDonateAction: String
+        get() = if (paypalSandbox) "https://www.sandbox.paypal.com/donate" else "https://www.paypal.com/donate"
+
     /** Link inside the site, such as `href("usd-to-kes/")`. */
     fun href(path: String = ""): String = "$basePath/${path.removePrefix("/")}"
 

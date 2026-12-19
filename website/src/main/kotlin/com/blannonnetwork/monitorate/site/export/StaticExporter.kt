@@ -32,7 +32,8 @@ fun main(args: Array<String>) {
         val origin = "http://localhost:$port"
         val assets = PathMatchingResourcePatternResolver().getResources("classpath:/static/**/*.*")
             .mapNotNull { it.url.toString().substringAfter("/static/", "").ifEmpty { null } }
-        val seeds = ctx.getBean(SiteController::class.java).publicPaths() +
+        val controller = ctx.getBean(SiteController::class.java)
+        val seeds = controller.publicPaths() + controller.hiddenPaths() +
             listOf("404.html", "blog/feed.xml", "news/feed.xml", "news-sitemap.xml", "llms.txt", "sitemap.xml", "robots.txt", "site.webmanifest", "og.png", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable.png") + assets
 
         val queue = ArrayDeque(seeds)

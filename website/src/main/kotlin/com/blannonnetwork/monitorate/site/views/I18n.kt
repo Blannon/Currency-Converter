@@ -59,6 +59,7 @@ object I18n {
         "nav.news" to s("News", "Noticias", "Actualités", "Notícias", "الأخبار"),
         "nav.scams" to s("Scam alerts", "Estafas", "Arnaques", "Golpes", "الاحتيال"),
         "foot.about" to s("About us", "Quiénes somos", "À propos", "Sobre nós", "من نحن"),
+        "foot.support" to s("Support us", "Apóyanos", "Nous soutenir", "Apoie-nos", "ادعمنا"),
         "foot.disclaimer" to s("Disclaimer", "Aviso legal", "Avertissement", "Aviso legal", "إخلاء المسؤولية"),
         "note.news" to s(
             "Education, not advice. This article explains news and what it can mean for everyday money. It is not financial, investment, tax or legal advice, and it doesn't recommend buying or selling anything.",
