@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
@@ -34,6 +36,28 @@ android {
         }
     }
 
+    // Release signing: put keystore.properties next to settings.gradle.kts (never commit it):
+    //   storeFile=C:/Users/you/dev/keys/monitorate-upload.jks
+    //   storePassword=...
+    //   keyAlias=upload
+    //   keyPassword=...
+    // Without it, release builds come out unsigned (CI still builds them).
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    val keystoreProps =
+        Properties().apply {
+            if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+        }
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         // Installable next to the Play Store version: different package id, so no signature clash
         // ("App not installed"). CI uploads this APK for testing.
@@ -44,6 +68,7 @@ android {
             matchingFallbacks += listOf("debug")
         }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -89,6 +114,11 @@ detekt {
 }
 
 dependencies {
+    // Espresso and androidx.test need 1.2.0; without this the runtime classpath settles on 1.1.0 and the test classpath can't resolve.
+    constraints {
+        implementation("androidx.concurrent:concurrent-futures:1.2.0")
+        androidTestImplementation("androidx.concurrent:concurrent-futures:1.2.0")
+    }
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
