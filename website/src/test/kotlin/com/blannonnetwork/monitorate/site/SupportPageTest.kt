@@ -64,3 +64,17 @@ class SupportPageLiveTest(@param:Autowired private val mvc: MockMvc, @param:Auto
         assertTrue(mvc.ok("/sitemap.xml").contains("/Currency-Converter/support/</loc>"))
     }
 }
+
+/** Without a hosted button, the form names the account by its merchant id. */
+@SpringBootTest(properties = ["site.paypal-merchant-id=MERCHANT789", "site.paypal-sandbox=true"])
+@AutoConfigureMockMvc
+class SupportPageMerchantIdTest(@param:Autowired private val mvc: MockMvc) {
+    @Test
+    fun `merchant id form posts to the sandbox`() {
+        val html = mvc.ok("/support/")
+        assertTrue(html.contains("""action="https://www.sandbox.paypal.com/donate""""))
+        assertTrue(html.contains("""name="business" value="MERCHANT789""""))
+        assertTrue(html.contains("""name="currency_code" value="USD""""))
+        assertFalse(html.contains("hosted_button_id"))
+    }
+}

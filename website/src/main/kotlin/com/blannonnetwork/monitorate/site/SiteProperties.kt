@@ -24,9 +24,14 @@ data class SiteProperties(
     /**
      * PayPal hosted Donate button id (the hosted_button_id value PayPal shows after you make a Donate button). It is
      * public: it only says which button to open. Never put a PayPal Client Secret or any other secret here.
-     * Empty: no support page at all.
+     * Empty (and no merchant id): no support page at all.
      */
     val paypalDonateButtonId: String = "",
+    /**
+     * Alternative to a button id: the PayPal account's merchant id (Account info > Merchant ID; public, and keeps the
+     * account email off the page). Used only when no button id is set.
+     */
+    val paypalMerchantId: String = "",
     /** true: the button opens PayPal's sandbox and the page is a hidden, noindex test page. false: real payments. */
     val paypalSandbox: Boolean = true,
 ) {
@@ -34,10 +39,13 @@ data class SiteProperties(
         require(paypalDonateButtonId.all { it.isLetterOrDigit() && it.code < 128 }) {
             "site.paypal-donate-button-id must be the hosted_button_id from PayPal (letters and digits only)"
         }
+        require(paypalMerchantId.all { it.isLetterOrDigit() && it.code < 128 }) {
+            "site.paypal-merchant-id must be the PayPal merchant id (letters and digits only, not an email)"
+        }
     }
 
     /** The support page exists (in test or live mode). */
-    val donationsOn: Boolean get() = paypalDonateButtonId.isNotBlank()
+    val donationsOn: Boolean get() = paypalDonateButtonId.isNotBlank() || paypalMerchantId.isNotBlank()
 
     /** Real payments: the support page is linked from the footer, indexed and listed in the sitemap. */
     val donationsLive: Boolean get() = donationsOn && !paypalSandbox

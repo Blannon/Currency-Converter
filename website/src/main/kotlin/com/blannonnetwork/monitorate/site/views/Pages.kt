@@ -1591,7 +1591,14 @@ class Pages(
                     form(action = site.paypalDonateAction, classes = "support-form") {
                         attributes["method"] = "post"
                         attributes["target"] = "_top"
-                        input(type = InputType.hidden, name = "hosted_button_id") { value = site.paypalDonateButtonId }
+                        if (site.paypalDonateButtonId.isNotBlank()) {
+                            input(type = InputType.hidden, name = "hosted_button_id") { value = site.paypalDonateButtonId }
+                        } else {
+                            input(type = InputType.hidden, name = "business") { value = site.paypalMerchantId }
+                            input(type = InputType.hidden, name = "no_recurring") { value = "0" }
+                            input(type = InputType.hidden, name = "item_name") { value = "Support MonitoRate" }
+                            input(type = InputType.hidden, name = "currency_code") { value = "USD" }
+                        }
                         button(classes = "btn btn-deep") {
                             type = ButtonType.submit
                             +"Support with PayPal"
