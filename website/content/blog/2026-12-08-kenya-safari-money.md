@@ -1,5 +1,6 @@
 ---
 title: "Money for a Kenya safari: shillings, cards and M-Pesa"
+topics: [travel]
 description: "Visiting Kenya? How to pay on safari and in Nairobi, when you need shillings, how M-Pesa works for visitors, and what common amounts are worth."
 date: 2026-12-08
 author: MonitoRate

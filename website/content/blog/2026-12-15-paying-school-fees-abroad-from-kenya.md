@@ -1,5 +1,6 @@
 ---
 title: "Paying university fees abroad from Kenya: get a better exchange rate"
+topics: [sending-money]
 description: "Sending a child to university in the UK, US, Canada or Australia? How Kenyan families can pay tuition in pounds or dollars without losing 3% to the exchange rate."
 date: 2026-12-15
 author: MonitoRate

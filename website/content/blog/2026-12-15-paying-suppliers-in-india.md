@@ -1,5 +1,6 @@
 ---
 title: "Importing from India: how to pay suppliers and what it really costs"
+topics: [business]
 description: "Textiles, spices, auto parts or machinery from India? How to pay Indian suppliers in dollars or rupees, avoid costly bank wires, and work out your landed cost."
 date: 2026-12-15
 author: MonitoRate

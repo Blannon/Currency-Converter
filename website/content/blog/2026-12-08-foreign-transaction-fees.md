@@ -1,5 +1,6 @@
 ---
 title: "Foreign transaction fees: how to stop paying 3% abroad"
+topics: [travel]
 description: "Many cards add about 3% to everything you buy abroad. Here's how to check yours, what the fee really costs on a trip, and how to avoid it."
 date: 2026-12-08
 author: MonitoRate

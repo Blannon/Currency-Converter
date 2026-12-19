@@ -4,6 +4,7 @@ import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.blog.Blog
 import com.blannonnetwork.monitorate.site.blog.Post
 import com.blannonnetwork.monitorate.site.blog.Section
+import com.blannonnetwork.monitorate.site.blog.Topic
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -42,8 +43,8 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
     fun post(@PathVariable lang: String, @PathVariable slug: String): ResponseEntity<String> {
         val posts = blog.postsIn(lang)
         val post = posts.firstOrNull { it.slug == slug } ?: return html(pages.pages.notFound(), HttpStatus.NOT_FOUND)
-        // Keep reading: other posts in the same language first, then English ones.
-        val more = (posts + blog.posts()).filter { it.key != post.key }.distinctBy { it.key }.take(2)
+        // Keep reading: posts for the same audience first, in the same language before English.
+        val more = blog.related(post, posts + blog.posts())
         return html(pages.pages.blogPost(post, more, blog.versionsOf(post)))
     }
 
@@ -67,6 +68,9 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
         appendLine("- [Scam alerts, red flags and where to report by country](${site.url("scams/")})")
         blog.postsIn(Section.SCAMS).forEach { appendLine("- [${it.title}](${site.url(it.path)}): ${it.description}") }
         appendLine()
+        appendLine("## Guides by audience")
+        Topic.entries.forEach { appendLine("- [${it.label}](${site.url(it.path)}): ${it.description}") }
+        appendLine()
         appendLine("## Converters")
         appendLine("- [All currency pairs](${site.url("currencies/")}): about 300 pairs with today's rate and common amounts, e.g. ${site.url("usd-to-kes/100/")}")
         appendLine("- [Home and true-cost calculator](${site.url()})")
@@ -86,6 +90,14 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
         blog.postsIn(Section.NEWS),
     )
 
+    /** One feed per audience, so a traveller or an importer can follow only what's for them. */
+    @GetMapping("/{path:travel-money|send-money-home|business|markets|scams}/feed.xml", produces = ["application/rss+xml"])
+    fun topicFeed(@PathVariable path: String): ResponseEntity<String> {
+        val topic = Topic.byPath("$path/") ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok().contentType(MediaType("application", "rss+xml"))
+            .body(rss("MonitoRate: ${topic.label}", topic.path, topic.description, blog.postsIn(topic)))
+    }
+
     private fun rss(title: String, path: String, description: String, posts: List<Post>): String {
         fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         val items = posts.joinToString("") { p ->
@@ -94,6 +106,7 @@ class BlogController(private val site: SiteProperties, private val blog: Blog, p
             "<item><title>${esc(p.title)}</title><link>${site.url(p.path)}</link><guid>${site.url(p.path)}</guid>" +
                 "<pubDate>${time.format(DateTimeFormatter.RFC_1123_DATE_TIME)}</pubDate><description>${esc(p.description)}</description>" +
                 (if (p.section != Section.GUIDES) "<category>${p.section.id}</category>" else "") +
+                p.topics.joinToString("") { "<category>${esc(it.label)}</category>" } +
                 (image?.let { "<media:content url=\"${esc(it)}\" medium=\"image\" width=\"1200\" height=\"675\"/>" } ?: "") +
                 "</item>"
         }

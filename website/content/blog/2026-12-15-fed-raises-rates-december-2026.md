@@ -1,5 +1,6 @@
 ---
 title: "The Fed raised rates to 4–4.25%. What it means for your money"
+topics: [markets]
 description: "The US Federal Reserve raised interest rates again on 9 December. What a stronger dollar can mean if you earn, spend, borrow or send money across borders."
 date: 2026-12-15T07:00:00Z
 author: MonitoRate Editorial Team

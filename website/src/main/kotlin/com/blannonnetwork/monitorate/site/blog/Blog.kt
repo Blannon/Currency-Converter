@@ -43,6 +43,8 @@ data class Post(
     val section: Section = Section.GUIDES,
     /** Publication time, when the `date` field gives one (2026-12-15T09:00:00Z). News posts should. */
     val publishedAt: Instant? = null,
+    /** Who the post is for (one or two), from `topics:` in the front matter. Translations share the English post's. */
+    val topics: List<Topic> = emptyList(),
 ) {
     /** For structured data and the news sitemap: the exact time when known, otherwise the day. */
     val published: String get() = publishedAt?.toString() ?: date.toString()
@@ -109,10 +111,27 @@ class Blog(private val site: SiteProperties) {
     /** Posts in one language, newest first. */
     fun postsIn(lang: String): List<Post> {
         val folder = if (lang == I18n.DEFAULT) dir else File(dir, lang)
-        return (folder.listFiles { f -> f.isFile && f.name.endsWith(".md") } ?: emptyArray())
+        val posts = (folder.listFiles { f -> f.isFile && f.name.endsWith(".md") } ?: emptyArray())
             .mapNotNull { read(it, lang) }
             .filter { !it.date.isAfter(LocalDate.now(ZoneOffset.UTC)) }
             .sortedByDescending { it.date }
+        if (lang == I18n.DEFAULT) return posts
+        val english = posts().associate { it.slug to it.topics }
+        return posts.map { p -> if (p.topics.isEmpty()) p.copy(topics = english[p.key].orEmpty()) else p }
+    }
+
+    /** English posts for one audience, newest first. Every scam-alert post counts as scams and safety. */
+    fun postsIn(topic: Topic): List<Post> =
+        posts().filter { topic in it.topics || (topic == Topic.SCAMS && it.section == Section.SCAMS) }
+
+    /**
+     * Posts to read next: the same audience first (the post's main topic, then its second), then the newest others.
+     * Keeps readers on the site and gives every post internal links from its neighbours.
+     */
+    fun related(post: Post, pool: List<Post>, count: Int = 3): List<Post> {
+        val others = pool.filter { it.key != post.key }.distinctBy { it.key }
+        val ranked = post.topics.flatMap { t -> others.filter { t in it.topics } } + others
+        return ranked.distinctBy { it.key }.take(count)
     }
 
     fun post(slug: String): Post? = posts().firstOrNull { it.slug == slug }
@@ -156,6 +175,7 @@ class Blog(private val site: SiteProperties) {
             minutes = maxOf(1, words / 220),
             lang = lang,
             section = Section.parse(meta["section"], file.name),
+            topics = Topic.parse(meta["topics"], file.name),
             publishedAt = (meta["date"] as? Date)?.toInstant()?.takeIf { it.atZone(ZoneOffset.UTC).toLocalTime() != LocalTime.MIDNIGHT },
             translationOf = if (lang == I18n.DEFAULT) null else
                 meta["translation_of"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }

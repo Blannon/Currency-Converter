@@ -1,5 +1,6 @@
 ---
 title: "Dollar to Egyptian pound today: what the bank rates mean"
+topics: [markets, sending-money]
 description: "The dollar traded at about EGP 54.1 to 54.4 in Egyptian banks on 17 December. What buy and sell rates mean when you send, spend or save."
 date: 2026-12-18T06:30:00Z
 author: MonitoRate Editorial Team

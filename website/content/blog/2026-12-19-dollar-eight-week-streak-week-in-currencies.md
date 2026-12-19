@@ -1,5 +1,6 @@
 ---
 title: "Dollar wins 8 weeks in a row: the week in currencies, 14–18 Dec"
+topics: [markets]
 description: "Three central banks, a dollar on its longest run in two years and a euro at a 21-month low. The week in currencies, and what it means for your money."
 date: 2026-12-19T08:00:00Z
 author: MonitoRate Editorial Team

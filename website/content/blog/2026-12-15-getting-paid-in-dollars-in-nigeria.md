@@ -1,5 +1,6 @@
 ---
 title: "Getting paid from abroad in Nigeria: keep more of your dollars"
+topics: [business]
 description: "For Nigerian freelancers, remote workers and families receiving money from abroad: compare payout routes by naira received, and what the 2026 naira-only rule means."
 date: 2026-12-15
 author: MonitoRate

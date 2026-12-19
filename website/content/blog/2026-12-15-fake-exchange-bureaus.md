@@ -1,5 +1,6 @@
 ---
 title: "Exchange bureau and street changer scams: how travellers lose out"
+topics: [scams, travel]
 description: "Zero-commission boards with hidden margins, short counts, fake notes and fake currency-exchange websites. How travellers lose money changing cash, and how to avoid it."
 date: 2026-12-15
 author: MonitoRate Editorial Team

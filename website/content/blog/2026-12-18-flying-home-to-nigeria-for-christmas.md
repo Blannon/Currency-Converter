@@ -1,5 +1,6 @@
 ---
 title: "Flying home to Nigeria for Christmas? Money tips before you land"
+topics: [travel, sending-money]
 description: "Air Peace's new London–Owerri route eases the trip home. How to get naira at a fair rate, avoid hidden costs and stay safe over the holidays."
 date: 2026-12-18
 author: MonitoRate Editorial Team

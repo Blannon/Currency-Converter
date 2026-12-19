@@ -1,5 +1,6 @@
 ---
 title: "Tanker attacks push oil up: what it means for Gulf expats"
+topics: [markets, sending-money]
 description: "Attacks on tankers from Hormuz to the Gulf of Aden lifted Brent about 5.5% in two days. Why oil moves prices and currencies, and what it means for you."
 date: 2026-12-18T06:15:00Z
 author: MonitoRate Editorial Team

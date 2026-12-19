@@ -1,5 +1,6 @@
 ---
 title: "Dubai travel money: dirhams, cards and what things cost"
+topics: [travel]
 description: "Cards work almost everywhere in Dubai, but how you pay still matters. A quick guide to dirhams, ATMs, tipping and avoiding hidden conversion fees."
 date: 2026-12-08
 author: MonitoRate

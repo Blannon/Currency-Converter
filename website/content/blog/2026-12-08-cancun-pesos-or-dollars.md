@@ -1,5 +1,6 @@
 ---
 title: "Cancun and Mexico: pay in pesos or dollars?"
+topics: [travel]
 description: "Dollars are accepted all over Cancun, but often at a poor rate. When to pay in pesos, how to get them cheaply, and what common amounts are worth."
 date: 2026-12-08
 author: MonitoRate

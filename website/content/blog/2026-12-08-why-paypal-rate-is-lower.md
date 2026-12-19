@@ -1,5 +1,6 @@
 ---
 title: "Why PayPal gives you 126 shillings when the rate is 130"
+topics: [business, sending-money]
 description: "Google says 1 USD = 130 KES, but PayPal and M-Pesa pay about 126 and some banks about 123. Here's where the missing shillings go, with sources."
 date: 2026-12-08
 author: MonitoRate

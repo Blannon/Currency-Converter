@@ -1,5 +1,6 @@
 ---
 title: "Phone stolen on holiday? Lock your money apps in the first hour"
+topics: [scams, travel]
 description: "A stolen phone can open your bank, wallet and transfer apps. What to do in the first hour, in the right order, and the five-minute setup that helps now."
 date: 2026-12-19T11:00:00Z
 author: MonitoRate Editorial Team

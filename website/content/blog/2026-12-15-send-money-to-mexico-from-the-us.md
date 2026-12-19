@@ -1,5 +1,6 @@
 ---
 title: "Sending money to Mexico from the US: remesas without the hidden costs"
+topics: [sending-money]
 description: "How to send dollars to Mexico so more pesos arrive: comparing routes, the 1% US remittance tax on cash transfers since 2026, and when cash pickup makes sense."
 date: 2026-12-15
 author: MonitoRate

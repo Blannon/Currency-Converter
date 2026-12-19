@@ -31,6 +31,23 @@ content:
               label: Money news
             - value: scams
               label: Scam alert
+      - name: topics
+        label: Who is it for? Pick one or two (each audience has its own page and feed)
+        type: select
+        required: true
+        options:
+          multiple: true
+          values:
+            - value: travel
+              label: Travellers
+            - value: sending-money
+              label: Sending money home
+            - value: business
+              label: Importers and small business
+            - value: scams
+              label: Scams and safety
+            - value: markets
+              label: Markets and rates
       - name: description
         label: Short description (shown in Google and on the blog page, 120 to 160 characters)
         type: text

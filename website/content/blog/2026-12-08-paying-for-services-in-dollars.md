@@ -1,5 +1,6 @@
 ---
 title: "Paying for subscriptions and services in dollars: the hidden cost"
+topics: [business]
 description: "Software, courses, hosting and online shopping are often priced in dollars. Here's how much you really pay in your own currency, and how to pay less."
 date: 2026-12-08
 author: MonitoRate

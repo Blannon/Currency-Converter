@@ -1,5 +1,6 @@
 ---
 title: "Buying stock in Dubai: paying UAE suppliers and landing the goods"
+topics: [business]
 description: "Electronics, car parts, perfume or clothing from Dubai? How to pay UAE suppliers in dirhams or dollars, why origin matters for duty, and what lands after customs."
 date: 2026-12-15
 author: MonitoRate

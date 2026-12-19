@@ -1,5 +1,6 @@
 ---
 title: "Moving to Kenya: setting up your money in the first month"
+topics: [sending-money]
 description: "A practical money checklist for expats moving to Nairobi or Mombasa: bank accounts, M-Pesa, KRA PIN, rent deposits and moving savings at a fair rate."
 date: 2026-12-15
 author: MonitoRate

@@ -1,5 +1,6 @@
 ---
 title: "Romance and remittance scams: when someone online needs your money"
+topics: [scams, sending-money]
 description: "A partner abroad who needs money for a ticket, customs or a hospital bill, or asks you to forward a payment. How romance scams and money-mule traps work."
 date: 2026-12-15
 author: MonitoRate Editorial Team
