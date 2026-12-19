@@ -114,6 +114,11 @@ detekt {
 }
 
 dependencies {
+    // Espresso and androidx.test need 1.2.0; without this the runtime classpath settles on 1.1.0 and the test classpath can't resolve.
+    constraints {
+        implementation("androidx.concurrent:concurrent-futures:1.2.0")
+        androidTestImplementation("androidx.concurrent:concurrent-futures:1.2.0")
+    }
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
