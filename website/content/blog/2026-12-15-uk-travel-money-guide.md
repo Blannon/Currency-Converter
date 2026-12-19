@@ -1,5 +1,6 @@
 ---
 title: "Travelling from the UK: how to spend abroad without card fees"
+topics: [travel]
 description: "Holiday in Spain, a city break in Paris or a long trip further afield? How to avoid the 3% foreign fee, pick a travel card, and always get the real rate abroad."
 date: 2026-12-15
 author: MonitoRate

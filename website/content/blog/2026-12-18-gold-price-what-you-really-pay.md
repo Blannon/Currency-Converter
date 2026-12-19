@@ -1,5 +1,6 @@
 ---
 title: "Gold is down 15% in a year. What you really pay when you buy it"
+topics: [markets]
 description: "Gold was about $3,675 an ounce on 17 December, down from $4,345 a year earlier. Why the shop price is higher than the news price, and how to compare."
 date: 2026-12-18
 author: MonitoRate Editorial Team

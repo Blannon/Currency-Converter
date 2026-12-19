@@ -1,5 +1,6 @@
 ---
 title: "Card machine abroad? Always pay in the local currency"
+topics: [travel]
 description: "Dynamic currency conversion sounds helpful and usually costs 3 to 8% more. Here's how to spot it at card machines and ATMs abroad."
 date: 2026-12-06
 author: MonitoRate

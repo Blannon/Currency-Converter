@@ -1,5 +1,6 @@
 ---
 title: "Kenya, Tanzania, Uganda and Rwanda on one trip: a money guide"
+topics: [travel]
 description: "Four countries, four currencies. How to pay for an East Africa trip: shillings, francs, dollars, cards and mobile money, plus what common amounts are worth."
 date: 2026-12-15
 author: MonitoRate

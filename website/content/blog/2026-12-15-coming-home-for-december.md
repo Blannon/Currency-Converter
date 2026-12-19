@@ -1,5 +1,6 @@
 ---
 title: "Home for December: how Kenyans abroad can make their money go further"
+topics: [sending-money, travel]
 description: "Flying home to Kenya for the holidays? How to bring money, pay in shillings, help family and plan for January school fees without losing money to bad rates."
 date: 2026-12-15
 author: MonitoRate

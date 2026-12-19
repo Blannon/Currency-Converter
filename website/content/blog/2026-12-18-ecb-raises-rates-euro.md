@@ -1,5 +1,6 @@
 ---
 title: "ECB raises rates to 2.75%: why the euro is still weak"
+topics: [markets]
 description: "The ECB raised rates for the third time this year on 17 December. What it means for the euro, travellers, borrowers and people sending money."
 date: 2026-12-18T06:05:00Z
 author: MonitoRate Editorial Team

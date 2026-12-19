@@ -1,5 +1,6 @@
 ---
 title: "Sending money from the UAE and Saudi Arabia: get more home"
+topics: [sending-money]
 description: "Working in the Gulf? How to compare exchange houses, banks and apps for sending dirhams and riyals to India, Pakistan, the Philippines and Kenya."
 date: 2026-12-08
 author: MonitoRate

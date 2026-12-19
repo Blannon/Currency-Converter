@@ -1,5 +1,6 @@
 ---
 title: "ATM abroad asked you to accept the conversion? Press decline"
+topics: [travel]
 description: "Foreign ATMs often offer to convert your withdrawal at a guaranteed rate. It's one of the most expensive mistakes travellers make. Here's what to press."
 date: 2026-12-08
 author: MonitoRate

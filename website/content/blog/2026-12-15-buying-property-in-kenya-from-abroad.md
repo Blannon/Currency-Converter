@@ -1,5 +1,6 @@
 ---
 title: "Buying land or a home in Kenya from abroad: moving the money safely"
+topics: [sending-money]
 description: "Diaspora Kenyans and foreigners buying property in Kenya move big sums. How the rules work, the checks to do first, and how much the transfer route really costs."
 date: 2026-12-15
 author: MonitoRate

@@ -1,5 +1,6 @@
 ---
 title: "Paying suppliers in China: the cheapest safe ways, from anywhere"
+topics: [business]
 description: "Bank wire, Wise Business, Payoneer, PayPal or a card? What it really costs to pay a Chinese supplier, how to avoid payment scams, and what lands after duty."
 date: 2026-12-15
 author: MonitoRate

@@ -1,5 +1,6 @@
 ---
 title: "Sending money home for Christmas while the dollar is strong"
+topics: [sending-money, markets]
 description: "The dollar is buying more pesos, rupees and rand than for most of 2026. When to send before the holidays, and how to keep the gain from fees."
 date: 2026-12-19T09:00:00Z
 author: MonitoRate Editorial Team

@@ -1,5 +1,6 @@
 ---
 title: "Bank of England holds rates at 4%: what it means for the pound"
+topics: [markets]
 description: "The Bank of England kept rates on hold in a 5-4 vote on 17 December. What it means for sterling, travellers, borrowers and money sent abroad."
 date: 2026-12-18T06:10:00Z
 author: MonitoRate Editorial Team

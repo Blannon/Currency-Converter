@@ -1,5 +1,6 @@
 ---
 title: "South Africa petrol price: cuts expected in January 2027"
+topics: [markets]
 description: "Mid-month data points to cheaper petrol and diesel in January 2027. The numbers so far, why oil and the rand drive them, and what could change."
 date: 2026-12-18T06:25:00Z
 author: MonitoRate Editorial Team

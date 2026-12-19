@@ -1,5 +1,6 @@
 ---
 title: "PayPal vs Payoneer vs Wise: what a Kenyan freelancer keeps"
+topics: [business, sending-money]
 description: "A client pays you in dollars. How much reaches M-Pesa depends on the route. Here's where the money goes, and how to check before you withdraw."
 date: 2026-12-06
 author: MonitoRate

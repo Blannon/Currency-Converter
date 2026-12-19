@@ -1,5 +1,6 @@
 ---
 title: "Freelancers: why your Upwork or PayPal payout is lower than expected"
+topics: [business]
 description: "Paid in dollars on Upwork, Fiverr or PayPal? The exchange rate on withdrawal often costs more than the fees. How to see the gap and keep more of it."
 date: 2026-12-08
 author: MonitoRate

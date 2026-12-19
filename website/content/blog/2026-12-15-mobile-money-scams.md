@@ -1,5 +1,6 @@
 ---
 title: "Mobile money scams: 'sent by mistake', fake texts and SIM swaps"
+topics: [scams, sending-money]
 description: "The tricks used against M-Pesa, MTN MoMo, GCash, UPI, Zelle and Cash App users worldwide, how to spot each one, and what to do if you're caught."
 date: 2026-12-15
 author: MonitoRate Editorial Team

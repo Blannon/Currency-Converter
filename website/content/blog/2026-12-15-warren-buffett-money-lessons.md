@@ -1,5 +1,6 @@
 ---
 title: "Warren Buffett's will, and the simple money lessons he left everyone"
+topics: [markets]
 description: "Warren Buffett died on 1 December at 96. What his will says, the plain money habits he taught for decades, and the scams using his name."
 date: 2026-12-15T08:00:00Z
 author: MonitoRate Editorial Team

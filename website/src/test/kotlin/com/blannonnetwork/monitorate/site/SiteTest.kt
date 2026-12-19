@@ -3,6 +3,7 @@ package com.blannonnetwork.monitorate.site
 import com.blannonnetwork.monitorate.site.blog.Authors
 import com.blannonnetwork.monitorate.site.blog.Blog
 import com.blannonnetwork.monitorate.site.blog.Section
+import com.blannonnetwork.monitorate.site.blog.Topic
 import com.blannonnetwork.monitorate.site.content.Safety
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.ImportCosts
@@ -36,6 +37,7 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     private lateinit var authors: Authors
 
     private val pages get() = listOf("/", "/privacy.html", "/404.html", "/blog/", "/news/", "/scams/", "/about/", "/disclaimer/") +
+        Topic.entries.map { "/${it.path}" } +
         authors.all().map { "/${it.path}" } +
         "/currencies/" + Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" } +
         I18n.translated.flatMap { lang -> listOf("/$lang/blog/") + blog.postsIn(lang).map { "/${it.path}" } } +
@@ -397,5 +399,37 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
             assertTrue(html.contains("\"@type\":\"ProfilePage\""), "ProfilePage for ${a.id}")
         }
         mvc.get("/authors/nobody/").andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `every post is for one or two audiences, and each audience has a page, a feed and its tools`() {
+        blog.posts().forEach { p -> assertTrue(p.topics.size in 1..2, "${p.slug} needs one or two topics, has ${p.topics}") }
+        val sitemap = page("/sitemap.xml")
+        val llms = page("/llms.txt")
+        Topic.entries.forEach { t ->
+            val posts = blog.postsIn(t)
+            assertTrue(posts.size >= 5, "${t.id} has only ${posts.size} posts")
+            val html = page("/${t.path}")
+            posts.forEach { p -> assertTrue(html.contains("/${p.path}\""), "${t.id} page lists ${p.slug}") }
+            t.tools.forEach { tool -> assertTrue(html.contains("/Currency-Converter/${tool.path}\"") || t == Topic.SCAMS, "${t.id} links ${tool.path}") }
+            val feed = page("/${t.feed}")
+            assertTrue(feed.startsWith("<?xml") && posts.all { feed.contains(it.path) }, "${t.id} feed")
+            assertTrue(sitemap.contains("Currency-Converter/${t.path}</loc>"), "${t.id} in sitemap")
+            assertTrue(llms.contains(t.path), "${t.id} in llms.txt")
+        }
+        mvc.get("/travel-money/nothing/").andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `posts link their audiences and suggest more for the same audience`() {
+        blog.posts().forEach { p ->
+            val html = page("/" + p.path)
+            val main = p.topics.first()
+            assertTrue(html.contains("href=\"/Currency-Converter/${main.path}\""), "${p.slug} links ${main.path}")
+            val related = blog.related(p, blog.posts())
+            assertTrue(related.size == 3 && related.none { it.slug == p.slug }, "related for ${p.slug}")
+            assertTrue(main in related.first().topics, "${p.slug} suggests a post for ${main.id} first")
+            assertTrue(html.contains("More for ${main.label.lowercase()}"), "related heading on ${p.slug}")
+        }
     }
 }

@@ -1,5 +1,6 @@
 ---
 title: "Working remotely from Kenya: the digital nomad permit and getting paid"
+topics: [business, travel]
 description: "Kenya now has a digital nomad work permit. Who it's for, what it costs, and how remote workers get paid in dollars and spend in shillings without losing 4%."
 date: 2026-12-15
 author: MonitoRate

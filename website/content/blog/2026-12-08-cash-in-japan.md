@@ -1,5 +1,6 @@
 ---
 title: "Do you need cash in Japan? Yen, cards and ATMs explained"
+topics: [travel]
 description: "Japan takes far more cards than it used to, but cash still matters. How much yen to carry, which ATMs take foreign cards, and how to avoid fees."
 date: 2026-12-08
 author: MonitoRate

@@ -1,5 +1,6 @@
 ---
 title: "Sending money to the Philippines: what your family really receives"
+topics: [sending-money]
 description: "For OFWs and Filipinos abroad: compare bank deposit, GCash and Maya, and cash pickup by the pesos that arrive, with real examples from the US, UAE and Saudi Arabia."
 date: 2026-12-15
 author: MonitoRate

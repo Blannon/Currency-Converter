@@ -1,5 +1,6 @@
 ---
 title: "Trump is disappointed in Fed chair Warsh. Does the dollar care?"
+topics: [markets]
 description: "Donald Trump criticised the Fed and Kevin Warsh on 17 December for not cutting rates. What the Fed decided, and what it means for the dollar."
 date: 2026-12-18T06:20:00Z
 author: MonitoRate Editorial Team

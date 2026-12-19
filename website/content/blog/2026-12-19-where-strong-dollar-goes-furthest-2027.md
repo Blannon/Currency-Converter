@@ -1,5 +1,6 @@
 ---
 title: "Where the strong dollar goes furthest for your 2027 trip"
+topics: [travel, markets]
 description: "The euro is at a 21-month low and the peso, baht and rand are near their weakest. The places where US dollars buy the most right now, compared."
 date: 2026-12-19T10:00:00Z
 author: MonitoRate Editorial Team

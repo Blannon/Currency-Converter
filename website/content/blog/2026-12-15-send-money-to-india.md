@@ -1,5 +1,6 @@
 ---
 title: "Sending money to India: how NRIs get the most rupees"
+topics: [sending-money]
 description: "From the US, UK, UAE or Canada, the route you choose can cost thousands of rupees per transfer. How NRIs compare, which account to use, and UPI with a foreign number."
 date: 2026-12-15
 author: MonitoRate

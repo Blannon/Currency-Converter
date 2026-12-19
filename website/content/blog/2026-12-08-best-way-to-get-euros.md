@@ -1,5 +1,6 @@
 ---
 title: "The cheapest way to get euros for your trip to Europe"
+topics: [travel]
 description: "Airport bureau, bank, ATM or card? We compare the usual ways to get euros and show what each really costs against the real exchange rate."
 date: 2026-12-08
 author: MonitoRate

@@ -1,5 +1,6 @@
 ---
 title: "Bank of Japan raises rates to 1.5%: what it means for the yen"
+topics: [markets, travel]
 description: "Japan's central bank lifted rates to a 31-year high on 18 December, yet the yen is still above 160 per dollar. What it means for you."
 date: 2026-12-18T06:00:00Z
 author: MonitoRate Editorial Team

@@ -1,5 +1,6 @@
 ---
 title: "Sending money home: how to find the real cost of a transfer"
+topics: [sending-money]
 description: "The fee is only half the cost of sending money abroad. How to compare transfers by what actually arrives, with examples for Kenya, India, Nigeria and more."
 date: 2026-12-08
 author: MonitoRate

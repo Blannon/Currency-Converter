@@ -4,6 +4,7 @@ import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.blog.Authors
 import com.blannonnetwork.monitorate.site.blog.Blog
 import com.blannonnetwork.monitorate.site.blog.Section
+import com.blannonnetwork.monitorate.site.blog.Topic
 import com.blannonnetwork.monitorate.site.content.ImportCosts
 import com.blannonnetwork.monitorate.site.content.Markets
 import com.blannonnetwork.monitorate.site.content.Partners
@@ -38,7 +39,7 @@ class SiteController(
         listOf("", "currencies/", ImportPages.PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
             listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
         } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
-            listOf("news/", "scams/", "about/", "disclaimer/") + listOfNotNull("support/".takeIf { site.donationsLive }) +
+            listOf("news/", "scams/") + Topic.entries.filter { it.ownPage }.map { it.path } + listOf("about/", "disclaimer/") + listOfNotNull("support/".takeIf { site.donationsLive }) +
             authors.all().map { it.path } + "privacy.html"
 
     /** Pages the static export must include although they aren't public yet, such as the PayPal sandbox test page. */
@@ -75,7 +76,14 @@ class SiteController(
     fun news() = html(pages.newsHub(blog.postsIn(Section.NEWS)))
 
     @GetMapping("/scams/")
-    fun scams() = html(pages.scamsHub(blog.postsIn(Section.SCAMS), blog.posts()))
+    fun scams() = html(pages.scamsHub(blog.postsIn(Topic.SCAMS), blog.posts()))
+
+    /** Audience pages: travellers, sending money home, importers and small business, markets and rates. */
+    @GetMapping("/{path:travel-money|send-money-home|business|markets}/")
+    fun topic(@PathVariable path: String): ResponseEntity<String> {
+        val topic = Topic.byPath("$path/") ?: return html(pages.notFound(), HttpStatus.NOT_FOUND)
+        return html(pages.topicPage(topic, blog.postsIn(topic)))
+    }
 
     @GetMapping("/about/")
     fun about() = html(pages.about())
@@ -127,7 +135,8 @@ class SiteController(
         val byLang = I18n.languages.keys.associateWith { blog.postsIn(it) }
         val posts = byLang.values.flatten().associateBy { it.path }
         val indexes = byLang.mapKeys { (lang, _) -> I18n.prefix(lang) + "blog/" } +
-            Section.entries.mapNotNull { sec -> sec.hub?.let { it to blog.postsIn(sec) } }
+            Section.entries.mapNotNull { sec -> sec.hub?.let { it to blog.postsIn(sec) } } +
+            Topic.entries.associate { it.path to blog.postsIn(it) }
         val urls = publicPaths().joinToString("") { p ->
             val lastmod = when {
                 p == "privacy.html" || p == "about/" || p == "disclaimer/" || p == "support/" || p.startsWith("authors/") -> null

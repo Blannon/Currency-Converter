@@ -1,5 +1,6 @@
 ---
 title: "Moving to Dubai or Saudi Arabia: setting up your money as an expat"
+topics: [sending-money]
 description: "New job in the UAE, Saudi Arabia or Qatar? How to open a salary account, send money home every month at a good rate, and avoid the costly mistakes new expats make."
 date: 2026-12-15
 author: MonitoRate

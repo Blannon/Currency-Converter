@@ -34,6 +34,7 @@ cd website
 | Styles | `resources/site.css` (brand orange `#FF6D00`, deep orange `#C43600`) |
 | Privacy policy | `views/Privacy.kt`, published at `/privacy.html` for the Play Store listing |
 | Money news, scam alerts | Posts with `section: news` or `section: scams`, listed at `/news/` and `/scams/` |
+| Audience pages | Every post has `topics: [travel]` (one or two of travel, sending-money, business, scams, markets). Each topic has a page (`/travel-money/`, `/send-money-home/`, `/business/`, `/scams/`, `/markets/`), an RSS feed (`feed.xml` under it) and its tools; posts suggest more for the same audience. A test fails if a post has no topic |
 | Where to report a scam, by country | `content/Safety.kt` (re-check the links every few months) |
 | Writers and author pages | `content/authors.yml` (Pages CMS: **Writers**), pages at `/authors/<id>/` |
 | About, disclaimer | `about()` and `disclaimer()` in `views/Pages.kt` |

@@ -4,6 +4,7 @@ import com.blannonnetwork.monitorate.site.SiteProperties
 import com.blannonnetwork.monitorate.site.blog.Author
 import com.blannonnetwork.monitorate.site.blog.Post
 import com.blannonnetwork.monitorate.site.blog.Section
+import com.blannonnetwork.monitorate.site.blog.Topic
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.Market
 import com.blannonnetwork.monitorate.site.content.Markets
@@ -416,20 +417,21 @@ class Pages(
                     h2 { +"Whoever you are, wherever it's going." }
                 }
                 div("aud") {
-                    aud(Icons.suitcase, "Travellers", "Card or cash? Bureau or ATM? Know before you pay, with or without data.")
-                    aud(Icons.globe, "Expats and diaspora", "Sending money home from the UK, Europe, the Gulf or North America, without the hidden markup.")
-                    aud(Icons.laptop, "Freelancers", "Getting paid in dollars? See whether PayPal, Payoneer, Wise or your bank leaves you the most.")
+                    aud(Icons.suitcase, "Travellers", "Card or cash? Bureau or ATM? Know before you pay, with or without data.", Topic.TRAVEL)
+                    aud(Icons.globe, "Expats and diaspora", "Sending money home from the UK, Europe, the Gulf or North America, without the hidden markup.", Topic.SENDING)
+                    aud(Icons.laptop, "Freelancers", "Getting paid in dollars? See whether PayPal, Payoneer, Wise or your bank leaves you the most.", Topic.BUSINESS)
                     aud(Icons.home, "Kenya and East Africa", "Shillings first: M-Pesa, PesaLink, KES, UGX, TZS and RWF built in.")
                 }
             }
         }
     }
 
-    private fun FlowContent.aud(icon: String, title: String, text: String) {
+    private fun FlowContent.aud(icon: String, title: String, text: String, topic: Topic? = null) {
         article("aud-card") {
             div("aud-ic") { raw(icon) }
             h3 { +title }
             p { +text }
+            if (topic != null) a(href = site.href(topic.path), classes = "aud-link") { +"Guides for you"; raw(Icons.arrowRight) }
         }
     }
 
@@ -620,6 +622,7 @@ class Pages(
                         }
                         p("lead") { +t("blog.lead") }
                         languageLinks(I18n.languages.keys.associateWith { I18n.prefix(it) + "blog/" }, lang)
+                        if (lang == I18n.DEFAULT) topicNav()
                     }
                 }
                 section("sec blog-sec") {
@@ -710,6 +713,7 @@ class Pages(
                         if (profile != null) a(href = site.href(profile)) { attributes["rel"] = "author"; +post.author } else +post.author
                     }
                     languageLinks(versions.mapValues { (_, v) -> v.path }, lang)
+                    if (lang == I18n.DEFAULT) topicNav(post.topics, "Topics")
                     if (post.cover != null) {
                         figure("post-figure") {
                             img(src = post.cover, alt = post.coverAlt, classes = "post-cover") {
@@ -746,6 +750,7 @@ class Pages(
                             trueCost(r, ex.scenario, ex.from, ex.to, ex.amount, idPrefix = "post", links = links(), localize = true, lang = lang)
                         }
                     }
+                    if (lang == I18n.DEFAULT) postTools(post)
                     shareBar(post)
                     div("post-cta") {
                         p { strong { +t("cta.strong") }; +t("cta.rest") }
@@ -756,8 +761,16 @@ class Pages(
                     section("sec blog-sec") {
                         attributes["data-related"] = "true"
                         div("wrap") {
-                            h2("h3") { +t("post.more") }
+                            val topic = post.topics.firstOrNull()?.takeIf { lang == I18n.DEFAULT && topicOf(more.first(), it) }
+                            h2("h3") { +(topic?.let { "More for ${it.label.lowercase()}" } ?: t("post.more")) }
                             postCards(more)
+                            if (topic != null) {
+                                p {
+                                    a(href = site.href(topic.path), classes = "btn btn-ghost") {
+                                        +"All ${topic.label.lowercase()} guides"; raw(Icons.arrowRight)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1315,6 +1328,7 @@ class Pages(
                             +("When a central bank moves rates, a currency jumps or a famous investor makes headlines, we explain " +
                                 "what changes for people who earn, spend, save or send money across borders. No hype, no tips.")
                         }
+                        topicNav()
                     }
                 }
                 section("sec blog-sec") {
@@ -1374,6 +1388,7 @@ class Pages(
                             +("Scammers follow the money, and money that crosses borders is their favourite. Here's how the " +
                                 "common tricks work, the signs they share, and where to check a company or report a scam wherever you live.")
                         }
+                        topicNav(current = Topic.SCAMS)
                     }
                 }
                 section("sec") {
@@ -1454,6 +1469,113 @@ class Pages(
                     br()
                     span("muted") { +ch.note }
                 }
+            }
+        }
+    }
+
+    // ---------- Audience topics ----------
+
+    private fun topicOf(p: Post, topic: Topic) = topic in p.topics || (topic == Topic.SCAMS && p.section == Section.SCAMS)
+
+    /** Links to the audience pages: every topic on hubs and the blog, or one post's own topics. */
+    private fun FlowContent.topicNav(topics: List<Topic> = Topic.entries, label: String = "Browse by who you are", current: Topic? = null) {
+        if (topics.isEmpty()) return
+        nav("topics") {
+            attributes["aria-label"] = label
+            ul("chips") {
+                topics.forEach { t ->
+                    li {
+                        if (t == current) span("chip-on") { attributes["aria-current"] = "page"; +t.label }
+                        else a(href = site.href(t.path)) { +t.label }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun FlowContent.toolCards(topic: Topic) {
+        ul("scam-grid tool-grid") {
+            topic.tools.forEach { tool ->
+                li {
+                    h3 { +tool.label }
+                    p { +tool.text }
+                    a(href = site.href(tool.path)) { attributes["aria-label"] = "Open ${tool.label}"; +"Open"; raw(Icons.arrowRight) }
+                }
+            }
+        }
+    }
+
+    /** Under a post: the tools that fit its main audience, so a reader can act on what they just read. */
+    private fun FlowContent.postTools(post: Post) {
+        val topic = post.topics.firstOrNull() ?: return
+        aside("note post-tools") {
+            p {
+                strong { +"Tools for ${topic.label.lowercase()}: " }
+                topic.tools.forEachIndexed { i, tool ->
+                    if (i > 0) +" · "
+                    a(href = site.href(tool.path)) { +tool.label }
+                }
+            }
+        }
+    }
+
+    /** One audience's page: its tools first, then every post for it, newest first, and its own feed. */
+    fun topicPage(topic: Topic, posts: List<Post>): String {
+        val meta = PageMeta(
+            path = topic.path,
+            title = topic.title,
+            description = topic.description,
+            jsonLd = listOf(
+                collectionLd(topic.path, topic.label, posts),
+                crumbsLd(listOf("MonitoRate" to site.url(), "Blog" to site.url("blog/"), topic.label to site.url(topic.path))),
+            ),
+        )
+        return layout.page(meta, rates(), links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        nav("crumbs") {
+                            attributes["aria-label"] = "Breadcrumb"
+                            a(href = site.href()) { +"MonitoRate" }
+                            span { +" / " }
+                            a(href = site.href("blog/")) { +"Blog" }
+                            span { +" / ${topic.label}" }
+                        }
+                        p("pill") { span("dot") {}; +topic.label }
+                        h1 { +topic.h1; em { +topic.h1em }; +"." }
+                        p("lead") { +topic.lead }
+                        topicNav(current = topic)
+                    }
+                }
+                section("sec") {
+                    div("wrap") {
+                        h2 { +"Tools for ${topic.label.lowercase()}" }
+                        toolCards(topic)
+                    }
+                }
+                section("sec blog-sec") {
+                    div("wrap") {
+                        h2 { +"Guides and news" }
+                        if (topic == Topic.MARKETS) {
+                            aside("note") {
+                                p {
+                                    strong { +"Education, not advice. " }
+                                    +"We explain the news; we don't tell anyone what to buy or sell. "
+                                    a(href = site.href("disclaimer/")) { +"Read our disclaimer" }
+                                    +"."
+                                }
+                            }
+                        }
+                        if (posts.isEmpty()) p("lead") { +"The first guides are on their way." } else postCards(posts)
+                        p("muted small") {
+                            +"Follow along: "
+                            a(href = site.href(topic.feed)) { +"${topic.label} RSS feed" }
+                            +"."
+                        }
+                    }
+                }
+                finalCta()
             }
         }
     }

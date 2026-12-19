@@ -1,5 +1,6 @@
 ---
 title: "US travelers abroad: get local cash and pay by card without fees"
+topics: [travel]
 description: "Heading to Europe, Mexico, Japan or beyond? How American travelers avoid foreign transaction fees, ATM charges and bad exchange rates, with real numbers."
 date: 2026-12-15
 author: MonitoRate

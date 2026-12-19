@@ -1,5 +1,6 @@
 ---
 title: "Fake forex and crypto trading platforms: how the scam works"
+topics: [scams, markets]
 description: "Big profits on screen, then a fee to withdraw. How fake forex, crypto and stock trading platforms work, the warning signs, and how to check a broker's licence."
 date: 2026-12-15
 author: MonitoRate Editorial Team
