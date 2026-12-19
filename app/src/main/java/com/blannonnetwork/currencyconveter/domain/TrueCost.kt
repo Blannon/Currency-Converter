@@ -19,7 +19,12 @@ data class Route(
     val lastMileFeeUsd: Double = 0.0,
     val note: String = "",
     val partnerUrl: String? = null,
-)
+    /** Names for one payout currency, when the last step differs there, such as M-Pesa for KES. Same as the website. */
+    val names: Map<String, String> = emptyMap(),
+) {
+    /** What to call this route when the money lands in [to]. */
+    fun nameFor(to: String): String = names[to] ?: name
+}
 
 @Serializable
 data class RouteCatalog(
@@ -52,7 +57,7 @@ object TrueCostCalculator {
                 val afterFees = (amount - route.fixedFeeUsd * usdToFrom) * (1 - route.percentFee / 100)
                 val converted = afterFees * rate * (1 - route.fxMarkupPercent / 100)
                 val received = (converted - route.lastMileFeeUsd * usdToTo).coerceAtLeast(0.0)
-                RouteResult(route, received, (ideal - received) / ideal * 100)
+                RouteResult(route.copy(name = route.nameFor(to)), received, (ideal - received) / ideal * 100)
             }
             .sortedByDescending { it.received }
     }

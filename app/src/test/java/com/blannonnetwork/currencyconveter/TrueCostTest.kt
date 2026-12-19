@@ -47,6 +47,13 @@ class TrueCostTest {
     }
 
     @Test
+    fun routeNamesFollowThePayoutCurrency() {
+        val route = Route("wise", "Wise account, then to your bank", Scenario.RECEIVE, names = mapOf("KES" to "Wise, then PesaLink"))
+        assertEquals("Wise, then PesaLink", TrueCostCalculator.compare(100.0, "USD", "KES", table, listOf(route)).single().route.name)
+        assertEquals("Wise account, then to your bank", TrueCostCalculator.compare(100.0, "USD", "EUR", table, listOf(route)).single().route.name)
+    }
+
+    @Test
     fun cardMachineMarkup() {
         // EUR 84 is fair at $93.33; machine asks $98
         val r = RateCheck.cardMachine(84.0, 98.0, "EUR", "USD", table)!!

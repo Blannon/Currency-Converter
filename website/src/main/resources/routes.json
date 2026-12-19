@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-06",
+  "checked": "2026-12-19",
   "routes": [
     {"id": "wise_receive", "name": "Wise account, then to your bank", "names": {"KES": "Wise account to bank, then PesaLink"}, "scenario": "RECEIVE", "fxMarkupPercent": 0.6, "lastMileFeeUsd": 0.15, "note": "Estimate: Wise conversion fee", "partnerUrl": "https://wise.com"},
     {"id": "payoneer_receive", "name": "Payoneer to your bank", "names": {"KES": "Payoneer to bank or M-Pesa"}, "scenario": "RECEIVE", "fxMarkupPercent": 2.0, "note": "Estimate: withdrawal conversion above mid-market", "partnerUrl": "https://www.payoneer.com"},
