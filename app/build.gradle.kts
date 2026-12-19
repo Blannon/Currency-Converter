@@ -23,12 +23,10 @@ android {
         versionCode = 3
         versionName = "1.2"
 
-        // AdMob ids are public, not secrets. Google's test ids are used until real ones are set
-        // in gradle.properties (ADMOB_APP_ID, ADMOB_BANNER_ID). Never click your own live ads.
-        val admobAppId = (project.findProperty("ADMOB_APP_ID") as String?) ?: "ca-app-pub-3940256099942544~3347511713"
-        val admobBannerId = (project.findProperty("ADMOB_BANNER_ID") as String?) ?: "ca-app-pub-3940256099942544/9214589741"
-        manifestPlaceholders["admobAppId"] = admobAppId
-        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+        // AdMob ids are public, not secrets. Debug and preview builds always use Google's test ids,
+        // so nobody taps a live ad while testing. Only release builds use the real MonitoRate ids.
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -69,6 +67,12 @@ android {
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Real AdMob ids (app "MonitoRate", banner unit "MonitoRate banner"). Can be overridden with
+            // ADMOB_APP_ID / ADMOB_BANNER_ID in gradle.properties.
+            val admobAppId = (project.findProperty("ADMOB_APP_ID") as String?) ?: "ca-app-pub-6095121837058746~9790551375"
+            val admobBannerId = (project.findProperty("ADMOB_BANNER_ID") as String?) ?: "ca-app-pub-6095121837058746/8926869720"
+            manifestPlaceholders["admobAppId"] = admobAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
