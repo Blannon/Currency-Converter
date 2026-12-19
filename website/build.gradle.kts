@@ -49,3 +49,30 @@ val exportSite by tasks.registering(JavaExec::class) {
     mainClass.set("com.blannonnetwork.monitorate.site.export.StaticExporterKt")
     args(layout.buildDirectory.dir("site").get().asFile.absolutePath)
 }
+
+/** `./gradlew studioPassword`: sets the password for MonitoRate Studio (writes the git-ignored studio.properties). */
+val studioPassword by tasks.registering(JavaExec::class) {
+    group = "studio"
+    description = "Sets the MonitoRate Studio password"
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.blannonnetwork.monitorate.site.studio.PasswordsKt")
+    standardInput = System.`in`
+    args(file("studio.properties").absolutePath)
+}
+
+/** `./gradlew studio`: runs the site with Studio switched on, at http://localhost:8080/Currency-Converter/admin/. */
+val studio by tasks.registering(JavaExec::class) {
+    group = "studio"
+    description = "Runs MonitoRate Studio on this computer"
+    dependsOn(tasks.classes)
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.blannonnetwork.monitorate.site.SiteApplicationKt")
+    workingDir = projectDir
+    // Only this computer can reach it; rates aren't needed for writing.
+    args("--server.address=127.0.0.1", "--site.fetch-rates=false")
+    doFirst {
+        require(file("studio.properties").exists()) { "Run ./gradlew studioPassword first to choose your Studio password." }
+        println("MonitoRate Studio: open http://localhost:8080/Currency-Converter/admin/")
+    }
+}

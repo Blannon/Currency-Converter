@@ -144,14 +144,20 @@ class Blog(private val site: SiteProperties) {
         .mapNotNull { lang -> postsIn(lang).firstOrNull { it.key == post.key }?.let { lang to it } }
         .toMap()
 
-    private fun read(file: File, lang: String): Post? {
+    /**
+     * Reads one post file even if it's a draft or dated in the future, for MonitoRate Studio's preview and to check a
+     * post before saving it. Throws with a plain message if the file wouldn't build.
+     */
+    fun parse(file: File, lang: String): Post = read(file, lang, includeDrafts = true)!!
+
+    private fun read(file: File, lang: String, includeDrafts: Boolean = false): Post? {
         val text = file.readText().replace("\r\n", "\n")
         val match = Regex("^---\n(.*?)\n---\n?(.*)$", RegexOption.DOT_MATCHES_ALL).find(text)
             ?: error("${file.name}: front matter (--- ... ---) missing")
         val (yaml, body) = match.destructured
         @Suppress("UNCHECKED_CAST")
         val meta = (Yaml(SafeConstructor(LoaderOptions())).load<Any?>(yaml) as? Map<String, Any?>).orEmpty()
-        if (meta["draft"] == true) return null
+        if (meta["draft"] == true && !includeDrafts) return null
         val title = meta["title"]?.toString()?.trim().orEmpty().ifEmpty { error("${file.name}: title missing") }
         val date = day(meta["date"])
             ?: Regex("^(\\d{4}-\\d{2}-\\d{2})").find(file.name)?.groupValues?.get(1)?.let(LocalDate::parse)
