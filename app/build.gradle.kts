@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
@@ -42,7 +44,7 @@ android {
     // Without it, release builds come out unsigned (CI still builds them).
     val keystorePropsFile = rootProject.file("keystore.properties")
     val keystoreProps =
-        java.util.Properties().apply {
+        Properties().apply {
             if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
         }
     signingConfigs {
