@@ -38,7 +38,11 @@ class SiteController(
         listOf("", "currencies/", ImportPages.PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
             listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
         } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
-            listOf("news/", "scams/", "about/", "disclaimer/") + authors.all().map { it.path } + "privacy.html"
+            listOf("news/", "scams/", "about/", "disclaimer/") + listOfNotNull("support/".takeIf { site.donationsLive }) +
+            authors.all().map { it.path } + "privacy.html"
+
+    /** Pages the static export must include although they aren't public yet, such as the PayPal sandbox test page. */
+    fun hiddenPaths(): List<String> = listOfNotNull("support/".takeIf { site.donationsOn && !site.donationsLive })
 
     private fun html(body: String, status: HttpStatus = HttpStatus.OK) =
         ResponseEntity.status(status).contentType(MediaType("text", "html", Charsets.UTF_8)).body(body)
@@ -75,6 +79,9 @@ class SiteController(
 
     @GetMapping("/about/")
     fun about() = html(pages.about())
+
+    @GetMapping("/support/")
+    fun support() = if (site.donationsOn) html(pages.support()) else html(pages.notFound(), HttpStatus.NOT_FOUND)
 
     @GetMapping("/disclaimer/")
     fun disclaimer() = html(pages.disclaimer())
@@ -123,7 +130,7 @@ class SiteController(
             Section.entries.mapNotNull { sec -> sec.hub?.let { it to blog.postsIn(sec) } }
         val urls = publicPaths().joinToString("") { p ->
             val lastmod = when {
-                p == "privacy.html" || p == "about/" || p == "disclaimer/" || p.startsWith("authors/") -> null
+                p == "privacy.html" || p == "about/" || p == "disclaimer/" || p == "support/" || p.startsWith("authors/") -> null
                 p in indexes -> indexes.getValue(p).maxOfOrNull { it.modified }
                 p in posts -> posts.getValue(p).modified
                 else -> today

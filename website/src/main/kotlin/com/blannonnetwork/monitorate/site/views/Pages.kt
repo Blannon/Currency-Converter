@@ -1514,6 +1514,11 @@ class Pages(
                         +("The app has one small banner ad and an optional Pro upgrade. Some \"Open\" buttons are referral links that may " +
                             "earn us a fee if you sign up; they are marked, and they never change the order of the results. Nobody pays to be " +
                             "ranked, reviewed or mentioned in an article. MonitoRate never holds or moves your money.")
+                        if (site.donationsLive) {
+                            +" Readers can also "
+                            a(href = site.href("support/")) { +"support MonitoRate" }
+                            +" through PayPal. Support never buys a place in our results or articles."
+                        }
                     }
                     h2 { id = "standards"; +"Editorial standards" }
                     ul {
@@ -1548,6 +1553,68 @@ class Pages(
                         +". For help with the app, use the contact link on our "
                         a(href = site.playUrl) { +"Google Play page" }
                         +"."
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * "Support MonitoRate": a PayPal hosted Donate button. It is a plain form that posts to PayPal's own page, so the
+     * site loads no PayPal script and never sees payment details. Not linked from the app: Google Play only lets apps
+     * point to other ways to pay for tax-exempt donations.
+     */
+    fun support(): String {
+        val meta = PageMeta(
+            path = "support/",
+            title = "Support MonitoRate | MonitoRate",
+            description = "MonitoRate is free, with no sign-up. If it saved you money, you can support it through PayPal. " +
+                "You pay on PayPal's own secure page.",
+            jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Support MonitoRate" to site.url("support/")))),
+            indexable = site.donationsLive,
+        )
+        return layout.page(meta, rates(), links()) {
+            main("prose-page") {
+                id = "main"
+                article("wrap prose support") {
+                    h1 { +"Support MonitoRate" }
+                    p("lead") {
+                        +("MonitoRate is free, with no account and no sign-up. If it helped you keep more of your money, you can " +
+                            "chip in to keep it free and independent.")
+                    }
+                    if (site.paypalSandbox) {
+                        p("note") {
+                            strong { +"Test mode. " }
+                            +"This button uses PayPal's sandbox, so no real money moves. Sign in with a sandbox buyer account to test it."
+                        }
+                    }
+                    form(action = site.paypalDonateAction, classes = "support-form") {
+                        attributes["method"] = "post"
+                        attributes["target"] = "_top"
+                        input(type = InputType.hidden, name = "hosted_button_id") { value = site.paypalDonateButtonId }
+                        button(classes = "btn btn-deep") {
+                            type = ButtonType.submit
+                            +"Support with PayPal"
+                        }
+                    }
+                    p("muted small") { +"You choose the amount on PayPal's page. You can pay with a PayPal account or, where PayPal offers it, a card." }
+                    h2 { +"Good to know" }
+                    ul {
+                        li { +"You pay on PayPal's own secure page. Your card and bank details go to PayPal and never reach MonitoRate." }
+                        li { +"PayPal tells us your name, email address and the amount, as it does for any payment. We don't add you to any mailing list." }
+                        li { +"MonitoRate isn't a charity, so support isn't tax-deductible." }
+                        li { +"Support is a thank-you, not a purchase. It doesn't unlock Pro or anything else, and it never changes our rankings or articles." }
+                        li {
+                            +"Questions or a mistake? "
+                            a(href = site.href("about/#contact")) { +"Contact us" }
+                            +"."
+                        }
+                    }
+                    h2 { +"Free ways to help" }
+                    ul {
+                        li { +"Rate the app on "; a(href = site.playUrl) { +"Google Play" }; +"." }
+                        li { +"Share a calculator result with someone who sends or spends money abroad." }
+                        li { +"Tell us when a fee or rate looks wrong, so we can fix it for everyone." }
                     }
                 }
             }
@@ -1700,7 +1767,7 @@ class Pages(
         return layout.page(meta, rates(), links()) {
             main("prose-page") {
                 id = "main"
-                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank()) }
+                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank(), site.donationsLive) }
             }
         }
     }

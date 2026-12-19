@@ -230,6 +230,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
                         li { a(href = site.href("news/")) { +t("nav.news") } }
                         li { a(href = site.href("scams/")) { +t("nav.scams") } }
                         li { a(href = site.href("about/")) { +t("foot.about") } }
+                        if (site.donationsLive) li { a(href = site.href("support/")) { +t("foot.support") } }
                         li { a(href = site.href("disclaimer/")) { +t("foot.disclaimer") } }
                         li { a(href = site.href("privacy.html")) { +t("foot.privacy") } }
                     }
