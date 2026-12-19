@@ -177,12 +177,15 @@
       form.amount.setAttribute("aria-invalid", bad ? "true" : "false");
       mid.textContent = "";
       list.textContent = "";
+      result = null;
       if (bad) {
         mid.append(h("strong", null, tr("calc.badAmount", "Type an amount above zero, like 2,500.50.")));
+        if (rcard) rcard.hidden = true;
         return;
       }
       if (from === to) {
         mid.append(h("strong", null, tr("calc.same", "Pick two different currencies to compare routes.")));
+        if (rcard) rcard.hidden = true;
         return;
       }
       var ideal = amount * rate(from, to);
@@ -211,6 +214,150 @@
           li.append(go);
         }
         list.append(li);
+      });
+      showCard(amount, from, to, ideal, rows);
+    }
+
+    // ---------- Shareable result card: "How much does PayPal take from you?" ----------
+    // Compares the costliest route that still delivers something with the one where the most arrives. The shared
+    // link reopens this exact result (?sc=&amount=&from=&to=) and keeps the UTM tags used for article shares.
+    var rcard = form.querySelector("[data-rcard]"), result = null, cardText = {};
+    function fill(tpl, v) { return tpl.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }); }
+    function resultUrl(source) {
+      var canon = document.querySelector("link[rel=canonical]");
+      var base = canon ? canon.href : location.href.split(/[?#]/)[0];
+      var anchor = form.closest("[id]");
+      return base + "?sc=" + result.sc + "&amount=" + encodeURIComponent(String(result.amount)) + "&from=" + result.from +
+        "&to=" + result.to + "&utm_source=" + source + "&utm_medium=social&utm_campaign=share" + (anchor ? "#" + anchor.id : "");
+    }
+    function shared(method) {
+      track("share", { method: method, content_type: "calculator_result", item_id: result.sc + "_" + result.from + "_" + result.to });
+    }
+    if (rcard) {
+      var cEye = h("p", "rc-eyebrow", tr("rcard.eyebrow", "Your result")), cHead = h("p", "rc-head"), cMore = h("p", "rc-more");
+      var cNote = h("p", "rc-note", tr("rcard.note", "Estimates from providers' published fees and today's mid-market rate."));
+      var cRow = h("div", "share-row"), cLabel = h("p", "rc-label", tr("rcard.label", "Share this result"));
+      var cWa = h("a", "share-btn share-whatsapp", "WhatsApp"), cX = h("a", "share-btn share-x", "X");
+      var cNative = h("button", "share-btn share-native", tr("share.native", "Share…"));
+      var cCopy = h("button", "share-btn share-copy", tr("share.copy", "Copy link"));
+      var cSave = h("button", "share-btn rc-save", tr("rcard.save", "Save image"));
+      [cWa, cX].forEach(function (a) { a.target = "_blank"; a.rel = "noopener nofollow"; });
+      cWa.setAttribute("aria-label", "WhatsApp"); cX.setAttribute("aria-label", "X");
+      [cNative, cCopy, cSave].forEach(function (b) { b.type = "button"; });
+      cNative.hidden = !navigator.share;
+      cCopy.hidden = !navigator.clipboard;
+      if (navigator.share) cRow.append(cNative);
+      cRow.append(cWa, cX, cCopy, cSave);
+      rcard.append(cEye, cHead, cMore, cNote, cLabel, cRow);
+      // Links are built when tapped, so they always carry the numbers on screen.
+      cWa.addEventListener("click", function () {
+        cWa.href = "https://wa.me/?text=" + encodeURIComponent(cardText.text + " " + resultUrl("whatsapp")); shared("whatsapp");
+      });
+      cX.addEventListener("click", function () {
+        cX.href = "https://x.com/intent/post?text=" + encodeURIComponent(cardText.text) + "&url=" + encodeURIComponent(resultUrl("x")); shared("x");
+      });
+      cCopy.addEventListener("click", function () {
+        navigator.clipboard.writeText(cardText.text + " " + resultUrl("copy_link")).then(function () {
+          cCopy.textContent = tr("share.copied", "Link copied");
+          setTimeout(function () { cCopy.textContent = tr("share.copy", "Copy link"); }, 2000);
+          shared("copy_link");
+        });
+      });
+      cNative.addEventListener("click", function () {
+        var data = { title: cardText.head, text: cardText.text, url: resultUrl("native_share") };
+        cardImage().then(function (blob) {
+          var file = blob && typeof File === "function" ? new File([blob], "monitorate-result.png", { type: "image/png" }) : null;
+          // Apps like WhatsApp take the picture and the text together where the phone allows it.
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+          return navigator.share(data);
+        }).then(function () { shared("native"); }).catch(function () {});
+      });
+      cSave.addEventListener("click", function () {
+        cardImage().then(function (blob) {
+          if (!blob) return;
+          var a = h("a"); a.href = URL.createObjectURL(blob); a.download = "monitorate-" + result.from + "-" + result.to + ".png";
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          shared("save_image");
+        });
+      });
+    }
+    function showCard(amount, from, to, ideal, rows) {
+      if (!rcard) return;
+      var ok = rows.filter(function (r) { return !r.out; });
+      var best = ok[0], worst = ok[ok.length - 1];
+      // Nothing to tell when only one route delivers, or the spread is under 0.1%.
+      if (!best || best === worst || best.received - worst.received < ideal * 0.001) { rcard.hidden = true; return; }
+      result = { sc: scenario(), amount: amount, from: from, to: to };
+      var v = {
+        route: worst.name, best: best.name, lost: to + " " + fmt(ideal - worst.received, to), pct: pct(worst.lost),
+        amount: from + " " + fmt(amount, from).replace(/\.0+$/, ""), diff: to + " " + fmt(best.received - worst.received, to)
+      };
+      cardText = {
+        head: fill(tr("rcard.head", "{route} takes about {lost} ({pct}) of {amount}."), v),
+        more: fill(tr("rcard.more", "{best} leaves you {diff} more."), v),
+        text: fill(tr("rcard.text", "{route} takes about {lost} ({pct}) of {amount}. {best} leaves {diff} more. How much is your route taking?"), v),
+        worst: worst, best: best, v: v, ideal: ideal
+      };
+      cHead.textContent = cardText.head;
+      cMore.textContent = cardText.more;
+      rcard.hidden = false;
+    }
+    /** The result as a 1080×1080 picture in the brand colours, for WhatsApp status, Instagram and chats. */
+    function cardImage() {
+      var c = cardText, W = 1080, cv = document.createElement("canvas");
+      cv.width = W; cv.height = W;
+      var x = cv.getContext && cv.getContext("2d");
+      if (!x || !cv.toBlob) return Promise.resolve(null);
+      var fonts = document.fonts && document.fonts.load ? Promise.all([
+        document.fonts.load("700 80px 'Space Grotesk'"), document.fonts.load("500 36px Inter")
+      ]).catch(function () {}) : Promise.resolve();
+      return fonts.then(function () {
+        var rtl = document.documentElement.dir === "rtl", L = rtl ? W - 90 : 90;
+        x.direction = rtl ? "rtl" : "ltr"; x.textAlign = rtl ? "right" : "left"; x.textBaseline = "top";
+        function wrap(text, font, color, y, max, lh) {
+          x.font = font; x.fillStyle = color;
+          var words = text.split(" "), line = "";
+          words.forEach(function (w) {
+            var t = line ? line + " " + w : w;
+            if (x.measureText(t).width > max && line) { x.fillText(line, L, y); y += lh; line = w; } else line = t;
+          });
+          if (line) { x.fillText(line, L, y); y += lh; }
+          return y;
+        }
+        function rr(px, py, pw, ph, r, color) {
+          x.fillStyle = color; x.beginPath();
+          x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r);
+          x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); x.fill();
+        }
+        x.fillStyle = "#FFF8F3"; x.fillRect(0, 0, W, W);
+        // Brand mark: orange tile with the white trend arrow, then the name.
+        var mx = rtl ? W - 90 - 72 : 90;
+        rr(mx, 80, 72, 72, 21, "#FF6D00");
+        x.save(); x.translate(mx, 80); x.scale(72 / 34, 72 / 34);
+        x.strokeStyle = "#fff"; x.lineWidth = 3; x.lineCap = "round"; x.lineJoin = "round";
+        x.beginPath(); x.moveTo(7, 23); x.lineTo(14, 16); x.lineTo(19, 21); x.lineTo(27, 12); x.stroke();
+        x.beginPath(); x.moveTo(21, 12); x.lineTo(27, 12); x.lineTo(27, 18); x.stroke();
+        x.restore();
+        x.font = "700 40px 'Space Grotesk', sans-serif"; x.fillStyle = "#1F140C";
+        x.fillText("MonitoRate", rtl ? mx - 24 : mx + 96, 98);
+        var y = wrap(c.head, "700 64px 'Space Grotesk', sans-serif", "#1F140C", 220, W - 180, 76);
+        y = wrap(c.more, "500 38px Inter, sans-serif", "#C43600", y + 18, W - 180, 50);
+        // Two bars: how much of the mid-market amount each route keeps.
+        y = Math.max(y + 40, 560);
+        [[c.best, "#FF6D00"], [c.worst, "#1F140C"]].forEach(function (pair) {
+          var r = pair[0], kept = Math.max(0.02, r.received / c.ideal);
+          x.font = "600 32px Inter, sans-serif"; x.fillStyle = "#1F140C";
+          x.fillText(r.name + " · " + result.to + " " + fmt(r.received, result.to), L, y);
+          rr(90, y + 48, W - 180, 28, 14, "#F0E4DA");
+          rr(rtl ? 90 + (W - 180) * (1 - kept) : 90, y + 48, (W - 180) * kept, 28, 14, pair[1]);
+          y += 120;
+        });
+        wrap(c.v.amount + " → " + result.to + " · " + tr("rcard.note", "Estimates from providers' published fees and today's mid-market rate."),
+          "400 26px Inter, sans-serif", "#6B5A4E", Math.max(y + 10, 860), W - 180, 36);
+        x.font = "600 30px Inter, sans-serif"; x.fillStyle = "#C43600";
+        x.fillText("blannon.github.io/Currency-Converter", L, 990);
+        return new Promise(function (res) { cv.toBlob(res, "image/png"); });
       });
     }
     // Once the visitor types an amount or picks a currency, switching tabs keeps their numbers.
@@ -247,7 +394,11 @@
       var f = form.from.value; form.from.value = form.to.value; form.to.value = f;
       last = { from: form.from.value, to: form.to.value }; touched = true; render();
     });
-    calcs.push({ personal: form.hasAttribute("data-personal"), localize: form.hasAttribute("data-localize"), form: form, set: set, scenario: scenario });
+    calcs.push({
+      personal: form.hasAttribute("data-personal"), localize: form.hasAttribute("data-localize"), form: form, set: set, scenario: scenario,
+      lock: function () { touched = true; }
+    });
+    render();
   });
 
   // ---------- Card machine check ----------
@@ -546,6 +697,19 @@
       apply(pick.value);
     });
   }
+
+  // ---------- A shared result link: ?sc=RECEIVE&amount=500&from=USD&to=KES reopens that exact result ----------
+  // Runs after the visitor's own currency is applied, so the numbers in the shared link win.
+  (function () {
+    var p = new URLSearchParams(location.search), c = calcs[0];
+    var sc = (p.get("sc") || "").toUpperCase(), from = (p.get("from") || "").toUpperCase(), to = (p.get("to") || "").toUpperCase();
+    var amount = amountOf(p.get("amount"));
+    if (!c || !/^(RECEIVE|SEND|TRAVEL)$/.test(sc) || !D.rates[from] || !D.rates[to] || from === to || !(amount > 0)) return;
+    if (!c.form.querySelector('option[value="' + from + '"]') || !c.form.querySelector('option[value="' + to + '"]')) return;
+    c.set(sc, from, to, Math.round(amount * 100) / 100);
+    c.lock();
+    track("shared_result_open", { scenario: sc, pair: from + "_" + to, source: p.get("utm_source") || undefined });
+  })();
 
   // ---------- Import cost calculator (same formula as ImportCosts.kt) ----------
 

@@ -191,6 +191,17 @@ ul,ol{margin:0;padding:0;list-style:none}
 @keyframes grow{from{transform:scaleX(.4)}}
 .r-lost{grid-column:1/-1;font-size:14px;color:var(--mute)}
 @media (max-width:480px){.route{grid-template-columns:1fr}.r-amt{text-align:left}}
+/* Shareable result card */
+.rcard{margin-top:18px;padding:20px 22px;border-radius:20px;background:var(--paper-2);border:1.5px solid var(--line);animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.rcard[hidden]{display:none}
+.rc-eyebrow{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+.rc-head{margin:0;font:700 clamp(20px,2.2vw,24px)/1.25 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.rc-more{margin:6px 0 0;font-weight:600;color:var(--accent-text)}
+.rc-note{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.rc-label{margin:16px 0 10px;font-weight:600;font-size:15px}
+.rcard .share-btn{min-height:44px;font-size:14px;padding:0 14px}
+.rcard .share-x{background:#000;border-color:#000;color:#fff}
+@media (prefers-color-scheme:dark){.rcard .share-x{background:#fff;border-color:#fff;color:#000}}
 
 /* Card machine check */
 .card-sec{background:var(--paper-2)}

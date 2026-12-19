@@ -151,6 +151,12 @@ object Widgets {
                 }
                 if (results.isEmpty() && from == to) li("route route-msg") { +t("calc.same") }
             }
+            // The shareable result card ("How much does PayPal take from you?"). site.js fills it in, because
+            // sharing needs JavaScript anyway; with it off the card simply stays hidden.
+            div("rcard") {
+                attributes["data-rcard"] = ""
+                attributes["hidden"] = ""
+            }
         }
     }
 

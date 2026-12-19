@@ -160,6 +160,17 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `calculators have a shareable result card with translated text`() {
+        listOf("/", "/usd-to-kes/").forEach { assertTrue(page(it).contains("data-rcard"), "result card on $it") }
+        assertTrue(page("/").contains("\"rcard.text\":"), "share text reaches the script")
+        val es = I18n.script("es")
+        listOf("rcard.head", "rcard.more", "rcard.text").forEach { key ->
+            listOf("{route}").forEach { assertTrue(I18n.script("en").getValue(key).contains(it) || key == "rcard.more", "$key placeholder") }
+            assertTrue(es.getValue(key) != I18n.script("en").getValue(key), "$key is translated")
+        }
+    }
+
+    @Test
     fun `sitemap has accurate lastmod and no priority`() {
         val xml = page("/sitemap.xml")
         assertTrue(!xml.contains("<priority>"), "priority is ignored by Google")
