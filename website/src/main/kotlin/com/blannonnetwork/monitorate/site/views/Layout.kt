@@ -7,6 +7,7 @@ import com.blannonnetwork.monitorate.site.content.PartnerLink
 import com.blannonnetwork.monitorate.site.content.Route
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Rates
+import com.blannonnetwork.monitorate.site.content.Seasons
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -72,6 +73,11 @@ class Layout(private val site: SiteProperties, private val css: String) {
             body {
                 a(href = "#main", classes = "skip") { +I18n.t(meta.lang, "skip") }
                 siteHeader(meta.lang)
+                // Festive greeting, filled and shown by site.js only while a holiday look is on.
+                p("season-bar") {
+                    attributes["data-season-bar"] = ""
+                    attributes["hidden"] = ""
+                }
                 content()
                 siteFooter(meta.lang, rateLine(rates, meta.lang))
                 script(type = "application/json") {
@@ -123,6 +129,8 @@ class Layout(private val site: SiteProperties, private val css: String) {
         meta { attributes["property"] = "og:image:alt"; content = meta.imageAlt ?: "MonitoRate: know what you really get" }
         meta(name = "twitter:card", content = "summary_large_image")
         style { unsafe { +(fontFaces() + css) } }
+        // Festive look by the visitor's own date and region; ends by itself when the holiday does.
+        script { unsafe { +Seasons.headScript() } }
         meta.jsonLd.forEach { ld -> script(type = "application/ld+json") { unsafe { +ld } } }
         if (site.googleVerification.isNotBlank()) meta(name = "google-site-verification", content = site.googleVerification)
         if (site.bingVerification.isNotBlank()) meta(name = "msvalidate.01", content = site.bingVerification)

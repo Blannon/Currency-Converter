@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,7 +63,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
+import com.blannonnetwork.currencyconveter.data.DeviceSeason
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
+import com.blannonnetwork.currencyconveter.presentation.ui.SeasonStyle
+import com.blannonnetwork.currencyconveter.presentation.ui.seasonBanner
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Bad
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Glow
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Good
@@ -121,6 +126,8 @@ internal fun convertScreen(
     }
 
     val context = LocalContext.current
+    // Read on each start, so a holiday look ends by itself; the app is reopened far more often than once a day.
+    val season = remember { DeviceSeason.now(context) }
     val offlineMessage = stringResource(R.string.refresh_failed)
     LaunchedEffect(state.refreshFailures) {
         if (state.refreshFailures > 0) android.widget.Toast.makeText(context, offlineMessage, android.widget.Toast.LENGTH_SHORT).show()
@@ -133,7 +140,8 @@ internal fun convertScreen(
                 .background(Brand.Cream)
                 .verticalScroll(rememberScrollState()),
     ) {
-        header(isPro = state.isPro)
+        header(isPro = state.isPro, seasonBadge = season?.let { SeasonStyle.badge(it.look) })
+        seasonBanner(season)
         statusLine(state, onRefresh = { onAction(ExchangeAction.RefreshRates) })
 
         when {
@@ -171,7 +179,10 @@ internal fun convertScreen(
 }
 
 @Composable
-private fun header(isPro: Boolean) {
+private fun header(
+    isPro: Boolean,
+    seasonBadge: String? = null,
+) {
     val context = LocalContext.current
     val openPro = LocalOpenPro.current
     val selectTab = LocalSelectTab.current
@@ -179,11 +190,17 @@ private fun header(isPro: Boolean) {
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Brand.Orange),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Box {
+            Box(
+                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Brand.Orange),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            // Festive decoration on the mark's corner; the orange mark itself never changes.
+            seasonBadge?.let {
+                Text(it, fontSize = 15.sp, modifier = Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-7).dp))
+            }
         }
         Text(
             stringResource(R.string.app_name),

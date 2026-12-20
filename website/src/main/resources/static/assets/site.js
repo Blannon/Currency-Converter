@@ -18,6 +18,14 @@
   var T = D.t || {};
   function tr(key, en) { return T[key] || en; }
 
+  // Festive greeting. The head script already picked the holiday from this device's date and time zone; with no
+  // holiday on, the bar stays hidden and the site looks normal.
+  var seasonId = document.documentElement.getAttribute("data-season-id"), seasonBar = document.querySelector("[data-season-bar]");
+  if (seasonId && seasonBar && T["season." + seasonId]) {
+    seasonBar.textContent = T["season." + seasonId];
+    seasonBar.hidden = false;
+  }
+
   function rate(from, to) { return D.rates[to] / D.rates[from]; }
   /**
    * Reads a typed amount: "2,500.50", "2 500,50", "1.250" and "50" all work. Anything else, such as "1e9", "-50"

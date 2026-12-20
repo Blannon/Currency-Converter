@@ -35,7 +35,7 @@ object I18n {
         strings[key]?.let { it[lang] ?: it.getValue(DEFAULT) } ?: error("missing text '$key'")
 
     /** Text the browser script needs, for the page's language. */
-    fun script(lang: String): Map<String, String> = scriptKeys.associateWith { t(lang, it) }
+    fun script(lang: String): Map<String, String> = (scriptKeys + seasonKeys).associateWith { t(lang, it) }
 
     private val scriptKeys = listOf(
         "calc.mid", "calc.most", "calc.best", "calc.lose", "calc.open", "calc.partner",
@@ -44,10 +44,53 @@ object I18n {
         "rcard.eyebrow", "rcard.head", "rcard.more", "rcard.note", "rcard.text", "rcard.save", "rcard.label",
     )
 
+    /** One festive greeting per holiday in seasons.json ("season." + its id). A test checks none is missing. */
+    val seasonKeys get() = strings.keys.filter { it.startsWith("season.") }
+
     private fun s(en: String, es: String, fr: String, pt: String, ar: String) =
         mapOf("en" to en, "es" to es, "fr" to fr, "pt" to pt, "ar" to ar)
 
     private val strings: Map<String, Map<String, String>> = mapOf(
+        "season.christmas" to s(
+            "Merry Christmas from MonitoRate", "¡Feliz Navidad de parte de MonitoRate!", "Joyeux Noël de la part de MonitoRate",
+            "Feliz Natal da MonitoRate", "عيد ميلاد مجيد من MonitoRate",
+        ),
+        "season.new-year" to s(
+            "Happy New Year from MonitoRate", "¡Feliz Año Nuevo de parte de MonitoRate!", "Bonne année de la part de MonitoRate",
+            "Feliz Ano Novo da MonitoRate", "سنة جديدة سعيدة من MonitoRate",
+        ),
+        "season.lunar-new-year" to s(
+            "Happy Lunar New Year from MonitoRate", "¡Feliz Año Nuevo Lunar de parte de MonitoRate!",
+            "Joyeux Nouvel An lunaire de la part de MonitoRate", "Feliz Ano Novo Lunar da MonitoRate", "سنة قمرية جديدة سعيدة من MonitoRate",
+        ),
+        "season.ramadan" to s(
+            "Ramadan Kareem from MonitoRate", "Ramadán Kareem de parte de MonitoRate", "Ramadan Karim de la part de MonitoRate",
+            "Ramadã Kareem da MonitoRate", "رمضان كريم من MonitoRate",
+        ),
+        "season.eid-al-fitr" to s(
+            "Eid Mubarak from MonitoRate", "¡Eid Mubarak de parte de MonitoRate!", "Aïd Moubarak de la part de MonitoRate",
+            "Eid Mubarak da MonitoRate", "عيد فطر مبارك من MonitoRate",
+        ),
+        "season.eid-al-adha" to s(
+            "Eid al-Adha Mubarak from MonitoRate", "¡Eid al-Adha Mubarak de parte de MonitoRate!",
+            "Aïd al-Adha Moubarak de la part de MonitoRate", "Eid al-Adha Mubarak da MonitoRate", "عيد أضحى مبارك من MonitoRate",
+        ),
+        "season.diwali" to s(
+            "Happy Diwali from MonitoRate", "¡Feliz Diwali de parte de MonitoRate!", "Joyeux Diwali de la part de MonitoRate",
+            "Feliz Diwali da MonitoRate", "ديوالي سعيد من MonitoRate",
+        ),
+        "season.jamhuri" to s(
+            "Happy Jamhuri Day from MonitoRate", "¡Feliz Día de Jamhuri de parte de MonitoRate!",
+            "Bonne fête de Jamhuri de la part de MonitoRate", "Feliz Dia de Jamhuri da MonitoRate", "يوم جمهوري سعيد من MonitoRate",
+        ),
+        "season.madaraka" to s(
+            "Happy Madaraka Day from MonitoRate", "¡Feliz Día de Madaraka de parte de MonitoRate!",
+            "Bonne fête de Madaraka de la part de MonitoRate", "Feliz Dia de Madaraka da MonitoRate", "يوم ماداراكا سعيد من MonitoRate",
+        ),
+        "season.mashujaa" to s(
+            "Happy Mashujaa Day from MonitoRate", "¡Feliz Día de Mashujaa de parte de MonitoRate!",
+            "Bonne fête de Mashujaa de la part de MonitoRate", "Feliz Dia de Mashujaa da MonitoRate", "يوم ماشوجا سعيد من MonitoRate",
+        ),
         "skip" to s("Skip to content", "Ir al contenido", "Aller au contenu", "Ir para o conteúdo", "انتقل إلى المحتوى"),
         "nav.main" to s("Main", "Principal", "Principal", "Principal", "الرئيسية"),
         "nav.menu" to s("Menu", "Menú", "Menu", "Menu", "القائمة"),
