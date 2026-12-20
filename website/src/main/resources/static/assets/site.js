@@ -18,12 +18,56 @@
   var T = D.t || {};
   function tr(key, en) { return T[key] || en; }
 
-  // Festive greeting. The head script already picked the holiday from this device's date and time zone; with no
-  // holiday on, the bar stays hidden and the site looks normal.
-  var seasonId = document.documentElement.getAttribute("data-season-id"), seasonBar = document.querySelector("[data-season-bar]");
-  if (seasonId && seasonBar && T["season." + seasonId]) {
-    seasonBar.textContent = T["season." + seasonId];
+  // Festive banner. The head script already picked the holiday from this device's date and time zone; with no
+  // holiday on, the banner stays hidden and the site looks normal.
+  var root = document.documentElement, seasonId = root.getAttribute("data-season-id"), seasonLook = root.getAttribute("data-season");
+  var seasonBar = document.querySelector("[data-season-bar]"), seasonGreet = document.querySelector("[data-season-greet]");
+  if (seasonId && seasonBar && seasonGreet && T["season." + seasonId]) {
+    seasonGreet.textContent = T["season." + seasonId];
     seasonBar.hidden = false;
+  }
+  // Gentle snow at Christmas, confetti at New Year: a light canvas over the page that never takes clicks, skipped when
+  // the visitor asks for less motion and paused while the tab is hidden.
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ((seasonLook === "christmas" || seasonLook === "newyear") && !calm && document.createElement("canvas").getContext) {
+    var fx = document.createElement("canvas"), g = fx.getContext("2d"), W = 0, H = 0, raf = 0, bits = [];
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), snow = seasonLook === "christmas";
+    var hues = ["#FF3B30", "#FFC400", "#34C759", "#0A84FF", "#FF6D00", "#E040FB"];
+    fx.className = "season-fx";
+    fx.setAttribute("aria-hidden", "true");
+    document.body.appendChild(fx);
+    var fit = function () {
+      W = window.innerWidth; H = window.innerHeight;
+      fx.width = W * dpr; fx.height = H * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    var count = Math.round(Math.min(snow ? 70 : 55, Math.max(22, W / (snow ? 20 : 26))));
+    for (var b = 0; b < count; b++) {
+      bits.push({ x: Math.random() * W, y: Math.random() * H, r: snow ? 1.3 + Math.random() * 2.7 : 3 + Math.random() * 3,
+        v: snow ? 0.35 + Math.random() * 0.9 : 0.8 + Math.random() * 1.4, w: Math.random() * 6.28, a: Math.random() * 6.28, c: hues[b % hues.length] });
+    }
+    var tick = function () {
+      g.clearRect(0, 0, W, H);
+      for (var k = 0; k < bits.length; k++) {
+        var f = bits[k];
+        f.y += f.v; f.w += 0.012; f.x += Math.sin(f.w) * (snow ? 0.45 : 0.8); f.a += 0.05;
+        if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+        if (snow) {
+          g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283);
+          g.fillStyle = "rgba(255,255,255,.95)"; g.shadowColor = "rgba(70,105,140,.55)"; g.shadowBlur = 3; g.fill();
+        } else {
+          g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.fillStyle = f.c; g.fillRect(-f.r / 2, -f.r / 4, f.r, f.r / 2); g.restore();
+        }
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", function () {
+      window.cancelAnimationFrame(raf);
+      if (!document.hidden) raf = window.requestAnimationFrame(tick);
+    });
   }
 
   function rate(from, to) { return D.rates[to] / D.rates[from]; }

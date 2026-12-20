@@ -73,10 +73,17 @@ class Layout(private val site: SiteProperties, private val css: String) {
             body {
                 a(href = "#main", classes = "skip") { +I18n.t(meta.lang, "skip") }
                 siteHeader(meta.lang)
-                // Festive greeting, filled and shown by site.js only while a holiday look is on.
-                p("season-bar") {
+                // Festive banner, filled and shown by site.js only while a holiday look is on.
+                div("season-bar") {
                     attributes["data-season-bar"] = ""
                     attributes["hidden"] = ""
+                    div("wrap season-in") {
+                        p("season-greet") { attributes["data-season-greet"] = "" }
+                        a(href = site.href("#true-cost"), classes = "season-cta") {
+                            +I18n.t(meta.lang, "season.cta")
+                            unsafe { +Icons.arrowRight }
+                        }
+                    }
                 }
                 content()
                 siteFooter(meta.lang, rateLine(rates, meta.lang))

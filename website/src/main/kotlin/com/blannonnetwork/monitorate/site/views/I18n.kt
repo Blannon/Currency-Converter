@@ -45,12 +45,19 @@ object I18n {
     )
 
     /** One festive greeting per holiday in seasons.json ("season." + its id). A test checks none is missing. */
-    val seasonKeys get() = strings.keys.filter { it.startsWith("season.") }
+    val seasonKeys get() = strings.keys.filter { it.startsWith("season.") && it != "season.cta" }
 
     private fun s(en: String, es: String, fr: String, pt: String, ar: String) =
         mapOf("en" to en, "es" to es, "fr" to fr, "pt" to pt, "ar" to ar)
 
     private val strings: Map<String, Map<String, String>> = mapOf(
+        "season.cta" to s(
+            "Sending money to family this season? See what really arrives",
+            "¿Envías dinero a tu familia estas fiestas? Mira cuánto llega de verdad",
+            "Vous envoyez de l'argent à vos proches ? Voyez ce qui arrive vraiment",
+            "Vai enviar dinheiro à família nesta época? Veja quanto chega de verdade",
+            "سترسل المال لعائلتك هذا الموسم؟ اعرف كم يصل فعلًا",
+        ),
         "season.christmas" to s(
             "Merry Christmas from MonitoRate", "¡Feliz Navidad de parte de MonitoRate!", "Joyeux Noël de la part de MonitoRate",
             "Feliz Natal da MonitoRate", "عيد ميلاد مجيد من MonitoRate",
