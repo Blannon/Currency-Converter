@@ -42,7 +42,7 @@ cd website
 
 ## Writing a blog post (no code)
 
-Posts are Markdown files in `website/content/blog/`. The easiest way to write one is **Pages CMS**, which is free:
+Posts are Markdown files in `website/content/blog/`. The easiest way is **MonitoRate Studio** (below). **Pages CMS**, a free outside editor, also still works:
 
 1. Go to https://app.pagescms.org and sign in with GitHub.
 2. Open this repository and allow Pages CMS access when GitHub asks.
@@ -50,6 +50,35 @@ Posts are Markdown files in `website/content/blog/`. The easiest way to write on
 
 Saving commits to `master`, and the Website workflow publishes the post in about two minutes. Tick **Draft** to save
 without publishing. A post with a future date waits until that day's nightly rebuild.
+
+## MonitoRate Studio (your own editor)
+
+Studio is the site's own private writing room at `/admin/`, built in, with no outside service: a post list
+(drafts, scheduled, published), a Substack-style editor (title, subtitle, cover, headings, bold, links, quotes, lists,
+images, dividers, typing shortcuts like `## ` and `- `), autosaved drafts, a preview that looks exactly like the live
+post, scheduling and one-click publishing. Posts stay plain Markdown files in `content/blog/`, so nothing is locked in.
+
+It is **off** unless switched on, needs your password, and is never part of the static export.
+
+**On your computer (now)**
+
+```sh
+cd website
+./gradlew studioPassword   # once: choose a password (saved as a hash in the git-ignored studio.properties)
+./gradlew studio           # open http://localhost:8080/Currency-Converter/admin/
+```
+
+Drafts stay on your computer. **Publish** commits the post (and its images) and pushes to `master`, and the Website
+workflow puts it live in about two minutes. The folder must be on `master`. Set `studio.git-push-drafts=true` in
+`studio.properties` to also back up drafts to GitHub (the repo is private, and drafts never appear on the site).
+
+**On your own server (later)**
+
+Run the same app on the VPS behind HTTPS (for example Caddy or Nginx) with these environment variables:
+`STUDIO_ENABLED=true`, `STUDIO_PASSWORD_HASH=<the line from studio.properties>`, `STUDIO_GIT_PUBLISH=true`,
+`SERVER_FORWARD_HEADERS_STRATEGY=framework`, plus `SITE_ORIGIN=https://your-domain` and `SITE_BASE_PATH=` (empty)
+for a custom domain. Studio is then at `https://your-domain/admin/`. Wrong passwords are slowed down and locked out
+for 15 minutes after five tries.
 
 ## Referral links (how the site earns)
 

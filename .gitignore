@@ -19,3 +19,6 @@ secret.properties
 keystore.properties
 *.jks
 *.keystore
+
+# MonitoRate Studio password hash and settings for this computer
+website/studio.properties
