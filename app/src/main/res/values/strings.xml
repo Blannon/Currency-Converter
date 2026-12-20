@@ -131,4 +131,15 @@
     <string name="widget_preview_alert">Alert at 131.00</string>
     <string name="widget_preview_actions">⇅  Swap        ↻  Refresh</string>
     <string name="widget_preview_fav_header">100 USD in your favorites</string>
+    <!-- Festive greetings (assets/seasons.json). Each shows only during its holiday, then the app looks normal again. -->
+    <string name="season_christmas">Merry Christmas from MonitoRate</string>
+    <string name="season_new_year">Happy New Year from MonitoRate</string>
+    <string name="season_lunar_new_year">Happy Lunar New Year from MonitoRate</string>
+    <string name="season_ramadan">Ramadan Kareem from MonitoRate</string>
+    <string name="season_eid_al_fitr">Eid Mubarak from MonitoRate</string>
+    <string name="season_eid_al_adha">Eid al-Adha Mubarak from MonitoRate</string>
+    <string name="season_diwali">Happy Diwali from MonitoRate</string>
+    <string name="season_jamhuri">Happy Jamhuri Day from MonitoRate</string>
+    <string name="season_madaraka">Happy Madaraka Day from MonitoRate</string>
+    <string name="season_mashujaa">Happy Mashujaa Day from MonitoRate</string>
 </resources>

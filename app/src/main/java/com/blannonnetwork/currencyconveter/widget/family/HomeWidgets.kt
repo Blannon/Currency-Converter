@@ -12,6 +12,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
@@ -38,9 +39,11 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.blannonnetwork.currencyconveter.R
+import com.blannonnetwork.currencyconveter.data.DeviceSeason
 import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
 import com.blannonnetwork.currencyconveter.presentation.MainActivity
+import com.blannonnetwork.currencyconveter.presentation.ui.SeasonStyle
 import com.blannonnetwork.currencyconveter.widget.WidgetKeys
 import org.koin.core.context.GlobalContext
 import androidx.glance.unit.ColorProvider as GlanceColor
@@ -125,11 +128,25 @@ class QuickConvertWidget : HomeWidget() {
                     .clickable(openApp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Image(
-                provider = ImageProvider(R.drawable.ic_mark),
-                contentDescription = null,
-                modifier = GlanceModifier.width(30.dp).height(30.dp),
-            )
+            // The orange mark, with a small festive emoji on its corner during a holiday. Widgets redraw at least
+            // every few hours (RateCheckWorker), so the decoration goes away by itself when the holiday ends.
+            val badge = DeviceSeason.now(LocalContext.current)?.let { SeasonStyle.badge(it.look) }
+            Box(modifier = GlanceModifier.width(34.dp).height(34.dp), contentAlignment = Alignment.TopEnd) {
+                Box(
+                    modifier =
+                        GlanceModifier
+                            .fillMaxSize()
+                            .padding(top = 4.dp, end = 4.dp),
+                    contentAlignment = Alignment.BottomStart,
+                ) {
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_mark),
+                        contentDescription = null,
+                        modifier = GlanceModifier.width(30.dp).height(30.dp),
+                    )
+                }
+                badge?.let { Text(it, style = TextStyle(fontSize = 11.sp)) }
+            }
             Column(modifier = GlanceModifier.defaultWeight().padding(start = 10.dp)) {
                 label("${data.amount} ${data.from} =", W.sand, 11)
                 label("${data.converted} ${data.to}", W.white, 18, bold = true)

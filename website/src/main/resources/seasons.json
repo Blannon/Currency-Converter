@@ -1,0 +1,49 @@
+{
+  "_about": "Festive looks for the app and the website. Each one turns itself on and off by the date on the user's own device, so nothing needs to be switched back by hand. The first entry that matches wins, so put regional days above worldwide ones. Dates are 'MM-DD' (every year; a range can wrap past New Year) or 'YYYY-MM-DD' (one year only, for holidays that move). Islamic dates depend on the moon and can shift by a day, so their ranges are a day wide on each side. Moving holidays are listed to 2028: add the next year's dates before then. The website keeps a copy at website/src/main/resources/seasons.json; a test fails if they differ.",
+  "checked": "2026-12-20",
+  "regions": {
+    "kenya": ["Africa/Nairobi"],
+    "muslim": [
+      "Asia/Dubai", "Asia/Riyadh", "Asia/Qatar", "Asia/Kuwait", "Asia/Bahrain", "Asia/Muscat", "Asia/Aden",
+      "Asia/Baghdad", "Asia/Amman", "Asia/Beirut", "Asia/Damascus", "Asia/Gaza", "Asia/Hebron", "Asia/Tehran",
+      "Asia/Karachi", "Asia/Dhaka", "Asia/Kabul", "Asia/Tashkent", "Asia/Samarkand", "Asia/Baku", "Asia/Almaty",
+      "Asia/Bishkek", "Asia/Dushanbe", "Asia/Ashgabat", "Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar",
+      "Asia/Kuala_Lumpur", "Asia/Kuching", "Asia/Brunei", "Indian/Maldives", "Europe/Istanbul",
+      "Africa/Cairo", "Africa/Casablanca", "Africa/El_Aaiun", "Africa/Algiers", "Africa/Tunis", "Africa/Tripoli",
+      "Africa/Khartoum", "Africa/Mogadishu", "Africa/Djibouti", "Africa/Nouakchott", "Africa/Dakar",
+      "Africa/Bamako", "Africa/Niamey", "Africa/Ndjamena", "Africa/Conakry", "Africa/Banjul", "Indian/Comoro"
+    ],
+    "eid": [
+      "Africa/Nairobi", "Africa/Dar_es_Salaam", "Africa/Kampala", "Africa/Addis_Ababa", "Africa/Lagos",
+      "Africa/Accra", "Africa/Freetown", "Asia/Kolkata", "Asia/Calcutta", "Asia/Singapore", "Europe/Sarajevo",
+      "Europe/Tirane"
+    ],
+    "lunar": [
+      "Asia/Shanghai", "Asia/Chongqing", "Asia/Harbin", "Asia/Urumqi", "Asia/Hong_Kong", "Asia/Macau",
+      "Asia/Taipei", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Kuching", "Asia/Seoul", "Asia/Ho_Chi_Minh",
+      "Asia/Saigon", "Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Manila", "Asia/Brunei"
+    ],
+    "diwali": [
+      "Asia/Kolkata", "Asia/Calcutta", "Asia/Kathmandu", "Asia/Katmandu", "Asia/Singapore", "Asia/Kuala_Lumpur",
+      "Indian/Mauritius", "Pacific/Fiji", "America/Port_of_Spain", "America/Guyana", "America/Paramaribo",
+      "Asia/Colombo"
+    ]
+  },
+  "seasons": [
+    { "id": "jamhuri", "look": "kenya", "regions": ["kenya"], "dates": [["12-12", "12-12"]] },
+    { "id": "madaraka", "look": "kenya", "regions": ["kenya"], "dates": [["06-01", "06-01"]] },
+    { "id": "mashujaa", "look": "kenya", "regions": ["kenya"], "dates": [["10-20", "10-20"]] },
+    { "id": "eid-al-fitr", "look": "eid", "regions": ["muslim", "eid"],
+      "dates": [["2027-03-09", "2027-03-12"], ["2028-02-25", "2028-02-29"]] },
+    { "id": "eid-al-adha", "look": "eid", "regions": ["muslim", "eid"],
+      "dates": [["2027-05-15", "2027-05-19"], ["2028-05-04", "2028-05-08"]] },
+    { "id": "diwali", "look": "diwali", "regions": ["diwali"],
+      "dates": [["2027-10-27", "2027-10-31"], ["2028-10-15", "2028-10-19"]] },
+    { "id": "lunar-new-year", "look": "lunar", "regions": ["lunar"],
+      "dates": [["2027-02-04", "2027-02-13"], ["2028-01-24", "2028-02-02"], ["2029-02-11", "2029-02-20"], ["2030-02-01", "2030-02-10"]] },
+    { "id": "ramadan", "look": "ramadan", "regions": ["muslim"],
+      "dates": [["2027-02-07", "2027-03-08"], ["2028-01-27", "2028-02-24"]] },
+    { "id": "christmas", "look": "christmas", "regions": ["*"], "dates": [["12-01", "12-26"]] },
+    { "id": "new-year", "look": "newyear", "regions": ["*"], "dates": [["12-27", "01-02"]] }
+  ]
+}
