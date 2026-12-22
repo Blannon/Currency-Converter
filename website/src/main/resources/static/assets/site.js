@@ -962,3 +962,44 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register(home + "sw.js", { scope: home });
   });
 }
+
+// Home hero: the italic words change every few seconds and the deck of result cards shuffles to match.
+(function () {
+  "use strict";
+  var root = document.querySelector("[data-rhero]");
+  if (!root) return;
+  var words = root.querySelectorAll(".rh-rot span"), cards = root.querySelectorAll(".rh-card"),
+    who = root.querySelectorAll("[data-rh]"), dots = root.querySelectorAll(".rh-dots span"),
+    go = root.querySelector("[data-rh-go]"), n = cards.length, cur = 0, timer = null, held = false;
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function show(i) {
+    if (i === cur) return;
+    words[cur].className = "off"; words[i].className = "on";
+    for (var k = 0; k < n; k++) {
+      var pos = (k - i + n) % n;
+      cards[k].setAttribute("data-pos", String(pos));
+      if (pos === 0) cards[k].removeAttribute("aria-hidden"); else cards[k].setAttribute("aria-hidden", "true");
+      who[k].classList.toggle("on", k === i);
+      who[k].setAttribute("aria-pressed", String(k === i));
+      dots[k].classList.toggle("on", k === i);
+    }
+    if (go) { go.firstElementChild.textContent = cards[i].getAttribute("data-cta"); go.href = cards[i].getAttribute("data-href"); }
+    var old = cur; setTimeout(function () { if (words[old].className === "off") words[old].className = ""; }, 600);
+    cur = i;
+  }
+  function stop() { clearInterval(timer); timer = null; }
+  function start() { stop(); if (!still && !held && !document.hidden) timer = setInterval(function () { show((cur + 1) % n); }, 3500); }
+  for (var k = 0; k < n; k++) who[k].setAttribute("aria-pressed", String(k === 0));
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-rh]");
+    if (!b) return;
+    show(+b.getAttribute("data-rh")); start();
+  });
+  // Pause while someone reads: pointer over the hero or keyboard focus inside it.
+  root.addEventListener("mouseenter", function () { held = true; stop(); });
+  root.addEventListener("mouseleave", function () { held = false; start(); });
+  root.addEventListener("focusin", function () { held = true; stop(); });
+  root.addEventListener("focusout", function (e) { if (!root.contains(e.relatedTarget)) { held = false; start(); } });
+  document.addEventListener("visibilitychange", start);
+  start();
+})();
