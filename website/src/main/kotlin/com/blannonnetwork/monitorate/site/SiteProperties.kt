@@ -34,8 +34,23 @@ data class SiteProperties(
     val paypalMerchantId: String = "",
     /** true: the button opens PayPal's sandbox and the page is a hidden, noindex test page. false: real payments. */
     val paypalSandbox: Boolean = true,
+    /**
+     * Google AdSense publisher id (ca-pub-0000000000000000; public). On its own it only adds the tag Google checks to
+     * see who owns the site. No ad and no ad script appears until both ad unit ids below are set too.
+     */
+    val adsenseClient: String = "",
+    /** AdSense ad unit id (data-ad-slot, digits) for the ad in the middle of a blog post. */
+    val adsenseMidSlot: String = "",
+    /** AdSense ad unit id (data-ad-slot, digits) for the ad at the end of a blog post. */
+    val adsenseEndSlot: String = "",
 ) {
     init {
+        require(adsenseClient.isEmpty() || Regex("ca-pub-[0-9]{16}").matches(adsenseClient)) {
+            "site.adsense-client must look like ca-pub-0000000000000000"
+        }
+        require(listOf(adsenseMidSlot, adsenseEndSlot).all { slot -> slot.all { it in '0'..'9' } }) {
+            "site.adsense-mid-slot and site.adsense-end-slot must be the ad unit's data-ad-slot number"
+        }
         require(paypalDonateButtonId.all { it.isLetterOrDigit() && it.code < 128 }) {
             "site.paypal-donate-button-id must be the hosted_button_id from PayPal (letters and digits only)"
         }
@@ -49,6 +64,9 @@ data class SiteProperties(
 
     /** Real payments: the support page is linked from the footer, indexed and listed in the sitemap. */
     val donationsLive: Boolean get() = donationsOn && !paypalSandbox
+
+    /** Ads show on blog posts. Needs the publisher id and both ad units, so nothing shows before AdSense approves the site. */
+    val adsOn: Boolean get() = adsenseClient.isNotEmpty() && adsenseMidSlot.isNotEmpty() && adsenseEndSlot.isNotEmpty()
 
     /** PayPal's own hosted donate page. The form posts there, so payment details never touch this site. */
     val paypalDonateAction: String

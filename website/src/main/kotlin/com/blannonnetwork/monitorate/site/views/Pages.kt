@@ -154,6 +154,7 @@ class Pages(
             main {
                 id = "main"
                 hero(r)
+                homeCalc(r)
                 ticker()
                 statement(r, gap, gapUsd)
                 cardSection(r)
@@ -168,23 +169,181 @@ class Pages(
         }
     }
 
+    /** One slide of the home hero: the changing words, who it is for, and the card that matches them. */
+    private class Slide(
+        val words: String,
+        val who: String,
+        val cta: String,
+        val href: String,
+        val tone: String,
+        val icon: String,
+        val title: String,
+        val meta: String,
+        val body: FlowContent.() -> Unit,
+    )
+
+    /** Rows of routes with a leak bar: how much of the money each route loses, scaled to the worst one. */
+    private fun FlowContent.leakRows(rows: List<com.blannonnetwork.monitorate.site.content.RouteResult>, to: String) {
+        val worst = rows.maxOf { it.lostPercent }.coerceAtLeast(0.01)
+        ul("rh-rows") {
+            rows.forEachIndexed { n, x ->
+                li(if (n == 0) "best" else null) {
+                    span("rh-name") {
+                        +x.name
+                        if (n == 0) span("rh-tag") { +"Most arrives" }
+                    }
+                    strong { +money(x.received, to) }
+                    span("rh-leak") {
+                        attributes["aria-hidden"] = "true"
+                        span { attributes["style"] = "width:${"%.1f".format(Locale.US, (x.lostPercent / worst * 100).coerceIn(4.0, 100.0))}%" }
+                    }
+                    span("rh-lost") { +"loses ${"%.1f".format(Locale.US, x.lostPercent)}%" }
+                }
+            }
+        }
+    }
+
+    private fun slides(r: Rates): List<Slide> {
+        val paid = RouteBook.compare(2000.0, "USD", "EUR", Scenario.RECEIVE, r)
+        val home = RouteBook.compare(500.0, "EUR", "TRY", Scenario.SEND, r)
+        val trip = RouteBook.compare(1000.0, "EUR", "JPY", Scenario.TRAVEL, r)
+        val de = com.blannonnetwork.monitorate.site.content.ImportCosts.country("DE")
+        val landed = com.blannonnetwork.monitorate.site.content.ImportCosts
+            .landed(de, "CN", "electronics", 1200.0, 150.0, 0.0, "USD", r)
+        val jpyEur = r.rate("JPY", "EUR")
+        val dcc = trip.firstOrNull { it.route.id == "card_home_currency" }
+        val local = trip.firstOrNull { it.route.id == "card_abroad" }
+        return listOf(
+            Slide(
+                "get paid in dollars", "Freelancers", "Compare payout routes", "#true-cost", "light", Icons.laptop,
+                "A US client pays you \$2,000", "What reaches your euro account",
+            ) {
+                p("rh-big") { +money(paid.first().received, "EUR") }
+                p("rh-sub") { +"land through the route that keeps the most" }
+                leakRows(paid, "EUR")
+            },
+            Slide(
+                "send money home", "Families", "Compare transfer routes", "#true-cost", "peach", Icons.send,
+                "€500 from Germany to Türkiye", "What your family receives in lira",
+            ) {
+                p("rh-big") { +money(home.first().received, "TRY") }
+                p("rh-sub") { +"reach your family through the best route" }
+                leakRows(home, "TRY")
+                p("rh-foot") {
+                    +"The best route keeps "
+                    strong { +money((home.first().received - home.last().received) * r.rate("TRY", "EUR"), "EUR") }
+                    +" more than a bank wire."
+                }
+            },
+            Slide(
+                "pay abroad", "Travellers", "Check the card machine", "#card-check", "dark", Icons.plane,
+                "€1,000 spent in Japan", "Card, cash or the airport desk",
+            ) {
+                leakRows(trip.take(4), "JPY")
+                if (dcc != null && local != null) p("rh-foot") {
+                    +"Paying in euros at the card machine costs "
+                    strong { +money((local.received - dcc.received) * jpyEur, "EUR") }
+                    +" more. Always pick yen."
+                }
+            },
+            Slide(
+                "import from China", "Importers", "Work out your landed cost", site.href(de.path), "light", Icons.box,
+                "Electronics from China into Germany", "\$1,200 of goods + \$150 shipping",
+            ) {
+                ul("rh-lines") {
+                    landed.lines.forEach { l ->
+                        li { span { +l.label }; strong { +money(l.amount, "EUR") } }
+                    }
+                }
+                p("rh-total") { span { +"Landed cost" }; strong { +money(landed.total, "EUR") } }
+                if (landed.recoverable > 0) p("rh-foot") { +"VAT-registered businesses can usually reclaim the import VAT." }
+            },
+        )
+    }
+
     private fun FlowContent.hero(r: Rates) {
-        val rate = r.rate("USD", "KES")
-        section("hero") {
-            div("wrap hero-in") {
-                div("hero-copy") {
-                    p("pill") { span("dot") {}; +"Free on Android · works offline" }
-                    h1 {
-                        +"Know what you "
-                        em { +"really" }
-                        +" get."
+        val all = slides(r)
+        section("rhero") {
+            attributes["data-rhero"] = ""
+            div("wrap") {
+                div("rh-panel") {
+                    div("rh-copy") {
+                        p("rh-kicker") { raw(Icons.globe); +"For money that crosses borders" }
+                        h1 {
+                            +"Know what you really get when you "
+                            span("rh-rot") {
+                                attributes["aria-hidden"] = "true"
+                                all.forEachIndexed { n, s -> span(if (n == 0) "on" else null) { +s.words } }
+                            }
+                            span("sr-only") { +"get paid in dollars, send money home, pay abroad or import from China." }
+                        }
+                        ul("rh-who") {
+                            all.forEachIndexed { n, s ->
+                                li {
+                                    button(type = ButtonType.button, classes = if (n == 0) "on" else null) {
+                                        attributes["data-rh"] = n.toString()
+                                        attributes["aria-label"] = "Show the example for ${s.who.lowercase()}"
+                                        +s.who
+                                    }
+                                }
+                            }
+                        }
+                        p("rh-lead") {
+                            +("Every transfer, card payment and exchange counter takes a cut, most of it hidden in the rate. " +
+                                "MonitoRate shows you the real number before you pay.")
+                        }
+                        div("rh-cta") {
+                            a(href = all[0].href, classes = "btn btn-ink rh-go") {
+                                attributes["data-rh-go"] = ""
+                                span { +all[0].cta }
+                                raw(Icons.arrowRight)
+                            }
+                            a(href = site.playUrl, classes = "rh-app") { +"Get the free Android app" }
+                        }
                     }
+                    div("rh-stage") {
+                        div("rh-ring") { attributes["aria-hidden"] = "true" }
+                        div("rh-stack") {
+                            all.forEachIndexed { n, s ->
+                                article("rh-card rh-${s.tone}") {
+                                    attributes["data-pos"] = n.toString()
+                                    attributes["data-cta"] = s.cta
+                                    attributes["data-href"] = s.href
+                                    if (n != 0) attributes["aria-hidden"] = "true"
+                                    div("rh-head") {
+                                        span("rh-ic") { raw(s.icon) }
+                                        span { strong { +s.title }; span("rh-meta") { +s.meta } }
+                                    }
+                                    s.body(this)
+                                }
+                            }
+                        }
+                        p("rh-live") {
+                            span("dot") {}
+                            +"Worked out with today's rates · ${RouteBook.catalog.checked} fees"
+                        }
+                    }
+                    div("rh-dots") {
+                        attributes["aria-hidden"] = "true"
+                        all.forEachIndexed { n, _ -> span(if (n == 0) "on" else null) {} }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun FlowContent.homeCalc(r: Rates) {
+        section("sec calc-sec home-calc") {
+            id = "true-cost"
+            div("wrap calc-grid") {
+                div("sec-head") {
+                    p("eyebrow") { +"What you really get" }
+                    h2 { +"Try it with your own amount." }
                     p("lead") {
-                        +("The currency converter that shows the hidden cost of every transfer, card payment and " +
-                            "exchange counter, so more of your money arrives.")
+                        +("Every route ranked by what actually arrives, after fees and the markup hidden in the rate. " +
+                            "Ranked by money received, never by who pays us.")
                     }
-                    div("cta-row") { playButton() }
-                    ul("trust") {
+                    ul("ticks") {
                         li { raw(Icons.check); +"No account" }
                         li { raw(Icons.check); +"No weekly plans" }
                         li { raw(Icons.check); +"Rates update daily" }
@@ -204,16 +363,11 @@ class Pages(
                         }
                     }
                 }
-                div("hero-calc") {
-                    id = "true-cost"
-                    div("calc-head") {
-                        p("eyebrow") { +"What you really get" }
-                        p("calc-sub") { +"Every route ranked by what actually arrives, after fees and the markup hidden in the rate." }
-                    }
+                div("calc-wrap") {
                     trueCost(r, Scenario.RECEIVE, "USD", "KES", 500.0, personal = true, links = links())
                     p("fine") {
-                        +("Fees are estimates checked ${RouteBook.catalog.checked}. ${rateLine(r)} Ranked by money " +
-                            "received, never by who pays us.")
+                        +("Fees are estimates checked ${RouteBook.catalog.checked}. ${rateLine(r)} Check with the " +
+                            "provider before you send.")
                     }
                 }
             }
@@ -663,8 +817,16 @@ class Pages(
         }
     }
 
-    /** One post. [versions] holds every language version of it (this one included), for hreflang and the switcher. */
-    fun blogPost(post: Post, more: List<Post>, versions: Map<String, Post> = mapOf(post.lang to post)): String {
+    /**
+     * One post. [versions] holds every language version of it (this one included), for hreflang and the switcher.
+     * [ads] is off for Studio's preview, so writing a post never counts as an ad view.
+     */
+    fun blogPost(
+        post: Post,
+        more: List<Post>,
+        versions: Map<String, Post> = mapOf(post.lang to post),
+        ads: Boolean = site.adsOn,
+    ): String {
         val lang = post.lang
         fun t(key: String) = I18n.t(lang, key)
         val r = rates()
@@ -688,6 +850,7 @@ class Pages(
             ),
             lang = lang,
             alternates = versions.mapValues { (_, v) -> site.url(v.path) },
+            ads = ads,
         )
         return layout.page(meta, r, links()) {
             main("prose-page") {
@@ -737,7 +900,16 @@ class Pages(
                             }
                         }
                     }
-                    div("post-body") { raw(post.html) }
+                    val halves = if (ads) Ads.splitAtMiddle(post.html) else null
+                    div("post-body") {
+                        if (halves == null) {
+                            raw(post.html)
+                        } else {
+                            raw(halves.first)
+                            with(Ads) { adSpace(site, site.adsenseMidSlot, lang) }
+                            raw(halves.second)
+                        }
+                    }
                     sectionNote(post)
                     post.example?.let { ex ->
                         section("post-try") {
@@ -756,6 +928,7 @@ class Pages(
                         p { strong { +t("cta.strong") }; +t("cta.rest") }
                         playButton(t("app.play"))
                     }
+                    if (ads) with(Ads) { adSpace(site, site.adsenseEndSlot, lang) }
                 }
                 if (more.isNotEmpty()) {
                     section("sec blog-sec") {
@@ -1896,7 +2069,7 @@ class Pages(
         return layout.page(meta, rates(), links()) {
             main("prose-page") {
                 id = "main"
-                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank(), site.donationsLive) }
+                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank(), site.donationsLive, site.adsOn) }
             }
         }
     }

@@ -157,6 +157,8 @@ object I18n {
             "Medimos as visitas com Google Analytics e Microsoft Clarity; veja a política de privacidade.",
             "نقيس الزيارات باستخدام Google Analytics وMicrosoft Clarity؛ راجع سياسة الخصوصية.",
         ),
+        // Google allows only "Advertisements" or "Sponsored links" above its ads, so keep to that meaning.
+        "ad.label" to s("Advertisements", "Anuncios", "Publicités", "Anúncios", "إعلانات"),
         "foot.nocookies" to s(
             "No cookies, no trackers on this site.",
             "Sin cookies ni rastreadores en este sitio.",
