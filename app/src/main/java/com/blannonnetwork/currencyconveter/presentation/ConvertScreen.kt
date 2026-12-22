@@ -79,6 +79,7 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper2
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.SpaceGrotesk
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
+import com.blannonnetwork.currencyconveter.pro.ProSales
 import com.blannonnetwork.currencyconveter.domain.Currency as AppCurrency
 
 /** Colours from the MonitoRate design concepts and website. */
@@ -208,7 +209,7 @@ private fun header(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(start = 10.dp).weight(1f),
         )
-        if (!isPro) {
+        if (!isPro && ProSales.OPEN) {
             roundButton(onClick = openPro) {
                 Icon(Icons.Filled.WorkspacePremium, contentDescription = stringResource(R.string.pro_get), tint = Brand.DeepOrange)
             }
