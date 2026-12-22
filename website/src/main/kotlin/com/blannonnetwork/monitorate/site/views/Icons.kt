@@ -28,5 +28,7 @@ object Icons {
     val suitcase = svg("""<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>""")
     val phone = svg("""<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>""")
     val shield = svg("""<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>""")
+    val box = svg("""<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>""")
+    val send = svg("""<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>""")
     val swap = svg("""<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>""", 18)
 }
