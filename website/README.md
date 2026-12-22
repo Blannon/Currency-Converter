@@ -87,6 +87,19 @@ or affiliate links in Pages CMS under **Referral links** (or in `website/content
 the button opens the provider's normal site. Referral buttons are marked `rel="sponsored"` and disclosed next to
 the button. They never change the ranking.
 
+## Ads (Google AdSense, off until approved)
+
+Blog posts have room for two quiet ads: one between sections near the middle and one at the end. No other page loads
+the ad script. Ads are off until these are set in `src/main/resources/application.properties`:
+
+1. `site.adsense-client=ca-pub-...`: proves to Google who owns the site. Shows nothing to visitors.
+2. `site.adsense-mid-slot` and `site.adsense-end-slot`: the `data-ad-slot` numbers of two display ad units. Set them
+   only once AdSense says the site is **Ready** and the European consent message (Privacy & messaging) is published.
+
+AdSense treats `blannon.github.io` as the site, without the `/Currency-Converter` part. So its `ads.txt` and home page
+live in the separate `blannon.github.io` repository. Keep **Auto ads** off in AdSense, or Google adds pop-over ads.
+When ads go live, also update the "Last updated" date in `views/Privacy.kt`.
+
 ## Search pages (how the site ranks)
 
 Every pair in `content/Markets.kt` gets a page such as `/usd-to-kes/`, plus one page per common amount, such as

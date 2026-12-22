@@ -281,7 +281,7 @@ class StudioController(
             f.writeText(files.render(d.copy(date = date, translationOf = d.translationOf.ifBlank { slug })))
             val p = blog.parse(f, d.lang)
             val more = blog.related(p, blog.postsIn(d.lang) + blog.posts())
-            respond(pages.pages.blogPost(p, more), MediaType("text", "html", Charsets.UTF_8), csp = false)
+            respond(pages.pages.blogPost(p, more, ads = false), MediaType("text", "html", Charsets.UTF_8), csp = false)
         } catch (e: Exception) {
             html(StudioPages.message(site, "Preview isn't available", e.message?.substringAfter(": ") ?: "The post couldn't be read."), HttpStatus.BAD_REQUEST)
         } finally {

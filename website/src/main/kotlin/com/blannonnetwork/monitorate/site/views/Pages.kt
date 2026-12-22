@@ -817,8 +817,16 @@ class Pages(
         }
     }
 
-    /** One post. [versions] holds every language version of it (this one included), for hreflang and the switcher. */
-    fun blogPost(post: Post, more: List<Post>, versions: Map<String, Post> = mapOf(post.lang to post)): String {
+    /**
+     * One post. [versions] holds every language version of it (this one included), for hreflang and the switcher.
+     * [ads] is off for Studio's preview, so writing a post never counts as an ad view.
+     */
+    fun blogPost(
+        post: Post,
+        more: List<Post>,
+        versions: Map<String, Post> = mapOf(post.lang to post),
+        ads: Boolean = site.adsOn,
+    ): String {
         val lang = post.lang
         fun t(key: String) = I18n.t(lang, key)
         val r = rates()
@@ -842,6 +850,7 @@ class Pages(
             ),
             lang = lang,
             alternates = versions.mapValues { (_, v) -> site.url(v.path) },
+            ads = ads,
         )
         return layout.page(meta, r, links()) {
             main("prose-page") {
@@ -891,7 +900,16 @@ class Pages(
                             }
                         }
                     }
-                    div("post-body") { raw(post.html) }
+                    val halves = if (ads) Ads.splitAtMiddle(post.html) else null
+                    div("post-body") {
+                        if (halves == null) {
+                            raw(post.html)
+                        } else {
+                            raw(halves.first)
+                            with(Ads) { adSpace(site, site.adsenseMidSlot, lang) }
+                            raw(halves.second)
+                        }
+                    }
                     sectionNote(post)
                     post.example?.let { ex ->
                         section("post-try") {
@@ -910,6 +928,7 @@ class Pages(
                         p { strong { +t("cta.strong") }; +t("cta.rest") }
                         playButton(t("app.play"))
                     }
+                    if (ads) with(Ads) { adSpace(site, site.adsenseEndSlot, lang) }
                 }
                 if (more.isNotEmpty()) {
                     section("sec blog-sec") {
@@ -2050,7 +2069,7 @@ class Pages(
         return layout.page(meta, rates(), links()) {
             main("prose-page") {
                 id = "main"
-                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank(), site.donationsLive) }
+                article("wrap prose") { Privacy.render(this, site.analyticsId.isNotBlank() || site.clarityId.isNotBlank(), site.clarityId.isNotBlank(), site.donationsLive, site.adsOn) }
             }
         }
     }

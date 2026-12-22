@@ -417,6 +417,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .share-telegram{background:#229ED9;border-color:#229ED9;color:#fff}
 .share-vk{background:#0077FF;border-color:#0077FF;color:#fff}
 .share-native{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* Ads: in the page only, with their space kept so text doesn't jump, and gone when no ad arrives */
+.ad{margin:48px 0;min-height:300px;overflow:hidden;text-align:center}
+.ad .ad-label{margin:0 0 8px;font-size:12px;color:var(--mute)}
+.ad ins{display:block;text-decoration:none}
+.ad:has(ins[data-ad-status="unfilled"]),.no-ads .ad{display:none}
 .post-cta{margin-top:48px;padding:28px;border-radius:24px;background:var(--paper-2);display:grid;gap:18px;justify-items:start}
 
 /* Partner button on the cheapest route */
