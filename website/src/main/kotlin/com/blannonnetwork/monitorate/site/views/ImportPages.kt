@@ -362,9 +362,9 @@ class ImportPages(
         val dest = ImportCosts.country("US")
         val meta = PageMeta(
             path = PATH,
-            title = "Import cost calculator: duty, VAT and fees for any country",
-            description = "Landed cost of imports into ${book.countries.size} countries: goods, shipping, duty, VAT or GST and " +
-                "customs fees at the real rate, plus the cheapest way to pay your supplier.",
+            title = "Import cost calculator: customs duty, VAT and landed cost",
+            description = "Free import cost calculator for ${book.countries.size} countries, from Germany and the UK to the US: " +
+                "customs duty, VAT or GST, fees and shipping at the real exchange rate.",
             jsonLd = listOf(crumbs("Import cost calculator" to site.url(PATH)), pages.faqListLd(faqs)),
         )
         return layout.page(meta, rates(), links(), data()) {
