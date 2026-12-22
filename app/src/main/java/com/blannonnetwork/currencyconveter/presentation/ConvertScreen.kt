@@ -65,6 +65,7 @@ import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
 import com.blannonnetwork.currencyconveter.data.DeviceSeason
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
+import com.blannonnetwork.currencyconveter.moneylog.yearChartCard
 import com.blannonnetwork.currencyconveter.presentation.ui.SeasonStyle
 import com.blannonnetwork.currencyconveter.presentation.ui.seasonBanner
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Bad
@@ -98,13 +99,14 @@ object Brand {
     val PeachSoft = com.blannonnetwork.currencyconveter.presentation.ui.theme.PeachSoft
 }
 
-/** Switches the bottom tab (0 Convert, 1 True cost, 2 Card check, 3 Alerts). */
+/** Switches the bottom tab (0 Convert, 1 True cost, 2 Card check, 3 Alerts, 4 Money log). */
 val LocalSelectTab = androidx.compose.runtime.compositionLocalOf<(Int) -> Unit> { {} }
 
 const val TAB_CONVERT = 0
 const val TAB_TRUE_COST = 1
 const val TAB_CHECK = 2
 const val TAB_ALERTS = 3
+const val TAB_LOG = 4
 
 @Composable
 internal fun convertScreen(
@@ -161,6 +163,7 @@ internal fun convertScreen(
                         showPicker = true
                     },
                 )
+                yearChartCard(state.from.code, state.to.code, state.isPro)
                 trueCostTeaser()
                 favorites(
                     state = state,

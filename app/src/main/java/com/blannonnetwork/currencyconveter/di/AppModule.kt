@@ -13,6 +13,9 @@ import com.blannonnetwork.currencyconveter.data.network.KtorClientProvider
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.ExchangeRepository
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
+import com.blannonnetwork.currencyconveter.moneylog.MoneyLogStore
+import com.blannonnetwork.currencyconveter.moneylog.MoneyLogViewModel
+import com.blannonnetwork.currencyconveter.moneylog.PastRatesRepository
 import com.blannonnetwork.currencyconveter.presentation.ExchangeViewModel
 import com.blannonnetwork.currencyconveter.pro.ProRepository
 import com.blannonnetwork.currencyconveter.truecost.RoutesRepository
@@ -41,8 +44,12 @@ val appModule =
             }
         }
 
+        single { MoneyLogStore(File(androidContext().filesDir, "money_log.json")) }
+        single { PastRatesRepository(get(), File(androidContext().cacheDir, "past_rates"), get()) }
+
         single { ConvertUseCase(get()) }
 
         viewModel { ExchangeViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { ToolsViewModel(get(), get(), get()) }
+        viewModel { MoneyLogViewModel(get(), get(), get(), get()) }
     }
