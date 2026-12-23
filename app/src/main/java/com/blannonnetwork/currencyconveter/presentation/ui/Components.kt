@@ -202,15 +202,13 @@ fun numberField(
     }
 }
 
-/** The main call to action: deep orange, 48dp tall. */
+/** The main call to action: the brand orange with ink text, 48dp tall. */
 @Composable
 fun primaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    container: Color = OrangeSecondary,
-    content: Color = Color.White,
 ) {
     Button(
         onClick = onClick,
@@ -220,8 +218,8 @@ fun primaryButton(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         colors =
             ButtonDefaults.buttonColors(
-                containerColor = container,
-                contentColor = content,
+                containerColor = OrangePrimary,
+                contentColor = Ink,
                 disabledContainerColor = LineColor,
                 disabledContentColor = Mute,
             ),
@@ -260,9 +258,9 @@ fun segmented(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    dark: Boolean = false,
+    onOrange: Boolean = false,
 ) {
-    val track = if (dark) Color.White.copy(alpha = 0.16f) else Paper2
+    val track = if (onOrange) Ink.copy(alpha = 0.12f) else Paper2
     Row(
         modifier =
             modifier
@@ -291,12 +289,7 @@ fun segmented(
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color =
-                        when {
-                            on -> if (dark) OrangeSecondary else Ink
-                            dark -> Color.White
-                            else -> Mute
-                        },
+                    color = if (on || onOrange) Ink else Mute,
                 )
             }
         }

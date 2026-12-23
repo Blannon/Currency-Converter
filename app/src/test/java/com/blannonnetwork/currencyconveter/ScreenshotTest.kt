@@ -114,13 +114,13 @@ class ScreenshotTest {
     @Test
     fun trueCost() =
         shot("2-true-cost") {
-            appScaffold(tab = TAB_TRUE_COST, onTab = {}) { trueCostContent(tools, {}, {}, {}) }
+            appScaffold(tab = TAB_TRUE_COST, onTab = {}) { trueCostContent(tools, {}, {}, {}, {}) }
         }
 
     @Test
     fun cardCheck() =
         shot("3-card-check") {
-            appScaffold(tab = TAB_CHECK, onTab = {}) { rateCheckContent(tools, {}, {}, {}) }
+            appScaffold(tab = TAB_CHECK, onTab = {}) { rateCheckContent(tools, {}, {}, {}, {}) }
         }
 
     @Test

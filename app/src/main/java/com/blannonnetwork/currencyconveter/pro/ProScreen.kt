@@ -164,8 +164,6 @@ private fun proOffer(
                 stringResource(R.string.pro_continue)
             },
         onClick = { chosen?.let(onBuy) },
-        container = OrangePrimary,
-        content = Ink,
     )
     Text(
         stringResource(R.string.pro_fine_print),

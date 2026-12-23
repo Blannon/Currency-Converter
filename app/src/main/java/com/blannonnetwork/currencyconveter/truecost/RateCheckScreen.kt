@@ -21,6 +21,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RateCheckResult
+import com.blannonnetwork.currencyconveter.presentation.ExchangeViewModel
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
 import com.blannonnetwork.currencyconveter.presentation.ui.inkCard
 import com.blannonnetwork.currencyconveter.presentation.ui.numberField
@@ -38,6 +43,7 @@ import com.blannonnetwork.currencyconveter.presentation.ui.screenTitle
 import com.blannonnetwork.currencyconveter.presentation.ui.sectionLabel
 import com.blannonnetwork.currencyconveter.presentation.ui.statTile
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Ink
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.Mute
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangePrimary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.PeachSoft
@@ -48,13 +54,21 @@ private const val FAIR_MARKUP = 2.0
 
 /** Card machine "pay in local or home currency?" and exchange-board rate checks. */
 @Composable
-fun rateCheckScreen(viewModel: ToolsViewModel = koinViewModel()) {
-    LaunchedEffect(Unit) { viewModel.syncPair() }
+fun rateCheckScreen(
+    viewModel: ToolsViewModel = koinViewModel(),
+    exchange: ExchangeViewModel = koinViewModel(),
+) {
+    // The pair is shared by every tab, so a choice made here also shows on Convert.
+    val pair = exchange.state
+    var picking by rememberSaveable { mutableStateOf<PairSide?>(null) }
+    LaunchedEffect(pair.from.code, pair.to.code) { viewModel.syncPair() }
+    picking?.let { side -> pairPicker(side, pair, exchange::onAction) { picking = null } }
     rateCheckContent(
         state = viewModel.state,
         onCardLocal = viewModel::setCardLocal,
         onCardOffered = viewModel::setCardOffered,
         onBoardRate = viewModel::setBoardRate,
+        onPick = { picking = it },
     )
 }
 
@@ -64,6 +78,7 @@ fun rateCheckContent(
     onCardLocal: (String) -> Unit,
     onCardOffered: (String) -> Unit,
     onBoardRate: (String) -> Unit,
+    onPick: (PairSide) -> Unit,
 ) {
     val home = state.from
     val local = state.to
@@ -78,10 +93,13 @@ fun rateCheckContent(
         screenTitle(
             stringResource(R.string.check_card_heading, local, home),
             eyebrow = stringResource(R.string.check_eyebrow),
-            subtitle = stringResource(R.string.check_pair, home, local),
         )
         Spacer(Modifier.height(12.dp))
         brandCard {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                labelledCurrency(stringResource(R.string.check_home), home) { onPick(PairSide.FROM) }
+                labelledCurrency(stringResource(R.string.check_local), local) { onPick(PairSide.TO) }
+            }
             numberField(stringResource(R.string.check_card_local, local), state.cardLocal, onCardLocal)
             numberField(stringResource(R.string.check_card_offered, home), state.cardOffered, onCardOffered)
         }
@@ -106,6 +124,18 @@ fun rateCheckContent(
             Spacer(Modifier.height(12.dp))
             boardVerdict(r, home, local)
         }
+    }
+}
+
+@Composable
+private fun labelledCurrency(
+    label: String,
+    code: String,
+    onClick: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = Mute, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        currencyButton(code, onClick)
     }
 }
 

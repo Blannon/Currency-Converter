@@ -62,7 +62,7 @@ android {
         create("preview") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".preview"
-            versionNameSuffix = "-preview"
+            versionNameSuffix = "-preview2"
             matchingFallbacks += listOf("debug")
         }
         release {

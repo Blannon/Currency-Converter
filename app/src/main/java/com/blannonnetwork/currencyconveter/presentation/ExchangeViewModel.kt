@@ -116,8 +116,9 @@ class ExchangeViewModel(
     fun onAction(action: ExchangeAction) {
         when (action) {
             ExchangeAction.Clear, ExchangeAction.Delete, is ExchangeAction.Input, is ExchangeAction.SetAmount -> onAmountAction(action)
-            is ExchangeAction.SelectedFrom -> state.allCurrencies.getOrNull(action.index)?.let { setPair(it, state.to) }
-            is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(state.from, it) }
+            // Choosing the other side's currency swaps the two, so a pair is never USD to USD.
+            is ExchangeAction.SelectedFrom -> state.allCurrencies.getOrNull(action.index)?.let { setPair(it, if (it.code == state.to.code) state.from else state.to) }
+            is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(if (it.code == state.from.code) state.to else state.from, it) }
             ExchangeAction.Swap -> setPair(state.to, state.from)
             ExchangeAction.RefreshRates -> {
                 state = state.copy(alerts = alertStore.alerts(), isLoading = true)
