@@ -33,7 +33,7 @@ It was one of the busiest weeks of the year for currencies. Three central banks 
 
 ## Why the dollar keeps winning
 
-The short answer: US interest rates are high and may go higher. US inflation was 3.7% in November, almost double the Federal Reserve's 2% target, and the Fed [raised rates on 9 December](/blog/fed-raises-rates-december-2026/) and signalled more rises in 2027. When the dollar pays more interest, money tends to flow into it.
+The short answer: US interest rates are high and may go higher. US inflation was 3.7% in November, almost double the Federal Reserve's 2% target, and the Fed [raised rates on 9 December](/blog/fed-raises-rates-december-2026/) and signalled more rises in 2027, even though [Donald Trump wanted cuts](/blog/trump-disappointed-with-fed-warsh/). When the dollar pays more interest, money tends to flow into it.
 
 Worried investors also bought US government bonds, which adds to demand for dollars. Some strategists quoted by Anadolu Agency compared the rally to the year 2000, after the dot-com peak, and warned it could reverse sooner this time. That's a view, not a forecast you can bank on. Nobody knows when the streak ends.
 
