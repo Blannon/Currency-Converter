@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.blannonnetwork.currencyconveter.ads.AdsManager
 import com.blannonnetwork.currencyconveter.ads.bannerAd
+import com.blannonnetwork.currencyconveter.moneylog.moneyLogScreen
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.CurrencyConverterTheme
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
 import com.blannonnetwork.currencyconveter.pro.ProRepository
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
                             TAB_TRUE_COST -> trueCostScreen()
                             TAB_CHECK -> rateCheckScreen()
                             TAB_ALERTS -> alertsScreen()
+                            TAB_LOG -> moneyLogScreen()
                             else -> exchangeScreenCore()
                         }
                     }

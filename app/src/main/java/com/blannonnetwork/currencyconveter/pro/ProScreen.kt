@@ -194,9 +194,12 @@ private fun adPrivacyButton(ads: AdsManager = koinInject()) {
 private fun benefits() {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         listOf(
+            R.string.pro_benefit_log,
+            R.string.pro_benefit_totals,
+            R.string.pro_benefit_reports,
+            R.string.pro_benefit_chart,
             R.string.pro_benefit_ads,
             R.string.pro_benefit_alerts,
-            R.string.pro_benefit_support,
             R.string.pro_benefit_free_tools,
         ).forEach { res ->
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 
 private val tabs =
@@ -30,6 +32,7 @@ private val tabs =
         Icons.Filled.CompareArrows to R.string.tab_true_cost,
         Icons.Filled.CreditCard to R.string.tab_check,
         Icons.Filled.Notifications to R.string.tab_alerts,
+        Icons.Filled.ReceiptLong to R.string.tab_log,
     )
 
 /** Cream page with the white bottom tab bar from the design concepts. */
@@ -53,7 +56,7 @@ fun appScaffold(
                             selected = tab == index,
                             onClick = { onTab(index) },
                             icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(stringResource(label), fontWeight = FontWeight.SemiBold) },
+                            label = { Text(stringResource(label), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, maxLines = 1) },
                             colors =
                                 NavigationBarItemDefaults.colors(
                                     selectedIconColor = Brand.DeepOrange,

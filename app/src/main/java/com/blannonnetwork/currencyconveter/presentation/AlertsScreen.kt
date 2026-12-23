@@ -54,6 +54,7 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangeSecondary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
 import com.blannonnetwork.currencyconveter.pro.ProLimits
+import com.blannonnetwork.currencyconveter.pro.ProSales
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.abs
 
@@ -156,7 +157,7 @@ private fun limitNote(
     atLimit: Boolean,
 ) {
     if (!atLimit) return
-    if (state.isPro) {
+    if (state.isPro || !ProSales.OPEN) {
         Text(stringResource(R.string.alert_limit, state.alertLimit), color = Mute, fontSize = 12.sp)
     } else {
         val openPro = LocalOpenPro.current

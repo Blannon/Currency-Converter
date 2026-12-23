@@ -13,6 +13,14 @@ object ProProducts {
     val ALL = setOf(SUBSCRIPTION, LIFETIME)
 }
 
+/**
+ * Whether the app offers Pro for sale. While false, every way into the paywall is hidden,
+ * but anyone who already bought Pro keeps it. Off in 1.2.1; on since the Money log in 1.3.
+ */
+object ProSales {
+    const val OPEN = true
+}
+
 /** What a free user and a Pro user may do. */
 object ProLimits {
     const val FREE_ALERTS = 3
