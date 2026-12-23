@@ -47,7 +47,7 @@ class ToolsViewModel(
         viewModelScope.launch { routesRepository.refresh() }
     }
 
-    /** Uses the pair chosen on the Convert tab. */
+    /** Uses the pair the whole app shares (saved by ExchangeViewModel). */
     fun syncPair() {
         val from = userPrefs.fromCode ?: state.from
         val to = userPrefs.toCode ?: state.to
@@ -55,11 +55,6 @@ class ToolsViewModel(
             state = state.copy(from = from, to = to)
             recompute()
         }
-    }
-
-    fun swap() {
-        state = state.copy(from = state.to, to = state.from)
-        recompute()
     }
 
     fun setScenario(scenario: Scenario) {

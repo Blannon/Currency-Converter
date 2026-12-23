@@ -50,6 +50,7 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.Bad
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Ink
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.LineColor
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Mute
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangePrimary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangeSecondary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
@@ -216,7 +217,7 @@ private fun dailyRow(
                 onCheckedChange = { onToggle() },
                 colors =
                     SwitchDefaults.colors(
-                        checkedTrackColor = OrangeSecondary,
+                        checkedTrackColor = OrangePrimary,
                         checkedThumbColor = Color.White,
                         uncheckedTrackColor = LineColor,
                         uncheckedThumbColor = Color.White,
