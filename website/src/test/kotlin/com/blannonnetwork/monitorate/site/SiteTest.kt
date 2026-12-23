@@ -340,6 +340,14 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `currencies page has a working converter, not only a list of pairs`() {
+        val html = page("/currencies/")
+        assertTrue(html.contains("<h1>Free currency converter for"))
+        assertTrue(html.contains("data-calc"))
+        assertTrue(html.contains("id=\"converter\""))
+    }
+
+    @Test
     fun `import pages are in the sitemap and server-render real numbers`() {
         val xml = page("/sitemap.xml")
         assertTrue(xml.contains("/import-cost-calculator/</loc>"))

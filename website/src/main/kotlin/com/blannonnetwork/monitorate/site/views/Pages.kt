@@ -1259,23 +1259,30 @@ class Pages(
 
     /** Every pair, grouped by the currency you start with: one crawlable hub for all of them. */
     fun currencies(): String {
+        val r = rates()
         val meta = PageMeta(
             path = "currencies/",
-            title = "Currency converter for ${Currencies.all.size} currencies | MonitoRate",
-            description = "Every currency pair MonitoRate covers, from US dollars and euros to shillings, rupees and " +
-                "pesos. Real mid-market rates and what you really get after fees.",
+            title = "Free currency converter for ${Currencies.all.size} currencies | MonitoRate",
+            description = "Free currency converter with today's mid-market rates for ${Currencies.all.size} currencies, from euros " +
+                "and dollars to rupees and pesos, plus what you really get after fees.",
             jsonLd = listOf(crumbsLd(listOf("MonitoRate" to site.url(), "Currencies" to site.url("currencies/")))),
         )
-        return layout.page(meta, rates(), links()) {
+        return layout.page(meta, r, links()) {
             main {
                 id = "main"
                 section("hero hero-pair") {
                     div("wrap") {
-                        h1 { +"Convert any of ${Currencies.all.size} currencies" }
+                        h1 { +"Free currency converter for ${Currencies.all.size} currencies" }
                         p("lead") {
-                            +("Pick a pair for today's real rate, ready answers for common amounts and an honest " +
-                                "comparison of what actually arrives.")
+                            +("Convert any amount at today's real rate and see what actually arrives after fees. Or pick a " +
+                                "pair below for ready answers to common amounts.")
                         }
+                    }
+                }
+                section("sec calc-sec") {
+                    id = "converter"
+                    div("wrap") {
+                        trueCost(r, Scenario.TRAVEL, "EUR", "USD", 100.0, idPrefix = "cv", personal = true, links = links())
                     }
                 }
                 section("sec") {
