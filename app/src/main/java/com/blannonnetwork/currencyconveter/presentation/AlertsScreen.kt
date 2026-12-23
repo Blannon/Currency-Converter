@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,9 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
 import com.blannonnetwork.currencyconveter.pro.ProLimits
 import com.blannonnetwork.currencyconveter.pro.ProSales
+import com.blannonnetwork.currencyconveter.truecost.PairSide
+import com.blannonnetwork.currencyconveter.truecost.currencyButton
+import com.blannonnetwork.currencyconveter.truecost.pairPicker
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.abs
 
@@ -102,6 +106,9 @@ fun alertsContent(
     var target by remember(from, to) { mutableStateOf(state.rate?.let { ConvertUseCase.formatRate(it) } ?: "") }
     var above by remember(from, to) { mutableStateOf(true) }
     val atLimit = state.alerts.size >= state.alertLimit
+    // The pair is shared by every tab, so a choice made here also shows on Convert.
+    var picking by rememberSaveable { mutableStateOf<PairSide?>(null) }
+    picking?.let { side -> pairPicker(side, state, onAction) { picking = null } }
 
     Column(
         modifier =
@@ -114,6 +121,12 @@ fun alertsContent(
         screenTitle(stringResource(R.string.alerts_title), subtitle = stringResource(R.string.alerts_subtitle))
         Spacer(Modifier.height(12.dp))
         brandCard {
+            Text(stringResource(R.string.alert_pair), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Ink)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                currencyButton(from, onClick = { picking = PairSide.FROM })
+                Text("→", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                currencyButton(to, onClick = { picking = PairSide.TO })
+            }
             Text(stringResource(R.string.alert_when, from), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Ink)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 choiceButton(stringResource(R.string.alert_above), above, { above = true }, Modifier.weight(1f))
