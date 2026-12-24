@@ -1,5 +1,6 @@
 package com.blannonnetwork.currencyconveter.moneylog
 
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
@@ -111,21 +112,8 @@ object MoneyLog {
                 )
             }
 
-    /** Reads "1,234.56", "1234,56" and "1 234.56" as people type them; null when it isn't a positive number. */
-    fun parseAmount(text: String): Double? {
-        val compact = text.filterNot { it.isWhitespace() }
-        val lastComma = compact.lastIndexOf(',')
-        val lastDot = compact.lastIndexOf('.')
-        val normal =
-            when {
-                lastComma >= 0 && lastDot >= 0 ->
-                    if (lastDot > lastComma) compact.replace(",", "") else compact.replace(".", "").replace(',', '.')
-                compact.count { it == ',' } > 1 -> compact.replace(",", "")
-                compact.count { it == '.' } > 1 -> compact.replace(".", "")
-                else -> compact.replace(',', '.')
-            }
-        return normal.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
-    }
+    /** Reads an amount as people type it; null when it isn't a positive number. */
+    fun parseAmount(text: String): Double? = AmountText.parse(text)?.takeIf { it > 0 }
 }
 
 data class DayRate(

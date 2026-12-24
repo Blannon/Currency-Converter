@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.Currency
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.CurrencyConverterTheme
 import kotlinx.coroutines.launch
@@ -229,12 +230,7 @@ fun WidgetConfigScreen(
 
             OutlinedTextField(
                 value = amount,
-                onValueChange = { newValue ->
-                    val text = newValue.text
-                    if (text.isEmpty() || text.matches(Regex("^\\d*\\.?\\d*$"))) {
-                        amount = newValue
-                    }
-                },
+                onValueChange = { amount = it.copy(text = AmountText.clean(it.text)) },
                 label = { Text("Amount") },
                 placeholder = { Text("1.00") },
                 modifier = Modifier.fillMaxWidth(),

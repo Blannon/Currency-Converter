@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RouteResult
 import com.blannonnetwork.currencyconveter.domain.Scenario
@@ -123,7 +124,7 @@ fun trueCostContent(
             stringResource(R.string.true_cost_cheapest),
             trailing = state.feesChecked.takeIf { it.isNotBlank() }?.let { stringResource(R.string.true_cost_fees_checked, it) },
         )
-        if ((state.amount.toDoubleOrNull() ?: 0.0) <= 0.0) {
+        if ((AmountText.parse(state.amount) ?: 0.0) <= 0.0) {
             Text(
                 stringResource(R.string.true_cost_enter_amount),
                 color = Ink,

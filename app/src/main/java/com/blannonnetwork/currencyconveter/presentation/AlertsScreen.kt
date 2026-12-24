@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.alerts.Notifier
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RateAlert
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
@@ -135,12 +136,12 @@ fun alertsContent(
             numberField(
                 label = stringResource(R.string.alert_target_hint, to),
                 value = target,
-                onValueChange = { target = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
+                onValueChange = { target = AmountText.clean(it) },
             )
             primaryButton(
                 stringResource(R.string.alert_add),
                 onClick = { onNeedsPermission(ExchangeAction.AddAlert(target, above)) },
-                enabled = !atLimit && target.replace(',', '.').toDoubleOrNull()?.let { it > 0 } == true,
+                enabled = !atLimit && AmountText.parseRate(target, state.rate)?.let { it > 0 } == true,
             )
             limitNote(state, atLimit)
             if (permissionDenied) {

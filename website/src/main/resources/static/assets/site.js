@@ -27,12 +27,32 @@
   }
 
   function rate(from, to) { return D.rates[to] / D.rates[from]; }
+  // amount:start (website/src/test/js/amount.test.mjs runs the code between these two marks)
+  // Money marks people copy along with a price, besides the currency codes and symbols like $ and €.
+  var MARKS = /^(us|ksh|kshs|tsh|tshs|ush|sh|shs|rs|re|inr|kr|z\u0142|fr|sfr|rm|rp|cfa|fcfa|f\s?cfa|lei|ft|k\u010d|dh|dhs|sr|qr|br|gh)\.?$/i;
+  // One letter counts only in front ("R250", "N5000"): behind the number it can mean thousands or millions ("250K").
+  var FRONT_MARKS = /^[rnkpqls]$/i;
+  function isMark(s, front) {
+    s = s.trim();
+    return !s || /^[a-z]{0,3}\.?\s?\p{Sc}$/iu.test(s) || D.rates[s.toUpperCase()] != null || MARKS.test(s) || (front && FRONT_MARKS.test(s)) ||
+      // "US$ 250 USD" style: a symbol and a code together.
+      s.split(/\s+/).length === 2 && s.split(/\s+/).every(function (x) { return isMark(x, front); });
+  }
   /**
-   * Reads a typed amount: "2,500.50", "2 500,50", "1.250" and "50" all work. Anything else, such as "1e9", "-50"
-   * or "12abc", gives NaN so the page can say so instead of quietly guessing.
+   * Reads an amount the way people type it or copy it from another site: "2,500.50", "2 500,50", "1.250", "$250.28",
+   * "KSh 32,000", "250,28 €", "US$ 2.99/mo". Anything else, such as "1e9", "-50", "5k" or "12abc", gives NaN so the
+   * page can say so instead of quietly guessing.
    */
   function amountOf(s) {
-    var t = String(s == null ? "" : s).trim().replace(/[\s\u00a0\u202f']/g, "");
+    var typed = String(s == null ? "" : s).replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g, "")
+      .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) & 15); })
+      .replace(/\u066b/g, ".").replace(/\u066c/g, ",").trim()
+      .replace(/\s*\/\s*([-=]|mo|month|yr|year)\.?$/i, "");
+    var parts = /^(\D*?)([.,]?\d(?:[\d.,\s'\u2019]*[\d.,])?)(\D*)$/.exec(typed);
+    // A dot straight after a letter belongs to the currency ("Rs.500"), not the number.
+    if (parts && /[a-z]$/i.test(parts[1]) && parts[2].charAt(0) === ".") { parts[1] += "."; parts[2] = parts[2].slice(1); }
+    if (!parts || !isMark(parts[1], true) || !isMark(parts[3], false)) return NaN;
+    var t = parts[2].replace(/[\s'\u2019]/g, "");
     if (!/^\d[\d.,]*$/.test(t) && !/^[.,]\d+$/.test(t)) return NaN;
     var dot = t.lastIndexOf("."), comma = t.lastIndexOf(",");
     var dec = -1;
@@ -40,7 +60,7 @@
     else if (dot >= 0 || comma >= 0) {
       var at = Math.max(dot, comma), mark = t.charAt(at), count = t.split(mark).length - 1;
       // One mark followed by exactly three digits is a thousands separator ("1,250"); otherwise it's a decimal.
-      if (count === 1 && t.length - at - 1 !== 3) dec = at;
+      if (count === 1 && (t.length - at - 1 !== 3 || /^0?$/.test(t.slice(0, at)))) dec = at;
       else if (count === 1 && mark === "." ) dec = at;
     }
     var whole = dec >= 0 ? t.slice(0, dec) : t, frac = dec >= 0 ? t.slice(dec + 1) : "";
@@ -55,6 +75,7 @@
     var n = parseFloat((groups.join("") || "0") + (frac ? "." + frac : ""));
     return isFinite(n) ? n : NaN;
   }
+  // amount:end
   /** The amount, or 0 when it can't be read: for the simple converters that just show nothing then. */
   function num(s) { var n = amountOf(s); return n > 0 ? n : 0; }
   function routeName(x, to) { return (x.names && x.names[to]) || x.name; }
@@ -748,7 +769,7 @@
       for (var i = 0; i < dest.surcharges.length; i++) if (matches(dest.surcharges[i].origins, origin)) return dest.surcharges[i];
       return null;
     }
-    function optNum(s) { var t = String(s || "").trim(); if (!t) return null; var n = amountOf(t); return n >= 0 ? n : null; }
+    function optNum(s) { var t = String(s || "").replace(/%\s*$/, "").trim(); if (!t) return null; var n = amountOf(t); return n >= 0 ? n : null; }
 
     function landed(o) {
       var dest = o.dest, fx = rate(o.currency, dest.currency);

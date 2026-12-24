@@ -70,6 +70,7 @@ class MoneyLogTest {
             "1.234,56" to 1234.56,
             "1234,56" to 1234.56,
             "1 234.56" to 1234.56,
+            "1,250" to 1250.0,
             "1,234,567" to 1_234_567.0,
             "1.234.567" to 1_234_567.0,
         ).forEach { (text, expected) -> assertEquals(text, expected, MoneyLog.parseAmount(text)!!, 1e-9) }
