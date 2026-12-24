@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.Currency
 import com.blannonnetwork.currencyconveter.presentation.currencyPickerBottomSheet
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
@@ -61,7 +62,6 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangeSecondary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 
 private const val MAX_TEXT = 60
-private const val MAX_AMOUNT = 15
 
 private enum class Picking { NONE, SENT, RECEIVED, DAY, DELETE }
 
@@ -140,7 +140,7 @@ private fun amountRow(
         numberField(
             label = label,
             value = value,
-            onValueChange = { text -> onValue(text.filter { it.isDigit() || it == '.' || it == ',' }.take(MAX_AMOUNT)) },
+            onValueChange = { text -> onValue(AmountText.clean(text)) },
             modifier = Modifier.weight(1f),
         )
         pickerBox(null, code, day = false, onClick = onPick)

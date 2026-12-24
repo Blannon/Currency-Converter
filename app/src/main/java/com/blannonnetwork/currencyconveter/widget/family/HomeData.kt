@@ -10,6 +10,7 @@ import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
 import com.blannonnetwork.currencyconveter.data.DeviceHomeCurrency
 import com.blannonnetwork.currencyconveter.data.RateHistoryStore
 import com.blannonnetwork.currencyconveter.data.UserPrefs
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.HomeCurrency
 import com.blannonnetwork.currencyconveter.domain.RateHistory
@@ -63,7 +64,7 @@ data class HomeData(
             alertTarget: Double?,
             formatTime: (Long) -> String,
         ): HomeData {
-            val amount = amountText?.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0
+            val amount = amountText?.let { AmountText.parse(it) }?.takeIf { it > 0 } ?: 1.0
             val change = table?.changePercent(from, to)
             val points = RateHistory.trend(history, from, to, TREND_DAYS)
             return HomeData(

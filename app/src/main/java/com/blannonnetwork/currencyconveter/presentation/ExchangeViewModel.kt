@@ -9,6 +9,7 @@ import com.blannonnetwork.currencyconveter.alerts.AlertStore
 import com.blannonnetwork.currencyconveter.data.ExchangeRepositoryImpl
 import com.blannonnetwork.currencyconveter.data.HomeCurrencySource
 import com.blannonnetwork.currencyconveter.data.UserPrefs
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.Currency
 import com.blannonnetwork.currencyconveter.domain.HomeCurrency
@@ -138,8 +139,8 @@ class ExchangeViewModel(
             when (action) {
                 ExchangeAction.Clear -> ""
                 ExchangeAction.Delete -> state.amount.dropLast(1)
-                is ExchangeAction.Input -> (state.amount + action.value).takeIf { AMOUNT_PATTERN.matches(it) }
-                is ExchangeAction.SetAmount -> action.amount.takeIf { it.isEmpty() || AMOUNT_PATTERN.matches(it) }
+                is ExchangeAction.Input -> AmountText.clean(state.amount + action.value)
+                is ExchangeAction.SetAmount -> AmountText.clean(action.amount)
                 else -> null
             }
         newAmount?.let { setAmount(it) }
@@ -158,7 +159,7 @@ class ExchangeViewModel(
     private fun onAlertAction(action: ExchangeAction) {
         when (action) {
             is ExchangeAction.AddAlert -> {
-                val target = action.target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+                val target = AmountText.parseRate(action.target, state.rate)?.takeIf { it > 0 }
                 if (target != null) alertStore.add(state.from.code, state.to.code, target, action.above, state.alertLimit)
             }
             is ExchangeAction.RemoveAlert -> alertStore.remove(listOf(action.id))
@@ -201,7 +202,7 @@ class ExchangeViewModel(
                 val result =
                     convertUseCase(snapshot.from.code, snapshot.to.code, snapshot.amount)
                         .getOrElse { "" }
-                val amountValue = snapshot.amount.toDoubleOrNull() ?: 1.0
+                val amountValue = AmountText.parse(snapshot.amount) ?: 1.0
                 val changes = snapshot.favoriteCurrencies.associateWith { code -> table.changePercent(snapshot.from.code, code) }
                 val quick =
                     snapshot.favoriteCurrencies.associateWith { code ->
@@ -223,7 +224,6 @@ class ExchangeViewModel(
     private val pairKey: String get() = "${state.from.code}:${state.to.code}"
 
     private companion object {
-        val AMOUNT_PATTERN = Regex("^(\\d{0,9})(?:\\.(\\d{0,2}))?$")
         const val MAX_FAVORITES = 8
     }
 }

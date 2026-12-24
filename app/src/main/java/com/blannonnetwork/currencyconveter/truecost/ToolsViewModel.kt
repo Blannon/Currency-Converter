@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.blannonnetwork.currencyconveter.data.UserPrefs
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.RateCheck
 import com.blannonnetwork.currencyconveter.domain.RateCheckResult
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
@@ -62,26 +63,24 @@ class ToolsViewModel(
         recompute()
     }
 
-    fun setAmount(value: String) = update { copy(amount = clean(value)) }
+    fun setAmount(value: String) = update { copy(amount = AmountText.clean(value)) }
 
-    fun setCardLocal(value: String) = update { copy(cardLocal = clean(value)) }
+    fun setCardLocal(value: String) = update { copy(cardLocal = AmountText.clean(value)) }
 
-    fun setCardOffered(value: String) = update { copy(cardOffered = clean(value)) }
+    fun setCardOffered(value: String) = update { copy(cardOffered = AmountText.clean(value)) }
 
-    fun setBoardRate(value: String) = update { copy(boardRate = clean(value)) }
+    fun setBoardRate(value: String) = update { copy(boardRate = AmountText.clean(value)) }
 
     private fun update(change: ToolsState.() -> ToolsState) {
         state = state.change()
         recompute()
     }
 
-    private fun clean(value: String) = value.replace(',', '.').filter { it.isDigit() || it == '.' }.take(12)
-
     private fun recompute() {
         val table = ratesRepository.rateTable.value ?: return
         val catalog = routesRepository.catalog.value
         val s = state
-        val amount = s.amount.toDoubleOrNull() ?: 0.0
+        val amount = AmountText.parse(s.amount) ?: 0.0
         val results =
             if (catalog == null || amount <= 0) {
                 emptyList()
@@ -90,10 +89,10 @@ class ToolsViewModel(
             }
         // Card machine and board checks: home currency = "from", local currency = "to".
         val card =
-            s.cardLocal.toDoubleOrNull()?.let { local ->
-                s.cardOffered.toDoubleOrNull()?.let { offered -> RateCheck.cardMachine(local, offered, s.to, s.from, table) }
+            AmountText.parse(s.cardLocal)?.let { local ->
+                AmountText.parse(s.cardOffered)?.let { offered -> RateCheck.cardMachine(local, offered, s.to, s.from, table) }
             }
-        val board = s.boardRate.toDoubleOrNull()?.let { RateCheck.boardRate(it, s.from, s.to, table) }
+        val board = AmountText.parseRate(s.boardRate, table.rate(s.from, s.to))?.let { RateCheck.boardRate(it, s.from, s.to, table) }
         state =
             s.copy(
                 results = results,
