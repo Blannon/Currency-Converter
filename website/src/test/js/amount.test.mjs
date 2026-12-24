@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 
 const js = readFileSync(new URL("../../main/resources/static/assets/site.js", import.meta.url), "utf8");
 const code = js.slice(js.indexOf("// amount:start"), js.indexOf("// amount:end"));
-const D = { rates: { USD: 1, KES: 129, EUR: 0.9, CHF: 0.8, GBP: 0.8 } };
-const amountOf = new Function("D", code + "\nreturn amountOf;")(D);
+const D = { rates: { USD: 1, KES: 129, EUR: 0.9, CHF: 0.8, GBP: 0.8, INR: 90, PKR: 280, ZAR: 17, NGN: 1500, CAD: 1.4, EGP: 48, SEK: 9, NOK: 10, JPY: 150, CNY: 7 } };
+const { amountOf, currencyOf } = new Function("D", code + "\nreturn { amountOf, currencyOf };")(D);
 
 test("reads amounts typed or copied from other sites", () => {
   const good = {
@@ -20,8 +20,23 @@ test("reads amounts typed or copied from other sites", () => {
 });
 
 test("refuses what it would have to guess", () => {
-  for (const text of ["", "$", "abc", "-50", "-$50", "$-50", "1e9", "12abc", "5k", "250K", "5m", "$5 mil", "1.2,3.4", "12,34,5", "10-20", "$5 $6"]) {
+  for (const text of ["", "$", "abc", "-50", "-$50", "$-50", "1e9", "12abc", "5k", "250K", "5m", "$5 mil", "1.2,3.4", "12,34,5", "10-20", "$5 $6", "$250 KES", "USD 5 KES", "\u20b4500", "constructor 5"]) {
     assert.ok(Number.isNaN(amountOf(text)), text + " gave " + amountOf(text));
   }
   assert.ok(Number.isNaN(amountOf(null)));
+});
+
+test("the sign or code says which currency it is", () => {
+  const cases = [
+    // typed, selected, others in play, meant
+    ["\u00a372", "EUR", ["KES"], "GBP"], ["72 GBP", "EUR", [], "GBP"], ["\u20ac250", "USD", [], "EUR"], ["KSh 5,000", "USD", ["KES"], "KES"],
+    ["72", "EUR", [], "EUR"], ["\u00a3", "EUR", [], "EUR"], ["5k", "EUR", [], "EUR"], ["", "EUR", [], "EUR"],
+    // Shared signs keep the selected currency when it uses them.
+    ["$72", "CAD", [], "CAD"], ["$72", "USD", [], "USD"], ["$72", "EUR", ["CAD"], "USD"], ["\u00a572", "CNY", [], "CNY"], ["\u00a572", "EUR", [], "JPY"],
+    ["\uffe572", "EUR", [], "JPY"], ["\u00a372", "EGP", [], "EGP"], ["\u00a372", "USD", ["EGP"], "GBP"],
+    ["Rs 500", "PKR", [], "PKR"], ["Rs 500", "USD", ["PKR"], "PKR"], ["Rs 500", "USD", ["KES"], "INR"], ["kr 500", "EUR", ["NOK"], "NOK"],
+    // Letters beside the sign settle it.
+    ["US$72", "CAD", [], "USD"], ["CA$72", "USD", [], "CAD"], ["C$72", "USD", [], "CAD"], ["$72 CAD", "USD", [], "CAD"], ["E\u00a372", "GBP", [], "EGP"],
+  ];
+  for (const [text, selected, near, want] of cases) assert.equal(currencyOf(text, selected, near), want, text + " with " + selected);
 });

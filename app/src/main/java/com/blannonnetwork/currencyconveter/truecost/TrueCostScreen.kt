@@ -93,7 +93,10 @@ fun trueCostScreen(
     picking?.let { side -> pairPicker(side, pair, exchange::onAction) { picking = null } }
     trueCostContent(
         state = viewModel.state,
-        onAmount = viewModel::setAmount,
+        onAmount = {
+            exchange.onAction(ExchangeAction.FollowSign(it, isFrom = true))
+            viewModel.setAmount(it)
+        },
         onScenario = viewModel::setScenario,
         onSwap = { exchange.onAction(ExchangeAction.Swap) },
         onPick = { picking = it },

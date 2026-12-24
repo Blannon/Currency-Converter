@@ -34,6 +34,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.Currency
+import com.blannonnetwork.currencyconveter.domain.CurrencySign
 import com.blannonnetwork.currencyconveter.presentation.currencyPickerBottomSheet
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
 import com.blannonnetwork.currencyconveter.presentation.ui.choiceButton
@@ -81,6 +83,14 @@ fun logFormScreen(
 ) {
     var picking by rememberSaveable { mutableStateOf(Picking.NONE) }
     BackHandler(onBack = onClose)
+    val codes = remember(currencies) { currencies.map { it.code }.toSet() }
+
+    // "£72" typed while euros are selected means pounds.
+    fun named(
+        text: String,
+        selected: String,
+        other: String,
+    ) = CurrencySign.currencyOf(text, selected, codes, other)
     when (picking) {
         Picking.SENT, Picking.RECEIVED ->
             currencyPickerBottomSheet(
@@ -106,8 +116,20 @@ fun logFormScreen(
         screenTitle(stringResource(if (form.original == null) R.string.log_add else R.string.log_edit))
         Spacer(Modifier.height(12.dp))
         brandCard {
-            amountRow(stringResource(R.string.log_sent), form.sent, form.sentCode, { onChange(form.copy(sent = it)) }) { picking = Picking.SENT }
-            amountRow(stringResource(R.string.log_received), form.received, form.receivedCode, { onChange(form.copy(received = it)) }) { picking = Picking.RECEIVED }
+            amountRow(
+                label = stringResource(R.string.log_sent),
+                value = form.sent,
+                code = form.sentCode,
+                onValue = { onChange(form.copy(sent = AmountText.clean(it), sentCode = named(it, form.sentCode, form.receivedCode))) },
+                onPick = { picking = Picking.SENT },
+            )
+            amountRow(
+                label = stringResource(R.string.log_received),
+                value = form.received,
+                code = form.receivedCode,
+                onValue = { onChange(form.copy(received = AmountText.clean(it), receivedCode = named(it, form.receivedCode, form.sentCode))) },
+                onPick = { picking = Picking.RECEIVED },
+            )
             pickerBox(stringResource(R.string.log_date), form.day, day = true) { picking = Picking.DAY }
             textField(stringResource(R.string.log_service), stringResource(R.string.log_service_hint), form.service) { onChange(form.copy(service = it)) }
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,7 +162,7 @@ private fun amountRow(
         numberField(
             label = label,
             value = value,
-            onValueChange = { text -> onValue(AmountText.clean(text)) },
+            onValueChange = onValue,
             modifier = Modifier.weight(1f),
         )
         pickerBox(null, code, day = false, onClick = onPick)
