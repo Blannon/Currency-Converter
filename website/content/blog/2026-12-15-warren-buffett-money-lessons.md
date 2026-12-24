@@ -47,3 +47,5 @@ Fake videos of Buffett "recommending" trading apps have circulated for years. In
 - Anyone claiming to be a Berkshire representative offering you shares or a payout from his estate.
 
 Buffett never promised anyone a guaranteed return in an ad. Here's [how fake trading platforms work](/blog/fake-trading-platforms/), and [where to report a scam in your country](/scams/#report).
+
+Want to go deeper? Here are [the best finance books for 2027](/blog/best-finance-books-2027/), with a reading order for beginners.
