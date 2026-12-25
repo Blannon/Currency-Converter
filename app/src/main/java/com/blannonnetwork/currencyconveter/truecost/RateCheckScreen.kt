@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RateCheckResult
+import com.blannonnetwork.currencyconveter.presentation.ExchangeAction
 import com.blannonnetwork.currencyconveter.presentation.ExchangeViewModel
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
 import com.blannonnetwork.currencyconveter.presentation.ui.inkCard
@@ -65,8 +66,14 @@ fun rateCheckScreen(
     picking?.let { side -> pairPicker(side, pair, exchange::onAction) { picking = null } }
     rateCheckContent(
         state = viewModel.state,
-        onCardLocal = viewModel::setCardLocal,
-        onCardOffered = viewModel::setCardOffered,
+        onCardLocal = {
+            exchange.onAction(ExchangeAction.FollowSign(it, isFrom = false))
+            viewModel.setCardLocal(it)
+        },
+        onCardOffered = {
+            exchange.onAction(ExchangeAction.FollowSign(it, isFrom = true))
+            viewModel.setCardOffered(it)
+        },
         onBoardRate = viewModel::setBoardRate,
         onPick = { picking = it },
     )

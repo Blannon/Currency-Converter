@@ -5,6 +5,9 @@ sealed interface ExchangeAction {
 
     data class SetAmount(val amount: String) : ExchangeAction
 
+    /** Moves one side of the pair to the currency a typed or pasted amount names, such as "£72". */
+    data class FollowSign(val text: String, val isFrom: Boolean) : ExchangeAction
+
     data object Clear : ExchangeAction
 
     data object Delete : ExchangeAction

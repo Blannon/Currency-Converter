@@ -12,6 +12,7 @@ import com.blannonnetwork.currencyconveter.data.UserPrefs
 import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.Currency
+import com.blannonnetwork.currencyconveter.domain.CurrencySign
 import com.blannonnetwork.currencyconveter.domain.HomeCurrency
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
@@ -118,9 +119,11 @@ class ExchangeViewModel(
         when (action) {
             ExchangeAction.Clear, ExchangeAction.Delete, is ExchangeAction.Input, is ExchangeAction.SetAmount -> onAmountAction(action)
             // Choosing the other side's currency swaps the two, so a pair is never USD to USD.
-            is ExchangeAction.SelectedFrom -> state.allCurrencies.getOrNull(action.index)?.let { setPair(it, if (it.code == state.to.code) state.from else state.to) }
-            is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(if (it.code == state.from.code) state.to else state.from, it) }
-            ExchangeAction.Swap -> setPair(state.to, state.from)
+            is ExchangeAction.SelectedFrom -> state.allCurrencies.getOrNull(action.index)?.let { setPair(state.pairWith(it, isFrom = true)) }
+            is ExchangeAction.SelectedTo -> state.allCurrencies.getOrNull(action.index)?.let { setPair(state.pairWith(it, isFrom = false)) }
+            is ExchangeAction.FollowSign ->
+                state.namedCurrency(action.text, action.isFrom)?.let { setPair(state.pairWith(it, action.isFrom)) }
+            ExchangeAction.Swap -> setPair(state.to to state.from)
             ExchangeAction.RefreshRates -> {
                 state = state.copy(alerts = alertStore.alerts(), isLoading = true)
                 refreshRates(force = true)
@@ -135,6 +138,7 @@ class ExchangeViewModel(
     }
 
     private fun onAmountAction(action: ExchangeAction) {
+        if (action is ExchangeAction.SetAmount) onAction(ExchangeAction.FollowSign(action.amount, isFrom = true))
         val newAmount =
             when (action) {
                 ExchangeAction.Clear -> ""
@@ -146,10 +150,8 @@ class ExchangeViewModel(
         newAmount?.let { setAmount(it) }
     }
 
-    private fun setPair(
-        from: Currency,
-        to: Currency,
-    ) {
+    private fun setPair(pair: Pair<Currency, Currency>) {
+        val (from, to) = pair
         state = state.copy(from = from, to = to)
         userPrefs.fromCode = from.code
         userPrefs.toCode = to.code
@@ -226,4 +228,25 @@ class ExchangeViewModel(
     private companion object {
         const val MAX_FAVORITES = 8
     }
+}
+
+/** The pair after choosing [currency] on one side. Choosing the other side's currency swaps the two. */
+private fun ExchangeState.pairWith(
+    currency: Currency,
+    isFrom: Boolean,
+): Pair<Currency, Currency> =
+    if (isFrom) {
+        Pair(currency, if (currency.code == to.code) from else to)
+    } else {
+        Pair(if (currency.code == from.code) to else from, currency)
+    }
+
+/** The currency an amount typed on one side names, or null when it is the one already there. */
+private fun ExchangeState.namedCurrency(
+    text: String,
+    isFrom: Boolean,
+): Currency? {
+    val (side, other) = if (isFrom) Pair(from, to) else Pair(to, from)
+    val code = CurrencySign.currencyOf(text, side.code, allCurrencies.map { it.code }.toSet(), other.code)
+    return allCurrencies.firstOrNull { it.code == code && code != side.code }
 }

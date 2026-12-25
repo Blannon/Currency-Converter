@@ -40,6 +40,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
 import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.Currency
+import com.blannonnetwork.currencyconveter.domain.CurrencySign
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.CurrencyConverterTheme
 import kotlinx.coroutines.launch
 
@@ -230,7 +231,12 @@ fun WidgetConfigScreen(
 
             OutlinedTextField(
                 value = amount,
-                onValueChange = { amount = it.copy(text = AmountText.clean(it.text)) },
+                onValueChange = {
+                    val code = CurrencySign.currencyOf(it.text, fromCurrency, commonCurrencies.map { c -> c.code }.toSet(), toCurrency)
+                    if (code == toCurrency) toCurrency = fromCurrency
+                    fromCurrency = code
+                    amount = it.copy(text = AmountText.clean(it.text))
+                },
                 label = { Text("Amount") },
                 placeholder = { Text("1.00") },
                 modifier = Modifier.fillMaxWidth(),

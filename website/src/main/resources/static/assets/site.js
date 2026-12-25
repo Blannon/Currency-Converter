@@ -28,31 +28,74 @@
 
   function rate(from, to) { return D.rates[to] / D.rates[from]; }
   // amount:start (website/src/test/js/amount.test.mjs runs the code between these two marks)
-  // Money marks people copy along with a price, besides the currency codes and symbols like $ and €.
-  var MARKS = /^(us|ksh|kshs|tsh|tshs|ush|sh|shs|rs|re|inr|kr|z\u0142|fr|sfr|rm|rp|cfa|fcfa|f\s?cfa|lei|ft|k\u010d|dh|dhs|sr|qr|br|gh)\.?$/i;
+  // Money marks people copy along with a price, and the currencies each can mean, the usual one first. Currency codes
+  // work too, and so do marks like "US$" and "CA$". Same table as CurrencySign.kt in the app.
+  var SIGNS = {
+    "$": "USD CAD AUD NZD SGD HKD MXN COP", "\u00a3": "GBP EGP", "\u20ac": "EUR", "\u00a5": "JPY CNY", "\u20b9": "INR", "\u20a6": "NGN",
+    "\u20b5": "GHS", "\u20b1": "PHP", "\u20ab": "VND", "\u20a9": "KRW", "\u20ba": "TRY", "\u0e3f": "THB", "\u09f3": "BDT",
+    "r$": "BRL", "s$": "SGD", "a$": "AUD", "c$": "CAD", "mex$": "MXN", "e\u00a3": "EGP", "gh\u20b5": "GHS",
+    us: "USD", ksh: "KES", kshs: "KES", tsh: "TZS", tshs: "TZS", ush: "UGX", sh: "KES UGX TZS", shs: "KES UGX TZS",
+    rs: "INR PKR NPR LKR", re: "INR PKR NPR LKR", kr: "SEK NOK DKK", "z\u0142": "PLN", fr: "CHF XOF XAF RWF", sfr: "CHF",
+    rm: "MYR", rp: "IDR", cfa: "XOF XAF", fcfa: "XOF XAF", "f cfa": "XOF XAF", dh: "AED MAD", dhs: "AED MAD", sr: "SAR", qr: "QAR",
+    br: "ETB", rmb: "CNY"
+  };
   // One letter counts only in front ("R250", "N5000"): behind the number it can mean thousands or millions ("250K").
-  var FRONT_MARKS = /^[rnkpqls]$/i;
-  function isMark(s, front) {
-    s = s.trim();
-    return !s || /^[a-z]{0,3}\.?\s?\p{Sc}$/iu.test(s) || D.rates[s.toUpperCase()] != null || MARKS.test(s) || (front && FRONT_MARKS.test(s)) ||
-      // "US$ 250 USD" style: a symbol and a code together.
-      s.split(/\s+/).length === 2 && s.split(/\s+/).every(function (x) { return isMark(x, front); });
+  var FRONT_SIGNS = { r: "ZAR", n: "NGN" };
+  /** The currencies a mark can mean; none when it isn't money this site knows. */
+  function meanings(mark, front) {
+    var code = mark.toUpperCase();
+    if (D.rates[code] != null) return [code];
+    var list = SIGNS[mark] || (front && FRONT_SIGNS[mark]);
+    var both = /^([a-z]{2,3})\s?(\p{Sc})$/u.exec(mark);
+    // "US$", "CA$", "CAD$": the letters say which of the sign's currencies it is.
+    if (!list && both && SIGNS[both[2]]) list = SIGNS[both[2]].split(" ").filter(function (c) { return c.indexOf(both[1].toUpperCase()) === 0; }).join(" ");
+    return (typeof list === "string" ? list : "").split(" ").filter(function (c) { return D.rates[c] != null; });
   }
-  /**
-   * Reads an amount the way people type it or copy it from another site: "2,500.50", "2 500,50", "1.250", "$250.28",
-   * "KSh 32,000", "250,28 €", "US$ 2.99/mo". Anything else, such as "1e9", "-50", "5k" or "12abc", gives NaN so the
-   * page can say so instead of quietly guessing.
-   */
-  function amountOf(s) {
+  /** What the text beside a number says about the currency: null for nothing, else the currencies it can mean. */
+  function currenciesIn(text, front) {
+    // NFKC turns look-alikes such as the full-width yen sign into the usual one.
+    var t = text.normalize("NFKC").trim().toLowerCase().replace(/\.$/, "").replace(/\s+/g, " ");
+    if (!t) return null;
+    var found = meanings(t, front), words = t.split(" ");
+    // "US$ 250 USD" style: a symbol and a code together.
+    if (!found.length && words.length === 2) return agree(currenciesIn(words[0], front), currenciesIn(words[1], front));
+    return found;
+  }
+  /** Marks that agree narrow each other down ("$250 CAD"); marks that don't ("$250 KES") leave nothing. */
+  function agree(a, b) { return !a ? b : !b ? a : a.filter(function (c) { return b.indexOf(c) >= 0; }); }
+  /** The typed text split into its number and the currencies named around it, or null when it isn't an amount. */
+  function readMoney(s) {
     var typed = String(s == null ? "" : s).replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g, "")
       .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) & 15); })
       .replace(/\u066b/g, ".").replace(/\u066c/g, ",").trim()
       .replace(/\s*\/\s*([-=]|mo|month|yr|year)\.?$/i, "");
     var parts = /^(\D*?)([.,]?\d(?:[\d.,\s'\u2019]*[\d.,])?)(\D*)$/.exec(typed);
+    if (!parts) return null;
     // A dot straight after a letter belongs to the currency ("Rs.500"), not the number.
-    if (parts && /[a-z]$/i.test(parts[1]) && parts[2].charAt(0) === ".") { parts[1] += "."; parts[2] = parts[2].slice(1); }
-    if (!parts || !isMark(parts[1], true) || !isMark(parts[3], false)) return NaN;
-    var t = parts[2].replace(/[\s'\u2019]/g, "");
+    if (/[a-z]$/i.test(parts[1]) && parts[2].charAt(0) === ".") parts[2] = parts[2].slice(1);
+    var codes = agree(currenciesIn(parts[1], true), currenciesIn(parts[3], false));
+    return codes && !codes.length ? null : { number: parts[2], codes: codes };
+  }
+  /**
+   * The currency an amount is in: the one its sign or code names, else the one already selected. A sign several
+   * currencies use keeps the selected one if it fits; "$", "\u00a3" and "\u00a5" otherwise mean USD, GBP and JPY, and marks
+   * without one usual owner ("Rs", "kr") go to the first fitting currency in near.
+   */
+  function currencyOf(s, selected, near) {
+    var m = readMoney(s);
+    if (!m || !m.codes || m.codes.indexOf(selected) >= 0) return selected;
+    var close = /[$\u00a3\u00a5\uff04\uffe1\uffe5]/.test(s) ? [] : (near || []).filter(function (c) { return m.codes.indexOf(c) >= 0; });
+    return close[0] || m.codes[0];
+  }
+  /**
+   * Reads an amount the way people type it or copy it from another site: "2,500.50", "2 500,50", "1.250", "$250.28",
+   * "KSh 32,000", "250,28 €", "US$ 2.99/mo". Anything else, such as "1e9", "-50", "5k", "12abc" or a currency the site
+   * has no rate for, gives NaN so the page can say so instead of quietly guessing.
+   */
+  function amountOf(s) {
+    var money = readMoney(s);
+    if (!money) return NaN;
+    var t = money.number.replace(/[\s'\u2019]/g, "");
     if (!/^\d[\d.,]*$/.test(t) && !/^[.,]\d+$/.test(t)) return NaN;
     var dot = t.lastIndexOf("."), comma = t.lastIndexOf(",");
     var dec = -1;
@@ -78,6 +121,15 @@
   // amount:end
   /** The amount, or 0 when it can't be read: for the simple converters that just show nothing then. */
   function num(s) { var n = amountOf(s); return n > 0 ? n : 0; }
+  /** Typing "£72" while euros are selected means pounds: moves the currency list to what the amount says. */
+  function followSign(input, select, near) {
+    var code = currencyOf(input.value, select.value, near);
+    if (code !== select.value && select.querySelector('option[value="' + code + '"]')) select.value = code;
+  }
+  /** After the visitor picks another currency by hand: a sign that no longer fits is dropped, the number stays. */
+  function dropWrongSign(input, code) {
+    if (currencyOf(input.value, code) !== code) input.value = readMoney(input.value).number.trim();
+  }
   function routeName(x, to) { return (x.names && x.names[to]) || x.name; }
   function fmt(v, code) {
     var d = v >= 10000 ? 0 : (D.decimals[code] != null ? D.decimals[code] : 2);
@@ -407,9 +459,11 @@
         }
       } else {
         touched = true;
-        // Picking the currency already on the other side swaps the two, like most converters do.
-        if (name === "from" && form.from.value === form.to.value) form.to.value = last.from;
+        if (name === "amount") followSign(form.amount, form.from, [form.to.value, currentHome || visitor]);
+        // Choosing the currency already on the other side swaps the two, like most converters do.
+        if (name !== "to" && form.from.value === form.to.value) form.to.value = last.from;
         if (name === "to" && form.to.value === form.from.value) form.from.value = last.to;
+        if (name !== "amount") dropWrongSign(form.amount, form.from.value);
       }
       last = { from: form.from.value, to: form.to.value };
       render();
@@ -421,7 +475,9 @@
     var swap = form.querySelector("[data-swap]");
     if (swap) swap.addEventListener("click", function () {
       var f = form.from.value; form.from.value = form.to.value; form.to.value = f;
-      last = { from: form.from.value, to: form.to.value }; touched = true; render();
+      last = { from: form.from.value, to: form.to.value }; touched = true;
+      dropWrongSign(form.amount, form.from.value);
+      render();
     });
     calcs.push({
       personal: form.hasAttribute("data-personal"), localize: form.hasAttribute("data-localize"), form: form, set: set, scenario: scenario,
@@ -462,7 +518,15 @@
           pct(-markup) + " better than the real rate, which is rare. Check the amount again before you tap.");
       }
     }
-    form.addEventListener("input", function () { render(); trackLater("card", "card_check", function () { return {}; }); });
+    form.addEventListener("input", function (e) {
+      var name = e.target.name;
+      if (name === "bill") followSign(form.bill, form.local, [currentHome || visitor]);
+      if (name === "offered") followSign(form.offered, form.home, [currentHome || visitor]);
+      if (name === "local") dropWrongSign(form.bill, form.local.value);
+      if (name === "home") dropWrongSign(form.offered, form.home.value);
+      render();
+      trackLater("card", "card_check", function () { return {}; });
+    });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     form.setHome = function (home) {
       var local = home === "EUR" ? "USD" : "EUR";
@@ -591,9 +655,10 @@
     var from = form.getAttribute("data-from"), to = form.getAttribute("data-to");
     var input = form.querySelector("input"), out = form.querySelector("[data-quick-out]");
     input.addEventListener("input", function () {
-      var a = amountOf(input.value);
-      out.textContent = a >= 0 ? "= " + fmt(a * rate(from, to), to) + " " + to : "= …";
-      trackLater("quick", "convert", function () { return { pair: from + "_" + to, amount: num(input.value) }; });
+      // The page is about one pair, so another currency's sign shows up in the answer: "GBP 72.00 = 11,990 KES".
+      var a = amountOf(input.value), typed = currencyOf(input.value, from, [to]), into = typed === to ? from : to;
+      out.textContent = a >= 0 ? (typed === from ? "" : typed + " " + fmt(a, typed) + " ") + "= " + fmt(a * rate(typed, into), into) + " " + into : "= …";
+      trackLater("quick", "convert", function () { return { pair: typed + "_" + into, amount: num(input.value) }; });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
   });
@@ -606,21 +671,29 @@
   function heroRender() {
     if (heroIn && heroOut) heroOut.textContent = fmt(num(heroIn.value) * rate(hero.from, hero.to), hero.to);
   }
-  if (heroIn) heroIn.addEventListener("input", heroRender);
+  function heroPair(from, to) {
+    var r = rate(from, to);
+    hero = { from: from, to: to };
+    q("[data-ph-from]").textContent = from; q("[data-ph-to]").textContent = to;
+    q("[data-ph-sym-from]").textContent = symbol(from); q("[data-ph-sym-to]").textContent = symbol(to);
+    q("[data-ph-rate]").textContent = "1 " + from + " = " + (r >= 100 ? r.toFixed(2) : r.toFixed(4)) + " " + to;
+    var target = r >= 10 ? Math.ceil(r * 1.01) : (r * 1.01).toFixed(r >= 1 ? 2 : 4);
+    q("[data-ph-alert]").textContent = "1 " + from + " hit " + target + " " + to;
+  }
+  if (heroIn) heroIn.addEventListener("input", function () {
+    var typed = currencyOf(heroIn.value, hero.from, [hero.to]);
+    if (typed !== hero.from) heroPair(typed, typed === hero.to ? hero.from : hero.to);
+    heroRender();
+  });
 
   var currentHome = null;
   function apply(home) {
     currentHome = home;
-    var s = story(home), r = rate(s.from, s.to);
+    var s = story(home);
     // Phone mockup
     if (heroIn) {
-      hero = { from: s.from, to: s.to };
-      q("[data-ph-from]").textContent = s.from; q("[data-ph-to]").textContent = s.to;
-      q("[data-ph-sym-from]").textContent = symbol(s.from); q("[data-ph-sym-to]").textContent = symbol(s.to);
+      heroPair(s.from, s.to);
       heroIn.value = String(s.amount);
-      q("[data-ph-rate]").textContent = "1 " + s.from + " = " + (r >= 100 ? r.toFixed(2) : r.toFixed(4)) + " " + s.to;
-      var target = r >= 10 ? Math.ceil(r * 1.01) : (r * 1.01).toFixed(r >= 1 ? 2 : 4);
-      q("[data-ph-alert]").textContent = "1 " + s.from + " hit " + target + " " + s.to;
       var favs = q("[data-ph-favs]");
       if (favs) {
         favs.textContent = "";
@@ -870,11 +943,17 @@
         if (lab) lab.textContent = (t ? t.name : "VAT or GST") + " rate (%)";
       }
 
+      // The invoice currency follows the goods price. Shipping or insurance quoted in another one is converted into it.
+      function invoiced(input) {
+        var cur = form.currency.value;
+        return num(input.value) * rate(currencyOf(input.value, cur), cur);
+      }
+
       function render() {
         var dest = byCode[form.dest.value], cur = dest.currency, origin = form.origin.value;
         var res = landed({
           dest: dest, origin: origin, cat: form.cat.value, currency: form.currency.value,
-          goods: num(form.goods.value), shipping: num(form.shipping.value), insurance: num(form.insurance.value),
+          goods: invoiced(form.goods), shipping: invoiced(form.shipping), insurance: invoiced(form.insurance),
           claim: form.claim.checked, duty: optNum(form.duty.value), vat: optNum(form.vat.value)
         });
         out.textContent = "";
@@ -915,7 +994,7 @@
         notesBox.append(src);
 
         // Paying the supplier: from the importer's currency to the invoice currency.
-        var target = num(form.goods.value), to = form.currency.value, rows = payments(target, cur, to, dest.code);
+        var target = invoiced(form.goods), to = form.currency.value, rows = payments(target, cur, to, dest.code);
         payHead.textContent = "";
         payHead.append("To pay " + to + " " + fmt(target, to) + " from " + cur + ". The real rate makes it ",
           h("strong", null, cur + " " + fmt(target / rate(cur, to), cur)), "; here's what each way really costs.");
@@ -941,6 +1020,8 @@
       form.addEventListener("input", function (e) {
         var name = e.target.name;
         if (name === "origin") form.currency.value = invoiceOf[form.origin.value] || "USD";
+        if (name === "origin" || name === "goods") followSign(form.goods, form.currency, [invoiceOf[form.origin.value], byCode[form.dest.value].currency]);
+        if (name === "currency") dropWrongSign(form.goods, form.currency.value);
         if (name === "dest" || name === "cat") { form.duty.value = ""; form.vat.value = ""; refreshPlaceholders(); }
         if (name === "dest" && form.hasAttribute("data-personal")) {
           try { localStorage.setItem("mr-import-to", form.dest.value); } catch (err) { /* storage blocked */ }
