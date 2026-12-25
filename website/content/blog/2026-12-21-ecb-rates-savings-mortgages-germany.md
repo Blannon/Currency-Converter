@@ -57,6 +57,8 @@ Higher interest in another currency can look tempting. US rates are above the EC
 
 If you send part of your pay abroad, the rate and fee on each transfer are something you can improve today. [Sending money home from Germany](/blog/sending-money-home-from-germany/).
 
+If you'd like to learn the basics of saving and investing first, our list of [personal finance books](/blog/best-finance-books-2027/) includes one written for Germany.
+
 ## What comes next
 
 The ECB's next rate meeting is on 4 February 2027, Christine Lagarde's last as president. Pablo Hernández de Cos takes over on 8 February. Economists are split on whether 2.75% is the peak: in a Reuters survey quoted by Cash.Online, 34 of 73 thought it was. The ECB's staff expect euro area inflation to average 3.1% in 2027.
