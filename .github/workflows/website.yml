@@ -33,8 +33,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Test how amounts are read
-        run: node --test src/test/js/amount.test.mjs
+      - name: Test the calculator script
+        run: node --test src/test/js/amount.test.mjs src/test/js/saved.test.mjs
       - name: Test and pre-render
         run: ./gradlew test exportSite --console=plain
       - uses: actions/upload-pages-artifact@v3

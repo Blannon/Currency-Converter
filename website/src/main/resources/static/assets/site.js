@@ -813,7 +813,36 @@
     track("shared_result_open", { scenario: sc, pair: from + "_" + to, source: p.get("utm_source") || undefined });
   })();
 
+  // saved:start (website/src/test/js/saved.test.mjs runs the code between these two marks)
+  // Shipments and rates the visitor asked to keep, in this browser's localStorage only. Each item has the number it had
+  // when saved, so the next visit can show how it moved.
+  var SAVED_KEY = "mr-saved", SAVED_MAX = 12;
+  function savedDate(on) { return typeof on === "string" && /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(on); }
+  /** Reads the store, dropping anything damaged or no longer known. */
+  function parseSaved(text) {
+    var d = null;
+    try { d = JSON.parse(text || "null"); } catch (e) { /* damaged */ }
+    var list = function (x, ok) { return Array.isArray(x) ? x.filter(function (i) { return i && savedDate(i.on) && ok(i); }).slice(0, SAVED_MAX) : []; };
+    return {
+      ships: list(d && d.ships, function (i) { return i.q && typeof i.q === "object" && i.total > 0 && D.rates[i.cur] != null && D.rates[i.q.currency] != null && i.q.goods > 0; }),
+      rates: list(d && d.rates, function (i) { return i.rate > 0 && D.rates[i.from] != null && D.rates[i.to] != null; })
+    };
+  }
+  /** How far a number moved, in percent. Under 0.05% counts as no change. */
+  function movedBy(then, now) {
+    var p = (now - then) / then * 100;
+    return Math.abs(p) < 0.05 ? 0 : p;
+  }
+  /** Adds an item in front, replacing the same one saved before. */
+  function putSaved(list, item, same) {
+    return [item].concat(list.filter(function (i) { return !same(i); })).slice(0, SAVED_MAX);
+  }
+  // saved:end
+
   // ---------- Import cost calculator (same formula as ImportCosts.kt) ----------
+
+  /** Set on importer pages: works out and reopens saved shipments. */
+  var importTools = null;
 
   var impEl = document.getElementById("mr-import");
   if (impEl) (function () {
@@ -927,6 +956,24 @@
       }
       return null;
     }
+
+    var catNames = {};
+    B.categories.forEach(function (c) { catNames[c.id] = c.name; });
+    importTools = {
+      forms: [],
+      names: { cat: function (id) { return id === "general" ? "General goods" : catNames[id] || "Goods"; }, place: function (code) { return originNames[code] || code; } },
+      currency: function (q) { return byCode[q.dest].currency; },
+      /** Today's landed cost of a saved shipment, or null when that country or product is no longer listed. */
+      total: function (q) {
+        if (!byCode[q.dest] || !originNames[q.origin] || !catNames[q.cat]) return null;
+        var t = landed({
+          dest: byCode[q.dest], origin: q.origin, cat: q.cat, currency: q.currency, goods: num(q.goods), shipping: num(q.shipping),
+          insurance: num(q.insurance), claim: !!q.claim, duty: optNum(q.duty), vat: optNum(q.vat)
+        }).total;
+        return isFinite(t) ? t : null;
+      },
+      open: function (q) { importTools.forms.forEach(function (f) { f.write(q); }); }
+    };
 
     document.querySelectorAll("[data-import]").forEach(function (form) {
       var out = form.querySelector("[data-imp-out]"), notesBox = form.querySelector("[data-imp-notes]");
@@ -1053,7 +1100,151 @@
       }
       refreshPlaceholders();
       render();
+
+      importTools.forms.push({
+        form: form,
+        read: function () {
+          var c = function (v) { return Math.round(v * 100) / 100; };
+          return {
+            dest: form.dest.value, origin: form.origin.value, cat: form.cat.value, currency: form.currency.value,
+            goods: c(invoiced(form.goods)), shipping: c(invoiced(form.shipping)), insurance: c(invoiced(form.insurance)),
+            claim: form.claim.checked, duty: form.duty.value.trim(), vat: form.vat.value.trim(), units: form.units.value.trim()
+          };
+        },
+        write: function (q) {
+          if (importTools.total(q) == null) return;
+          ["dest", "origin", "cat", "currency", "goods", "shipping", "insurance", "duty", "vat", "units"].forEach(function (k) {
+            form[k].value = q[k] == null ? "" : String(q[k]);
+          });
+          form.claim.checked = !!q.claim;
+          if (hint) hint.hidden = true;
+          refreshPlaceholders();
+          render();
+          form.scrollIntoView({ block: "start" });
+        }
+      });
     });
+  })();
+
+  // ---------- Saved shipments and followed rates: what changed since the last visit ----------
+
+  (function () {
+    var boxes = document.querySelectorAll("[data-saved]"), follow = document.querySelector("[data-follow]");
+    var storage = null;
+    try { storage = window.localStorage; } catch (e) { /* storage blocked */ }
+    // Without today's real rates or somewhere to keep them there is nothing honest to compare, so nothing is offered.
+    if (!storage || !savedDate(D.date) || !(boxes.length || follow)) return;
+    var home = document.querySelector("link[rel=manifest]").href.replace(/site\.webmanifest$/, "");
+
+    function load() { try { return parseSaved(storage.getItem(SAVED_KEY)); } catch (e) { return parseSaved(""); } }
+    function store(s) {
+      try {
+        if (s.ships.length || s.rates.length) storage.setItem(SAVED_KEY, JSON.stringify(s)); else storage.removeItem(SAVED_KEY);
+        return true;
+      } catch (e) { return false; }
+    }
+    function rateText(v) { return v.toLocaleString("en-US", { minimumFractionDigits: v >= 100 ? 2 : 4, maximumFractionDigits: v >= 100 ? 2 : v >= 1 ? 4 : 6 }); }
+    function shipName(q) {
+      return I_NAMES ? (I_NAMES.cat(q.cat) + ": " + I_NAMES.place(q.origin) + " to " + I_NAMES.place(q.dest)) : q.label;
+    }
+    function button(cls, text, fn) { var b = h("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
+    var I_NAMES = importTools && importTools.names;
+
+    function shipRow(item) {
+      var li = h("li"), text = h("div", "saved-text"), q = item.q, now = importTools ? importTools.total(q) : null;
+      text.append(h("strong", null, shipName(q) || "Saved shipment"));
+      text.append(h("span", null, q.currency + " " + fmt(q.goods, q.currency) + " of goods. Landed cost " + item.cur + " " + fmt(item.total, item.cur) + " on " + item.on + "."));
+      if (now != null) {
+        var p = movedBy(item.total, now), diff = Math.abs(now - item.total);
+        if (item.on === D.date) text.append(h("span", "saved-move", "Saved with today's rates. Come back another day to see what changed."));
+        else if (!p) text.append(h("span", "saved-move", "Today it costs the same."));
+        else text.append(h("span", "saved-move " + (p < 0 ? "is-less" : "is-more"),
+          "Today: " + item.cur + " " + fmt(now, item.cur) + ", " + item.cur + " " + fmt(diff, item.cur) + (p < 0 ? " less." : " more.")));
+      }
+      var acts = h("div", "saved-acts");
+      if (importTools) acts.append(button("btn btn-ghost btn-sm", "Open", function () { importTools.open(q); }));
+      else { var a = h("a", "btn btn-ghost btn-sm", "See today's cost"); a.href = home + "import-cost-calculator/?saved=" + encodeURIComponent(item.id); acts.append(a); }
+      acts.append(remover(shipName(q) || "saved shipment", function (s) { s.ships = s.ships.filter(function (i) { return i.id !== item.id; }); }));
+      li.append(text, acts);
+      return li;
+    }
+    function remover(name, cut) {
+      var b = button("saved-x", "Remove", function () { var s = load(); cut(s); store(s); draw(); });
+      b.setAttribute("aria-label", "Remove " + name);
+      return b;
+    }
+    function moveText(item) {
+      var now = rate(item.from, item.to), p = movedBy(item.rate, now);
+      if (item.on === D.date) return "You're following this rate from today. Come back another day to see how it moved.";
+      return (p ? (p > 0 ? "Up " : "Down ") + Math.abs(p).toFixed(1) + "%" : "No change") + " since " + item.on + ", when it was " + rateText(item.rate) + ".";
+    }
+    function rateRow(item) {
+      var li = h("li"), text = h("div", "saved-text"), a = h("a", null, "1 " + item.from + " = " + rateText(rate(item.from, item.to)) + " " + item.to);
+      a.href = home + item.from.toLowerCase() + "-to-" + item.to.toLowerCase() + "/";
+      var st = h("strong"); st.append(a);
+      text.append(st, h("span", "saved-move", moveText(item)));
+      var acts = h("div", "saved-acts");
+      acts.append(remover(item.from + " to " + item.to, function (s) { s.rates = s.rates.filter(function (i) { return i.from !== item.from || i.to !== item.to; }); }));
+      li.append(text, acts);
+      return li;
+    }
+
+    function draw() {
+      var s = load();
+      boxes.forEach(function (box) {
+        // Importer pages list shipments only; the home page lists everything.
+        var rows = s.ships.map(shipRow).concat(importTools ? [] : s.rates.map(rateRow));
+        box.textContent = "";
+        box.hidden = !rows.length;
+        if (!rows.length) return;
+        var ul = h("ul");
+        rows.forEach(function (r) { ul.append(r); });
+        box.append(h("h2", "h3", box.getAttribute("data-saved")), ul, h("p", "fine", "Kept only in this browser. Rates from " + D.date + "."));
+      });
+      if (follow) {
+        var pair = follow.getAttribute("data-follow").toUpperCase().split("-TO-"), from = pair[0], to = pair[1];
+        var mine = s.rates.filter(function (i) { return i.from === from && i.to === to; })[0];
+        follow.textContent = "";
+        follow.hidden = false;
+        if (mine) {
+          follow.append(h("p", null, moveText(mine)), remover(from + " to " + to, function (x) {
+            x.rates = x.rates.filter(function (i) { return i.from !== from || i.to !== to; });
+          }));
+        } else {
+          follow.append(button("btn btn-ghost btn-sm", "Follow this rate", function () {
+            var x = load();
+            x.rates = putSaved(x.rates, { from: from, to: to, rate: rate(from, to), on: D.date }, function (i) { return i.from === from && i.to === to; });
+            if (store(x)) track("follow_rate", { pair: from + "_" + to });
+            draw();
+          }), h("p", null, "See how it moved when you come back. Kept in this browser, no sign-up."));
+        }
+      }
+    }
+
+    if (importTools) importTools.forms.forEach(function (f) {
+      var slot = f.form.querySelector("[data-imp-save]"), note = h("p", null, "Come back any day to see if it got cheaper. Kept in this browser, no sign-up.");
+      note.setAttribute("role", "status");
+      slot.append(button("btn btn-ink btn-sm", "Save this shipment", function () {
+        var q = f.read(), total = importTools.total(q);
+        if (!(q.goods > 0) || !(total > 0)) { note.textContent = "Enter the price of the goods first."; return; }
+        q.label = shipName(q);
+        var s = load(), key = JSON.stringify(q);
+        s.ships = putSaved(s.ships, { id: Date.now().toString(36), q: q, total: total, cur: importTools.currency(q), on: D.date },
+          function (i) { return JSON.stringify(i.q) === key; });
+        if (store(s)) { note.textContent = "Saved at the top of this page. Come back any day to see today's cost."; track("save_shipment", { destination: q.dest, origin: q.origin }); }
+        else note.textContent = "Your browser didn't let us save this.";
+        draw();
+      }), note);
+      slot.hidden = false;
+    });
+
+    draw();
+    var s = load(), id = new URLSearchParams(location.search).get("saved");
+    if (importTools && id) s.ships.forEach(function (i) { if (i.id === id) { importTools.open(i.q); boxes[0].scrollIntoView({ block: "center" }); } });
+    // Did saving bring anyone back? Counts only, never amounts.
+    if (boxes.length && s.ships.concat(importTools ? [] : s.rates).some(function (i) { return i.on !== D.date; })) {
+      track("saved_return", { shipments: s.ships.length, rates: s.rates.length });
+    }
   })();
 })();
 

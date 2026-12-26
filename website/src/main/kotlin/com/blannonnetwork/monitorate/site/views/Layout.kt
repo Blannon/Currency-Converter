@@ -273,6 +273,8 @@ class Layout(private val site: SiteProperties, private val css: String) {
         /** Rates, currencies and routes for site.js, so the browser runs the same numbers as the page. */
         fun clientData(r: Rates, links: Map<String, PartnerLink>, lang: String = I18n.DEFAULT): String = buildJsonObject {
             put("lang", lang)
+            // The day these rates are from, so a saved shipment is only compared with a later day. Empty for sample rates.
+            put("date", if (r.live) r.date else "")
             putJsonObject("t") { I18n.script(lang).forEach { (k, v) -> put(k, v) } }
             putJsonObject("rates") { r.perUsd.forEach { (k, v) -> put(k, v) } }
             putJsonObject("decimals") { Currencies.all.forEach { put(it.code, it.decimals) } }
