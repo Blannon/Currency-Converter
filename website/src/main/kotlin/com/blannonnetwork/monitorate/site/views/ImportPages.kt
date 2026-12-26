@@ -100,6 +100,7 @@ class ImportPages(
         val origin = if (dest.code == "CN") "US" else "CN"
         val invoice = book.origins.firstOrNull { it.code == origin }?.currency ?: "USD"
         val cost = ImportCosts.landed(dest, origin, "general", GOODS, SHIPPING, INSURANCE, invoice, r)
+        with(Widgets) { savedBox("Your saved shipments") }
         form(classes = "calc imp") {
             attributes["data-import"] = ""
             attributes["aria-label"] = "Import cost calculator"
@@ -173,6 +174,11 @@ class ImportPages(
             div("imp-notes") {
                 attributes["data-imp-notes"] = ""
                 notes(dest, origin, cost)
+            }
+            // Filled by site.js: keeps this shipment in the visitor's own browser.
+            div("imp-save") {
+                attributes["data-imp-save"] = ""
+                attributes["hidden"] = ""
             }
             h3("imp-pay-h") { +"Paying your supplier" }
             p("mid") {

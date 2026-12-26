@@ -83,6 +83,10 @@ object Privacy {
         } else {
             p { +"This website uses no cookies, no analytics and no trackers. It is hosted on GitHub Pages, which keeps standard server logs." }
         }
+        p {
+            +("If you save a shipment or follow a rate, it is kept in your browser on this device, not sent to us. " +
+                "Remove it with the button next to it, or by clearing this site's data in your browser.")
+        }
         if (ads) {
             h2 { +"Ads on this website" }
             p {

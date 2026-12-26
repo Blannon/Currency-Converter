@@ -340,6 +340,15 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `visitors can save a shipment or follow a rate, and nothing shows before they do`() {
+        val hiddenBox = Regex("""<div class="saved" data-saved="[^"]+" data-clarity-mask="True" hidden=""></div>""")
+        listOf("/", "/import-cost-calculator/", "/import-duty/kenya/").forEach { assertTrue(hiddenBox.containsMatchIn(page(it)), it) }
+        assertTrue(page("/import-duty/kenya/").contains("data-imp-save"))
+        assertTrue(page("/usd-to-kes/").contains("data-follow=\"usd-to-kes\""))
+        assertTrue(page("/privacy.html").contains("If you save a shipment or follow a rate"))
+    }
+
+    @Test
     fun `currencies page has a working converter, not only a list of pairs`() {
         val html = page("/currencies/")
         assertTrue(html.contains("<h1>Free currency converter for"))

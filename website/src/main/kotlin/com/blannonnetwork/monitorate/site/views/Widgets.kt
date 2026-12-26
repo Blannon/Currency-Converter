@@ -31,6 +31,18 @@ import kotlinx.html.strong
  * search engines see real numbers; site.js then makes it live using the same formula as the app.
  */
 object Widgets {
+    /**
+     * Shipments and rates this visitor chose to keep, with how they moved since. They live only in the visitor's
+     * browser, so the server renders an empty, hidden box and site.js fills it.
+     */
+    fun FlowContent.savedBox(title: String) {
+        div("saved") {
+            attributes["data-saved"] = title
+            attributes["data-clarity-mask"] = "True"
+            attributes["hidden"] = ""
+        }
+    }
+
     val scenarioLabels = linkedMapOf(
         Scenario.RECEIVE to "Getting paid",
         Scenario.SEND to "Sending money",

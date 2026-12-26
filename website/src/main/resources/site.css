@@ -648,3 +648,20 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 @media (max-width:360px){.rh-rot{white-space:normal}}
 @media (prefers-reduced-motion:reduce){.rh-rot span,.rh-card,.rh-dots span,.rh-who button::after{transition:none}}
+
+/* Saved shipments and followed rates */
+.saved{margin:0 0 24px;padding:20px 22px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card)}
+.saved[hidden],.follow[hidden],.imp-save[hidden]{display:none}
+.saved ul{list-style:none;margin:12px 0 0;padding:0}
+.saved li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 0;border-top:1px solid var(--line)}
+.saved-text{display:grid;gap:4px;flex:1 1 280px;font-size:15px}
+.saved-text a{color:var(--ink)}
+.saved-move{font-weight:600}
+.saved-move.is-less{color:var(--good)}.saved-move.is-more{color:var(--accent-text)}
+.saved-acts{display:flex;align-items:center;gap:8px}
+.saved button,.follow button,.imp-save button{cursor:pointer}
+.saved .btn,.follow .btn{background:transparent}
+.saved-x{min-height:44px;padding:0 10px;border:0;background:none;color:var(--mute);font:600 14px/1 var(--body);text-decoration:underline}
+.imp-save .btn-ink{border:0}
+.imp-save,.follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0}
+.imp-save p,.follow p{margin:0;font-size:15px}

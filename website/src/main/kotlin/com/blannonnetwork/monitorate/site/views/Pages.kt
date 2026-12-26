@@ -154,6 +154,7 @@ class Pages(
             main {
                 id = "main"
                 hero(r)
+                div("wrap") { with(Widgets) { savedBox("Welcome back") } }
                 homeCalc(r)
                 ticker()
                 statement(r, gap, gapUsd)
@@ -1156,6 +1157,11 @@ class Pages(
                                 "amounts are worth, and what actually arrives once banks, cards and transfer services take their cut."))
                         }
                         rateCard(m, r, sample, sc)
+                        // Shown by site.js: remembers today's rate in this browser and shows the change on the next visit.
+                        div("follow") {
+                            attributes["data-follow"] = m.slug
+                            attributes["hidden"] = ""
+                        }
                         quickConvert(m, rate)
                         amountChips(m, r)
                     }
