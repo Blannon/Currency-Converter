@@ -1,8 +1,8 @@
 ---
-title: "Sending money over Christmas and New Year: when it arrives"
+title: "Sending money over New Year: when it arrives"
 topics: [sending-money]
-description: "Banks and payment systems close on 25 December and 1 January. The last safe days to send, which transfers still work, and what to watch in quiet markets."
-date: 2026-12-22T04:50:00Z
+description: "Banks and payment systems close on 1 January. The last safe day to send, which transfers still work, and what to watch in quiet markets."
+date: 2026-12-26T13:00:00Z
 author: MonitoRate Editorial Team
 draft: false
 example: "SEND 300 GBP KES"
@@ -12,25 +12,24 @@ cover_credit: "Kelly Sikkema"
 cover_credit_url: "https://unsplash.com/@kellysikkema"
 ---
 
-If you're sending money home for the holidays, the calendar matters as much as the exchange rate. Payment systems that banks use behind the scenes close on public holidays, and a transfer that starts on Christmas Eve afternoon can sit still until after the weekend.
+If you're sending money home over New Year, the calendar matters as much as the exchange rate. Payment systems that banks use behind the scenes close on public holidays, and a transfer that starts on New Year's Eve afternoon can sit still until after the weekend.
 
 ## The days the systems close
 
 | Where | Closed |
 | --- | --- |
-| Euro payments (the ECB's T2 system) | Fri 25 Dec, Sat 26 Dec, Fri 1 Jan |
-| UK (England, Wales, Northern Ireland) | Fri 25 Dec, Mon 28 Dec, Fri 1 Jan |
-| Scotland | as above, plus Mon 4 Jan |
-| US (Federal Reserve services) | Fri 25 Dec, Fri 1 Jan |
+| Euro payments (the ECB's T2 system) | Fri 1 Jan |
+| UK (England, Wales, Northern Ireland) | Fri 1 Jan |
+| Scotland | Fri 1 Jan and Mon 4 Jan |
+| US (Federal Reserve services) | Fri 1 Jan |
 
-Sources: the [ECB](https://www.ecb.europa.eu/paym/target/t2/html/index.en.html), [GOV.UK](https://www.gov.uk/bank-holidays) and the [Federal Reserve](https://www.frbservices.org/about/holiday-schedules). Boxing Day falls on a Saturday this year, so the UK bank holiday moves to Monday, 28 December.
+Sources: the [ECB](https://www.ecb.europa.eu/paym/target/t2/html/index.en.html), [GOV.UK](https://www.gov.uk/bank-holidays) and the [Federal Reserve](https://www.frbservices.org/about/holiday-schedules).
 
-Weekends close most of these systems too. With Christmas on a Friday, a transfer that isn't instant, such as an international SWIFT payment, can stall from Thursday afternoon until **Tuesday, 29 December** in the UK, or Monday, 28 December in the euro area.
+Weekends close most of these systems too. With New Year's Day on a Friday, a transfer that isn't instant, such as an international SWIFT payment, can stall from the afternoon of Thursday, 31 December until **Monday, 4 January**, or Tuesday, 5 January in Scotland.
 
-## The last safe days to send
+## The last safe day to send
 
-- **For Christmas:** by **Wednesday, 23 December**, early in the day.
-- **For New Year:** by **Wednesday, 30 December**.
+For money that must arrive before New Year, send by **Wednesday, 30 December**.
 
 The country receiving the money has its own holidays too. Many banks and cash pick-up points close or shorten their hours. If the money is for a particular day, ask your family when their bank or agent is open.
 
@@ -44,7 +43,7 @@ A transfer that says "instant" normally means the money left. Check the expected
 
 ## Watch the rate, not just the date
 
-Currency markets are thin between Christmas and New Year, with many traders away. Thin markets can move more than usual on small news, so a rate that looked fine last week may be different now.
+Currency markets are thin until New Year, with many traders away. Thin markets can move more than usual on small news, so a rate that looked fine last week may be different now.
 
 Before you send:
 
@@ -54,7 +53,7 @@ Before you send:
 
 ## Holiday scams
 
-Fraudsters know that people are rushing to send money this week. Be careful with:
+Fraudsters know that people rush to send money over the holidays. Be careful with:
 
 - **Messages from a "relative" with a new number** asking for money urgently. Call their old number first.
 - **"Your transfer is on hold, pay a fee"** messages. Real providers don't ask for extra payments through links in texts.
