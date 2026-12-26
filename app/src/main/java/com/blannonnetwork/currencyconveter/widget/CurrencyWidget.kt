@@ -36,6 +36,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RateTable
 import com.blannonnetwork.currencyconveter.domain.RatesRepository
@@ -93,7 +94,7 @@ class CurrencyGlanceWidget : GlanceAppWidget() {
             val from = prefs.getFrom(appWidgetId)
             val to = prefs.getTo(appWidgetId)
             val amountText = prefs.getAmount(appWidgetId)
-            val amount = amountText.toDoubleOrNull() ?: 1.0
+            val amount = AmountText.parse(amountText) ?: 1.0
             val converted = table?.convert(from, to, amount)
             val rate = table?.rate(from, to)
             return WidgetData(

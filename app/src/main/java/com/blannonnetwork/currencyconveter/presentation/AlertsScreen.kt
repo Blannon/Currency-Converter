@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.alerts.Notifier
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RateAlert
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
@@ -50,10 +52,15 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.Bad
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Ink
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.LineColor
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Mute
+import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangePrimary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.OrangeSecondary
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
 import com.blannonnetwork.currencyconveter.pro.ProLimits
+import com.blannonnetwork.currencyconveter.pro.ProSales
+import com.blannonnetwork.currencyconveter.truecost.PairSide
+import com.blannonnetwork.currencyconveter.truecost.currencyButton
+import com.blannonnetwork.currencyconveter.truecost.pairPicker
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.abs
 
@@ -100,6 +107,9 @@ fun alertsContent(
     var target by remember(from, to) { mutableStateOf(state.rate?.let { ConvertUseCase.formatRate(it) } ?: "") }
     var above by remember(from, to) { mutableStateOf(true) }
     val atLimit = state.alerts.size >= state.alertLimit
+    // The pair is shared by every tab, so a choice made here also shows on Convert.
+    var picking by rememberSaveable { mutableStateOf<PairSide?>(null) }
+    picking?.let { side -> pairPicker(side, state, onAction) { picking = null } }
 
     Column(
         modifier =
@@ -112,6 +122,12 @@ fun alertsContent(
         screenTitle(stringResource(R.string.alerts_title), subtitle = stringResource(R.string.alerts_subtitle))
         Spacer(Modifier.height(12.dp))
         brandCard {
+            Text(stringResource(R.string.alert_pair), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Ink)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                currencyButton(from, onClick = { picking = PairSide.FROM })
+                Text("→", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                currencyButton(to, onClick = { picking = PairSide.TO })
+            }
             Text(stringResource(R.string.alert_when, from), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Ink)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 choiceButton(stringResource(R.string.alert_above), above, { above = true }, Modifier.weight(1f))
@@ -120,12 +136,12 @@ fun alertsContent(
             numberField(
                 label = stringResource(R.string.alert_target_hint, to),
                 value = target,
-                onValueChange = { target = it.filter { c -> c.isDigit() || c == '.' || c == ',' } },
+                onValueChange = { target = AmountText.clean(it) },
             )
             primaryButton(
                 stringResource(R.string.alert_add),
                 onClick = { onNeedsPermission(ExchangeAction.AddAlert(target, above)) },
-                enabled = !atLimit && target.replace(',', '.').toDoubleOrNull()?.let { it > 0 } == true,
+                enabled = !atLimit && AmountText.parseRate(target, state.rate)?.let { it > 0 } == true,
             )
             limitNote(state, atLimit)
             if (permissionDenied) {
@@ -156,7 +172,7 @@ private fun limitNote(
     atLimit: Boolean,
 ) {
     if (!atLimit) return
-    if (state.isPro) {
+    if (state.isPro || !ProSales.OPEN) {
         Text(stringResource(R.string.alert_limit, state.alertLimit), color = Mute, fontSize = 12.sp)
     } else {
         val openPro = LocalOpenPro.current
@@ -215,7 +231,7 @@ private fun dailyRow(
                 onCheckedChange = { onToggle() },
                 colors =
                     SwitchDefaults.colors(
-                        checkedTrackColor = OrangeSecondary,
+                        checkedTrackColor = OrangePrimary,
                         checkedThumbColor = Color.White,
                         uncheckedTrackColor = LineColor,
                         uncheckedThumbColor = Color.White,

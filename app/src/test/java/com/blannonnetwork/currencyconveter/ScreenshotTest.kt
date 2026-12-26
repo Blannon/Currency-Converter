@@ -9,10 +9,19 @@ import com.blannonnetwork.currencyconveter.domain.RateCheckResult
 import com.blannonnetwork.currencyconveter.domain.Route
 import com.blannonnetwork.currencyconveter.domain.RouteResult
 import com.blannonnetwork.currencyconveter.domain.Scenario
+import com.blannonnetwork.currencyconveter.moneylog.Day
+import com.blannonnetwork.currencyconveter.moneylog.DayRate
+import com.blannonnetwork.currencyconveter.moneylog.LogForm
+import com.blannonnetwork.currencyconveter.moneylog.MoneyEntry
+import com.blannonnetwork.currencyconveter.moneylog.MoneyLogState
+import com.blannonnetwork.currencyconveter.moneylog.logFormScreen
+import com.blannonnetwork.currencyconveter.moneylog.moneyLogContent
+import com.blannonnetwork.currencyconveter.moneylog.yearChartContent
 import com.blannonnetwork.currencyconveter.presentation.ExchangeState
 import com.blannonnetwork.currencyconveter.presentation.TAB_ALERTS
 import com.blannonnetwork.currencyconveter.presentation.TAB_CHECK
 import com.blannonnetwork.currencyconveter.presentation.TAB_CONVERT
+import com.blannonnetwork.currencyconveter.presentation.TAB_LOG
 import com.blannonnetwork.currencyconveter.presentation.TAB_TRUE_COST
 import com.blannonnetwork.currencyconveter.presentation.alertsContent
 import com.blannonnetwork.currencyconveter.presentation.appScaffold
@@ -105,19 +114,64 @@ class ScreenshotTest {
     @Test
     fun trueCost() =
         shot("2-true-cost") {
-            appScaffold(tab = TAB_TRUE_COST, onTab = {}) { trueCostContent(tools, {}, {}, {}) }
+            appScaffold(tab = TAB_TRUE_COST, onTab = {}) { trueCostContent(tools, {}, {}, {}, {}) }
         }
 
     @Test
     fun cardCheck() =
         shot("3-card-check") {
-            appScaffold(tab = TAB_CHECK, onTab = {}) { rateCheckContent(tools, {}, {}, {}) }
+            appScaffold(tab = TAB_CHECK, onTab = {}) { rateCheckContent(tools, {}, {}, {}, {}) }
         }
 
     @Test
     fun alerts() =
         shot("4-alerts") {
             appScaffold(tab = TAB_ALERTS, onTab = {}) { alertsContent(exchange, false, {}, {}) }
+        }
+
+    private fun logged(
+        day: String,
+        service: String,
+        sent: Double,
+        received: Double,
+        rate: Double?,
+    ) = MoneyEntry(Day.number(day)!!, day, service, sent, "USD", received, "KES", marketRate = rate, rateDay = rate?.let { day })
+
+    private val log =
+        listOf(
+            logged("2026-12-18", "PayPal", 500.0, 59_606.0, 129.40).copy(note = "Invoice 118"),
+            logged("2026-12-02", "Wise", 800.0, 102_790.0, 129.31),
+            logged("2026-11-20", "PayPal", 420.0, 50_070.0, 129.35).copy(note = "Invoice 112"),
+            logged("2026-11-03", "Bank", 1_000.0, 122_300.0, 129.20),
+            logged("2026-10-14", "Wise", 350.0, 44_950.0, null),
+        )
+
+    @Test
+    fun moneyLogFree() =
+        shot("6-money-log-free") {
+            appScaffold(tab = TAB_LOG, onTab = {}) { moneyLogContent(MoneyLogState(log, year = "2026"), {}, {}, {}, {}) }
+        }
+
+    @Test
+    fun moneyLogPro() =
+        shot("7-money-log-pro") {
+            appScaffold(tab = TAB_LOG, onTab = {}) { moneyLogContent(MoneyLogState(log, year = "2026", isPro = true), {}, {}, {}, {}) }
+        }
+
+    @Test
+    fun moneyLogForm() =
+        shot("8-money-log-form") {
+            val form = LogForm(log[0], "2026-12-18", "PayPal", "500", "USD", "59606", "KES", "Invoice 118")
+            appScaffold(tab = TAB_LOG, onTab = {}) {
+                logFormScreen(form, MoneyLogState(log).suggestions, false, exchange.allCurrencies, emptyList(), {}, {}, {}, {}, {})
+            }
+        }
+
+    @Test
+    fun yearChart() =
+        shot("9-year-chart") {
+            val points = (0..52).map { DayRate(129.0 + kotlin.math.sin(it / 6.0) * 1.8 + it % 3 * 0.2, Day.of(20_440L + it * 7)) }
+            yearChartContent("USD", "KES", points) {}
         }
 
     @Test

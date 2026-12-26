@@ -24,7 +24,7 @@ For online orders worth **up to €150** from outside the EU, [German customs (Z
 
 Customs gives this example. Four pairs of socks count as one type: €3 duty plus €2 handling. Four pairs of socks, a soft toy and a charging cable count as three types: €9 duty plus €6 handling.
 
-Above €150, the normal duty rate for the product applies instead of the flat €3.
+Above €150, the normal duty rate for the product applies instead of the flat €3. For those bigger orders, our [Germany import duty calculator](/import-duty/germany/) adds the usual duty and 19% VAT, in euros at the real exchange rate.
 
 The rule isn't only about China. It covers online orders from anywhere outside the EU, including the US and the UK. The flat €3 is meant to be temporary, until [at least 1 July 2028](https://www.ihk.de/rhein-neckar/international/export-import/einfuhr/zoelle-fuer-kleinsendungen-aus-drittstaaten-seit-1-juli-2026--4882662).
 

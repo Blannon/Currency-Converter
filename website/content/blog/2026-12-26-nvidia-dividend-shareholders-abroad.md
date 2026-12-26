@@ -62,3 +62,5 @@ The reverse is also true. If the dollar weakens later, your shares can lose valu
 - **Fees for small amounts.** Some brokers charge a fixed fee per dividend, which can eat a small payment.
 
 We don't give investment advice, and nothing here is a view on whether to buy or sell Nvidia shares. If you get paid in dollars and want to know when the rate moves, set an alert in MonitoRate.
+
+New to investing from outside the US? See [which finance books still work abroad](/blog/best-finance-books-2027/).

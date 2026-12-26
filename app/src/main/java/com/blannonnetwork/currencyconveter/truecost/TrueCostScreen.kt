@@ -29,6 +29,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,9 +47,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blannonnetwork.currencyconveter.R
+import com.blannonnetwork.currencyconveter.domain.AmountText
 import com.blannonnetwork.currencyconveter.domain.ConvertUseCase
 import com.blannonnetwork.currencyconveter.domain.RouteResult
 import com.blannonnetwork.currencyconveter.domain.Scenario
+import com.blannonnetwork.currencyconveter.presentation.ExchangeAction
+import com.blannonnetwork.currencyconveter.presentation.ExchangeViewModel
 import com.blannonnetwork.currencyconveter.presentation.ui.badge
 import com.blannonnetwork.currencyconveter.presentation.ui.brandCard
 import com.blannonnetwork.currencyconveter.presentation.ui.primaryButton
@@ -75,13 +82,24 @@ fun money(value: Double): String {
 }
 
 @Composable
-fun trueCostScreen(viewModel: ToolsViewModel = koinViewModel()) {
-    LaunchedEffect(Unit) { viewModel.syncPair() }
+fun trueCostScreen(
+    viewModel: ToolsViewModel = koinViewModel(),
+    exchange: ExchangeViewModel = koinViewModel(),
+) {
+    // The pair is shared by every tab, so a choice made here also shows on Convert.
+    val pair = exchange.state
+    var picking by rememberSaveable { mutableStateOf<PairSide?>(null) }
+    LaunchedEffect(pair.from.code, pair.to.code) { viewModel.syncPair() }
+    picking?.let { side -> pairPicker(side, pair, exchange::onAction) { picking = null } }
     trueCostContent(
         state = viewModel.state,
-        onAmount = viewModel::setAmount,
+        onAmount = {
+            exchange.onAction(ExchangeAction.FollowSign(it, isFrom = true))
+            viewModel.setAmount(it)
+        },
         onScenario = viewModel::setScenario,
-        onSwap = viewModel::swap,
+        onSwap = { exchange.onAction(ExchangeAction.Swap) },
+        onPick = { picking = it },
     )
 }
 
@@ -92,6 +110,7 @@ fun trueCostContent(
     onAmount: (String) -> Unit,
     onScenario: (Scenario) -> Unit,
     onSwap: () -> Unit,
+    onPick: (PairSide) -> Unit,
 ) {
     Column(
         modifier =
@@ -103,11 +122,19 @@ fun trueCostContent(
     ) {
         screenTitle(stringResource(R.string.true_cost_title), subtitle = stringResource(R.string.true_cost_subtitle))
         Spacer(Modifier.height(12.dp))
-        amountCard(state, onAmount, onScenario, onSwap)
+        amountCard(state, onAmount, onScenario, onSwap, onPick)
         sectionLabel(
             stringResource(R.string.true_cost_cheapest),
             trailing = state.feesChecked.takeIf { it.isNotBlank() }?.let { stringResource(R.string.true_cost_fees_checked, it) },
         )
+        if ((AmountText.parse(state.amount) ?: 0.0) <= 0.0) {
+            Text(
+                stringResource(R.string.true_cost_enter_amount),
+                color = Ink,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+        }
         val worst = state.results.maxOfOrNull { it.lostPercent } ?: 0.0
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.results.forEachIndexed { index, result ->
@@ -130,6 +157,7 @@ private fun amountCard(
     onAmount: (String) -> Unit,
     onScenario: (Scenario) -> Unit,
     onSwap: () -> Unit,
+    onPick: (PairSide) -> Unit,
 ) {
     val scenarios = listOf(Scenario.RECEIVE, Scenario.SEND, Scenario.TRAVEL)
     Column(
@@ -138,7 +166,7 @@ private fun amountCard(
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(OrangeSecondary)
+                .background(OrangePrimary)
                 .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -151,37 +179,34 @@ private fun amountCard(
                 ),
             selected = scenarios.indexOf(state.scenario),
             onSelect = { onScenario(scenarios[it]) },
-            dark = true,
+            onOrange = true,
         )
         Column {
-            Text(stringResource(R.string.true_cost_amount, state.from), color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+            Text(stringResource(R.string.true_cost_amount, state.from), color = Ink, fontSize = 13.sp)
             BasicTextField(
                 value = state.amount,
                 onValueChange = onAmount,
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = SpaceGrotesk, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = Color.White),
+                textStyle = TextStyle(fontFamily = SpaceGrotesk, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = Ink),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                cursorBrush = SolidColor(Color.White),
+                cursorBrush = SolidColor(Ink),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "${state.from} → ${state.to}",
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                modifier = Modifier.weight(1f),
-            )
+            currencyButton(state.from, onClick = { onPick(PairSide.FROM) })
+            Text("→", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 10.dp))
+            currencyButton(state.to, onClick = { onPick(PairSide.TO) })
+            Spacer(Modifier.weight(1f))
             IconButton(
                 onClick = onSwap,
-                modifier = Modifier.size(44.dp).background(OrangePrimary, CircleShape),
+                modifier = Modifier.size(44.dp).background(Ink, CircleShape),
             ) {
-                Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.swap), tint = Ink)
+                Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.swap), tint = Color.White)
             }
         }
         state.idealAmount?.let {
-            Text(stringResource(R.string.true_cost_mid, state.to, money(it)), color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp)
+            Text(stringResource(R.string.true_cost_mid, state.to, money(it)), color = Ink, fontSize = 12.sp)
         }
     }
 }

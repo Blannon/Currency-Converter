@@ -53,6 +53,8 @@ data class PageMeta(
     /** Page language, and its versions in other languages (language code to absolute URL) for hreflang. */
     val lang: String = I18n.DEFAULT,
     val alternates: Map<String, String> = emptyMap(),
+    /** The page has ad spaces, so load the ad script. Blog posts only. */
+    val ads: Boolean = false,
 )
 
 /** The page shell: head, metadata, navigation and footer. All CSS is inlined; one small deferred script. */
@@ -134,6 +136,8 @@ class Layout(private val site: SiteProperties, private val css: String) {
         meta.jsonLd.forEach { ld -> script(type = "application/ld+json") { unsafe { +ld } } }
         if (site.googleVerification.isNotBlank()) meta(name = "google-site-verification", content = site.googleVerification)
         if (site.bingVerification.isNotBlank()) meta(name = "msvalidate.01", content = site.bingVerification)
+        if (site.adsenseClient.isNotEmpty()) meta(name = "google-adsense-account", content = site.adsenseClient)
+        if (site.adsOn && meta.ads) with(Ads) { adScript(site) }
         if (site.analyticsId.isNotBlank()) analytics(site.analyticsId)
         if (site.clarityId.isNotBlank()) clarity(site.clarityId)
     }
@@ -157,7 +161,7 @@ class Layout(private val site: SiteProperties, private val css: String) {
 
     /**
      * Google Analytics 4 with Consent Mode: in the EEA, UK and Switzerland no analytics cookies are set (Google
-     * receives cookieless pings only); elsewhere analytics cookies are allowed. Advertising signals are always off.
+     * receives cookieless pings only); elsewhere analytics cookies are allowed. Analytics' advertising signals are always off.
      */
     private fun HEAD.analytics(id: String) {
         require(Regex("G-[A-Z0-9]{4,20}").matches(id)) { "site.analytics-id must look like G-XXXXXXX" }
@@ -269,6 +273,8 @@ class Layout(private val site: SiteProperties, private val css: String) {
         /** Rates, currencies and routes for site.js, so the browser runs the same numbers as the page. */
         fun clientData(r: Rates, links: Map<String, PartnerLink>, lang: String = I18n.DEFAULT): String = buildJsonObject {
             put("lang", lang)
+            // The day these rates are from, so a saved shipment is only compared with a later day. Empty for sample rates.
+            put("date", if (r.live) r.date else "")
             putJsonObject("t") { I18n.script(lang).forEach { (k, v) -> put(k, v) } }
             putJsonObject("rates") { r.perUsd.forEach { (k, v) -> put(k, v) } }
             putJsonObject("decimals") { Currencies.all.forEach { put(it.code, it.decimals) } }

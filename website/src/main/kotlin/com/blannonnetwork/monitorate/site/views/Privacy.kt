@@ -8,7 +8,7 @@ import kotlinx.html.p
 
 /** The app's privacy policy. Play Console links to /privacy.html, so the path must not change. */
 object Privacy {
-    fun render(c: FlowContent, analytics: Boolean = false, clarity: Boolean = false, donations: Boolean = false) = with(c) {
+    fun render(c: FlowContent, analytics: Boolean = false, clarity: Boolean = false, donations: Boolean = false, ads: Boolean = false) = with(c) {
         h1 { +"MonitoRate privacy policy" }
         p("muted") { +"Last updated: 6 December 2026" }
         p { +"MonitoRate is a currency converter for Android made by Blannon Network. This policy explains what data the app uses and why." }
@@ -66,7 +66,7 @@ object Privacy {
             p {
                 +("This website uses Google Analytics to count visits and see which pages and tools are used, so we " +
                     "can make them better. Your currency choice stays in your browser and is never sent with it. " +
-                    "In the EEA, UK and Switzerland, analytics cookies are not set. Advertising features are off. " +
+                    "In the EEA, UK and Switzerland, analytics cookies are not set. Its advertising features are off. " +
                     "The site is hosted on GitHub Pages, which keeps standard server logs. See ")
                 a(href = "https://policies.google.com/technologies/partner-sites") { +"how Google uses data from sites that use its services" }
                 +"."
@@ -82,6 +82,25 @@ object Privacy {
             }
         } else {
             p { +"This website uses no cookies, no analytics and no trackers. It is hosted on GitHub Pages, which keeps standard server logs." }
+        }
+        p {
+            +("If you save a shipment or follow a rate, it is kept in your browser on this device, not sent to us. " +
+                "Remove it with the button next to it, or by clearing this site's data in your browser.")
+        }
+        if (ads) {
+            h2 { +"Ads on this website" }
+            p {
+                +("Our blog posts show ads from Google AdSense. The calculators and rate pages have none. Google and other " +
+                    "ad companies it works with use cookies to show ads based on your visits to this and other websites, " +
+                    "and to measure them. In the EEA, UK and Switzerland, Google's consent message asks you first, and " +
+                    "lets you refuse. You can turn off personalised ads in ")
+                a(href = "https://myadcenter.google.com/") { +"Google's ad settings" }
+                +" or, for many other companies, at "
+                a(href = "https://www.aboutads.info/") { +"aboutads.info" }
+                +". Read "
+                a(href = "https://policies.google.com/technologies/partner-sites") { +"how Google uses data from sites that use its services" }
+                +"."
+            }
         }
         h2 { +"Children" }
         p { +"MonitoRate is not directed at children under 13." }

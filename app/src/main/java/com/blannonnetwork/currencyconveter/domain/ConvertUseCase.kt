@@ -17,7 +17,7 @@ class ConvertUseCase(
         }
         if (fromCurrency == toCurrency) return Result.success(amount)
 
-        val amountDouble = amount.toDoubleOrNull() ?: return Result.success("")
+        val amountDouble = AmountText.parse(amount) ?: return Result.success("")
 
         return exchangeRepository.convert(fromCurrency, toCurrency, amountDouble)
             .map { formatAmount(it) }

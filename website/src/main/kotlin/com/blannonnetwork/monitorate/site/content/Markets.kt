@@ -23,7 +23,11 @@ object Markets {
     private val corridors = listOf(
         "AED" to "INR", "AED" to "PKR", "AED" to "PHP", "AED" to "BDT", "AED" to "NPR", "AED" to "LKR", "AED" to "KES",
         "AED" to "EGP", "SAR" to "INR", "SAR" to "PKR", "SAR" to "PHP", "SAR" to "BDT", "SAR" to "EGP", "SAR" to "KES",
-        "QAR" to "INR", "QAR" to "KES", "KWD" to "INR", "SGD" to "INR", "SGD" to "MYR", "NZD" to "INR",
+        "SAR" to "NPR", "SAR" to "LKR", "QAR" to "INR", "QAR" to "KES", "QAR" to "PHP", "QAR" to "PKR", "QAR" to "NPR", "QAR" to "BDT",
+        "KWD" to "INR", "KWD" to "PHP", "KWD" to "PKR", "KWD" to "EGP", "KWD" to "KES",
+        "OMR" to "INR", "OMR" to "PKR", "OMR" to "BDT", "OMR" to "PHP", "OMR" to "KES",
+        "BHD" to "INR", "BHD" to "PKR", "BHD" to "BDT", "BHD" to "PHP", "BHD" to "KES",
+        "SGD" to "INR", "SGD" to "MYR", "NZD" to "INR",
         "CHF" to "EUR", "EUR" to "CHF", "SEK" to "EUR", "NOK" to "EUR", "DKK" to "EUR", "PLN" to "EUR",
         "EUR" to "PLN", "EUR" to "TRY", "GBP" to "TRY", "JPY" to "USD", "CNY" to "USD", "INR" to "USD",
         "KES" to "UGX", "KES" to "TZS", "UGX" to "KES", "TZS" to "KES", "KES" to "EUR", "KES" to "GBP",

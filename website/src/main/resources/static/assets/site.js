@@ -27,12 +27,75 @@
   }
 
   function rate(from, to) { return D.rates[to] / D.rates[from]; }
+  // amount:start (website/src/test/js/amount.test.mjs runs the code between these two marks)
+  // Money marks people copy along with a price, and the currencies each can mean, the usual one first. Currency codes
+  // work too, and so do marks like "US$" and "CA$". Same table as CurrencySign.kt in the app.
+  var SIGNS = {
+    "$": "USD CAD AUD NZD SGD HKD MXN COP", "\u00a3": "GBP EGP", "\u20ac": "EUR", "\u00a5": "JPY CNY", "\u20b9": "INR", "\u20a6": "NGN",
+    "\u20b5": "GHS", "\u20b1": "PHP", "\u20ab": "VND", "\u20a9": "KRW", "\u20ba": "TRY", "\u0e3f": "THB", "\u09f3": "BDT",
+    "r$": "BRL", "s$": "SGD", "a$": "AUD", "c$": "CAD", "mex$": "MXN", "e\u00a3": "EGP", "gh\u20b5": "GHS",
+    us: "USD", ksh: "KES", kshs: "KES", tsh: "TZS", tshs: "TZS", ush: "UGX", sh: "KES UGX TZS", shs: "KES UGX TZS",
+    rs: "INR PKR NPR LKR", re: "INR PKR NPR LKR", kr: "SEK NOK DKK", "z\u0142": "PLN", fr: "CHF XOF XAF RWF", sfr: "CHF",
+    rm: "MYR", rp: "IDR", cfa: "XOF XAF", fcfa: "XOF XAF", "f cfa": "XOF XAF", dh: "AED MAD", dhs: "AED MAD", sr: "SAR", qr: "QAR",
+    br: "ETB", rmb: "CNY"
+  };
+  // One letter counts only in front ("R250", "N5000"): behind the number it can mean thousands or millions ("250K").
+  var FRONT_SIGNS = { r: "ZAR", n: "NGN" };
+  /** The currencies a mark can mean; none when it isn't money this site knows. */
+  function meanings(mark, front) {
+    var code = mark.toUpperCase();
+    if (D.rates[code] != null) return [code];
+    var list = SIGNS[mark] || (front && FRONT_SIGNS[mark]);
+    var both = /^([a-z]{2,3})\s?(\p{Sc})$/u.exec(mark);
+    // "US$", "CA$", "CAD$": the letters say which of the sign's currencies it is.
+    if (!list && both && SIGNS[both[2]]) list = SIGNS[both[2]].split(" ").filter(function (c) { return c.indexOf(both[1].toUpperCase()) === 0; }).join(" ");
+    return (typeof list === "string" ? list : "").split(" ").filter(function (c) { return D.rates[c] != null; });
+  }
+  /** What the text beside a number says about the currency: null for nothing, else the currencies it can mean. */
+  function currenciesIn(text, front) {
+    // NFKC turns look-alikes such as the full-width yen sign into the usual one.
+    var t = text.normalize("NFKC").trim().toLowerCase().replace(/\.$/, "").replace(/\s+/g, " ");
+    if (!t) return null;
+    var found = meanings(t, front), words = t.split(" ");
+    // "US$ 250 USD" style: a symbol and a code together.
+    if (!found.length && words.length === 2) return agree(currenciesIn(words[0], front), currenciesIn(words[1], front));
+    return found;
+  }
+  /** Marks that agree narrow each other down ("$250 CAD"); marks that don't ("$250 KES") leave nothing. */
+  function agree(a, b) { return !a ? b : !b ? a : a.filter(function (c) { return b.indexOf(c) >= 0; }); }
+  /** The typed text split into its number and the currencies named around it, or null when it isn't an amount. */
+  function readMoney(s) {
+    var typed = String(s == null ? "" : s).replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g, "")
+      .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) & 15); })
+      .replace(/\u066b/g, ".").replace(/\u066c/g, ",").trim()
+      .replace(/\s*\/\s*([-=]|mo|month|yr|year)\.?$/i, "");
+    var parts = /^(\D*?)([.,]?\d(?:[\d.,\s'\u2019]*[\d.,])?)(\D*)$/.exec(typed);
+    if (!parts) return null;
+    // A dot straight after a letter belongs to the currency ("Rs.500"), not the number.
+    if (/[a-z]$/i.test(parts[1]) && parts[2].charAt(0) === ".") parts[2] = parts[2].slice(1);
+    var codes = agree(currenciesIn(parts[1], true), currenciesIn(parts[3], false));
+    return codes && !codes.length ? null : { number: parts[2], codes: codes };
+  }
   /**
-   * Reads a typed amount: "2,500.50", "2 500,50", "1.250" and "50" all work. Anything else, such as "1e9", "-50"
-   * or "12abc", gives NaN so the page can say so instead of quietly guessing.
+   * The currency an amount is in: the one its sign or code names, else the one already selected. A sign several
+   * currencies use keeps the selected one if it fits; "$", "\u00a3" and "\u00a5" otherwise mean USD, GBP and JPY, and marks
+   * without one usual owner ("Rs", "kr") go to the first fitting currency in near.
+   */
+  function currencyOf(s, selected, near) {
+    var m = readMoney(s);
+    if (!m || !m.codes || m.codes.indexOf(selected) >= 0) return selected;
+    var close = /[$\u00a3\u00a5\uff04\uffe1\uffe5]/.test(s) ? [] : (near || []).filter(function (c) { return m.codes.indexOf(c) >= 0; });
+    return close[0] || m.codes[0];
+  }
+  /**
+   * Reads an amount the way people type it or copy it from another site: "2,500.50", "2 500,50", "1.250", "$250.28",
+   * "KSh 32,000", "250,28 €", "US$ 2.99/mo". Anything else, such as "1e9", "-50", "5k", "12abc" or a currency the site
+   * has no rate for, gives NaN so the page can say so instead of quietly guessing.
    */
   function amountOf(s) {
-    var t = String(s == null ? "" : s).trim().replace(/[\s\u00a0\u202f']/g, "");
+    var money = readMoney(s);
+    if (!money) return NaN;
+    var t = money.number.replace(/[\s'\u2019]/g, "");
     if (!/^\d[\d.,]*$/.test(t) && !/^[.,]\d+$/.test(t)) return NaN;
     var dot = t.lastIndexOf("."), comma = t.lastIndexOf(",");
     var dec = -1;
@@ -40,7 +103,7 @@
     else if (dot >= 0 || comma >= 0) {
       var at = Math.max(dot, comma), mark = t.charAt(at), count = t.split(mark).length - 1;
       // One mark followed by exactly three digits is a thousands separator ("1,250"); otherwise it's a decimal.
-      if (count === 1 && t.length - at - 1 !== 3) dec = at;
+      if (count === 1 && (t.length - at - 1 !== 3 || /^0?$/.test(t.slice(0, at)))) dec = at;
       else if (count === 1 && mark === "." ) dec = at;
     }
     var whole = dec >= 0 ? t.slice(0, dec) : t, frac = dec >= 0 ? t.slice(dec + 1) : "";
@@ -55,8 +118,18 @@
     var n = parseFloat((groups.join("") || "0") + (frac ? "." + frac : ""));
     return isFinite(n) ? n : NaN;
   }
+  // amount:end
   /** The amount, or 0 when it can't be read: for the simple converters that just show nothing then. */
   function num(s) { var n = amountOf(s); return n > 0 ? n : 0; }
+  /** Typing "£72" while euros are selected means pounds: moves the currency list to what the amount says. */
+  function followSign(input, select, near) {
+    var code = currencyOf(input.value, select.value, near);
+    if (code !== select.value && select.querySelector('option[value="' + code + '"]')) select.value = code;
+  }
+  /** After the visitor picks another currency by hand: a sign that no longer fits is dropped, the number stays. */
+  function dropWrongSign(input, code) {
+    if (currencyOf(input.value, code) !== code) input.value = readMoney(input.value).number.trim();
+  }
   function routeName(x, to) { return (x.names && x.names[to]) || x.name; }
   function fmt(v, code) {
     var d = v >= 10000 ? 0 : (D.decimals[code] != null ? D.decimals[code] : 2);
@@ -107,7 +180,7 @@
     "Africa/Cairo": "EGP", "Africa/Casablanca": "MAD", "Africa/Dakar": "XOF", "Africa/Abidjan": "XOF",
     "Africa/Bamako": "XOF", "Africa/Ouagadougou": "XOF", "Africa/Lome": "XOF", "Africa/Porto-Novo": "XOF", "Africa/Niamey": "XOF",
     "Africa/Douala": "XAF", "Africa/Libreville": "XAF", "Africa/Brazzaville": "XAF", "Africa/Ndjamena": "XAF", "Africa/Bangui": "XAF", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR", "Asia/Qatar": "QAR",
-    "Asia/Kuwait": "KWD", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT",
+    "Asia/Kuwait": "KWD", "Asia/Muscat": "OMR", "Asia/Bahrain": "BHD", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT",
     "Asia/Kathmandu": "NPR", "Asia/Katmandu": "NPR", "Asia/Colombo": "LKR", "Asia/Manila": "PHP", "Asia/Jakarta": "IDR",
     "Asia/Kuala_Lumpur": "MYR", "Asia/Bangkok": "THB", "Asia/Ho_Chi_Minh": "VND", "Asia/Saigon": "VND",
     "Asia/Singapore": "SGD", "Asia/Hong_Kong": "HKD", "Asia/Shanghai": "CNY", "Asia/Tokyo": "JPY", "Asia/Seoul": "KRW",
@@ -120,7 +193,7 @@
   // Browser language region, such as en-IN or fr-MA, when the time zone doesn't say.
   var REGIONS = {
     US: "USD", GB: "GBP", KE: "KES", UG: "UGX", TZ: "TZS", RW: "RWF", ET: "ETB", NG: "NGN", GH: "GHS", ZA: "ZAR",
-    EG: "EGP", MA: "MAD", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", IN: "INR", PK: "PKR", BD: "BDT", NP: "NPR",
+    EG: "EGP", MA: "MAD", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", OM: "OMR", BH: "BHD", IN: "INR", PK: "PKR", BD: "BDT", NP: "NPR",
     LK: "LKR", PH: "PHP", ID: "IDR", MY: "MYR", TH: "THB", VN: "VND", SG: "SGD", HK: "HKD", CN: "CNY", JP: "JPY",
     KR: "KRW", CA: "CAD", AU: "AUD", NZ: "NZD", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", TR: "TRY",
     MX: "MXN", BR: "BRL", CO: "COP", DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR",
@@ -386,9 +459,11 @@
         }
       } else {
         touched = true;
-        // Picking the currency already on the other side swaps the two, like most converters do.
-        if (name === "from" && form.from.value === form.to.value) form.to.value = last.from;
+        if (name === "amount") followSign(form.amount, form.from, [form.to.value, currentHome || visitor]);
+        // Choosing the currency already on the other side swaps the two, like most converters do.
+        if (name !== "to" && form.from.value === form.to.value) form.to.value = last.from;
         if (name === "to" && form.to.value === form.from.value) form.from.value = last.to;
+        if (name !== "amount") dropWrongSign(form.amount, form.from.value);
       }
       last = { from: form.from.value, to: form.to.value };
       render();
@@ -400,7 +475,9 @@
     var swap = form.querySelector("[data-swap]");
     if (swap) swap.addEventListener("click", function () {
       var f = form.from.value; form.from.value = form.to.value; form.to.value = f;
-      last = { from: form.from.value, to: form.to.value }; touched = true; render();
+      last = { from: form.from.value, to: form.to.value }; touched = true;
+      dropWrongSign(form.amount, form.from.value);
+      render();
     });
     calcs.push({
       personal: form.hasAttribute("data-personal"), localize: form.hasAttribute("data-localize"), form: form, set: set, scenario: scenario,
@@ -441,7 +518,15 @@
           pct(-markup) + " better than the real rate, which is rare. Check the amount again before you tap.");
       }
     }
-    form.addEventListener("input", function () { render(); trackLater("card", "card_check", function () { return {}; }); });
+    form.addEventListener("input", function (e) {
+      var name = e.target.name;
+      if (name === "bill") followSign(form.bill, form.local, [currentHome || visitor]);
+      if (name === "offered") followSign(form.offered, form.home, [currentHome || visitor]);
+      if (name === "local") dropWrongSign(form.bill, form.local.value);
+      if (name === "home") dropWrongSign(form.offered, form.home.value);
+      render();
+      trackLater("card", "card_check", function () { return {}; });
+    });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     form.setHome = function (home) {
       var local = home === "EUR" ? "USD" : "EUR";
@@ -570,9 +655,10 @@
     var from = form.getAttribute("data-from"), to = form.getAttribute("data-to");
     var input = form.querySelector("input"), out = form.querySelector("[data-quick-out]");
     input.addEventListener("input", function () {
-      var a = amountOf(input.value);
-      out.textContent = a >= 0 ? "= " + fmt(a * rate(from, to), to) + " " + to : "= …";
-      trackLater("quick", "convert", function () { return { pair: from + "_" + to, amount: num(input.value) }; });
+      // The page is about one pair, so another currency's sign shows up in the answer: "GBP 72.00 = 11,990 KES".
+      var a = amountOf(input.value), typed = currencyOf(input.value, from, [to]), into = typed === to ? from : to;
+      out.textContent = a >= 0 ? (typed === from ? "" : typed + " " + fmt(a, typed) + " ") + "= " + fmt(a * rate(typed, into), into) + " " + into : "= …";
+      trackLater("quick", "convert", function () { return { pair: typed + "_" + into, amount: num(input.value) }; });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
   });
@@ -585,21 +671,29 @@
   function heroRender() {
     if (heroIn && heroOut) heroOut.textContent = fmt(num(heroIn.value) * rate(hero.from, hero.to), hero.to);
   }
-  if (heroIn) heroIn.addEventListener("input", heroRender);
+  function heroPair(from, to) {
+    var r = rate(from, to);
+    hero = { from: from, to: to };
+    q("[data-ph-from]").textContent = from; q("[data-ph-to]").textContent = to;
+    q("[data-ph-sym-from]").textContent = symbol(from); q("[data-ph-sym-to]").textContent = symbol(to);
+    q("[data-ph-rate]").textContent = "1 " + from + " = " + (r >= 100 ? r.toFixed(2) : r.toFixed(4)) + " " + to;
+    var target = r >= 10 ? Math.ceil(r * 1.01) : (r * 1.01).toFixed(r >= 1 ? 2 : 4);
+    q("[data-ph-alert]").textContent = "1 " + from + " hit " + target + " " + to;
+  }
+  if (heroIn) heroIn.addEventListener("input", function () {
+    var typed = currencyOf(heroIn.value, hero.from, [hero.to]);
+    if (typed !== hero.from) heroPair(typed, typed === hero.to ? hero.from : hero.to);
+    heroRender();
+  });
 
   var currentHome = null;
   function apply(home) {
     currentHome = home;
-    var s = story(home), r = rate(s.from, s.to);
+    var s = story(home);
     // Phone mockup
     if (heroIn) {
-      hero = { from: s.from, to: s.to };
-      q("[data-ph-from]").textContent = s.from; q("[data-ph-to]").textContent = s.to;
-      q("[data-ph-sym-from]").textContent = symbol(s.from); q("[data-ph-sym-to]").textContent = symbol(s.to);
+      heroPair(s.from, s.to);
       heroIn.value = String(s.amount);
-      q("[data-ph-rate]").textContent = "1 " + s.from + " = " + (r >= 100 ? r.toFixed(2) : r.toFixed(4)) + " " + s.to;
-      var target = r >= 10 ? Math.ceil(r * 1.01) : (r * 1.01).toFixed(r >= 1 ? 2 : 4);
-      q("[data-ph-alert]").textContent = "1 " + s.from + " hit " + target + " " + s.to;
       var favs = q("[data-ph-favs]");
       if (favs) {
         favs.textContent = "";
@@ -719,7 +813,36 @@
     track("shared_result_open", { scenario: sc, pair: from + "_" + to, source: p.get("utm_source") || undefined });
   })();
 
+  // saved:start (website/src/test/js/saved.test.mjs runs the code between these two marks)
+  // Shipments and rates the visitor asked to keep, in this browser's localStorage only. Each item has the number it had
+  // when saved, so the next visit can show how it moved.
+  var SAVED_KEY = "mr-saved", SAVED_MAX = 12;
+  function savedDate(on) { return typeof on === "string" && /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(on); }
+  /** Reads the store, dropping anything damaged or no longer known. */
+  function parseSaved(text) {
+    var d = null;
+    try { d = JSON.parse(text || "null"); } catch (e) { /* damaged */ }
+    var list = function (x, ok) { return Array.isArray(x) ? x.filter(function (i) { return i && savedDate(i.on) && ok(i); }).slice(0, SAVED_MAX) : []; };
+    return {
+      ships: list(d && d.ships, function (i) { return i.q && typeof i.q === "object" && i.total > 0 && D.rates[i.cur] != null && D.rates[i.q.currency] != null && i.q.goods > 0; }),
+      rates: list(d && d.rates, function (i) { return i.rate > 0 && D.rates[i.from] != null && D.rates[i.to] != null; })
+    };
+  }
+  /** How far a number moved, in percent. Under 0.05% counts as no change. */
+  function movedBy(then, now) {
+    var p = (now - then) / then * 100;
+    return Math.abs(p) < 0.05 ? 0 : p;
+  }
+  /** Adds an item in front, replacing the same one saved before. */
+  function putSaved(list, item, same) {
+    return [item].concat(list.filter(function (i) { return !same(i); })).slice(0, SAVED_MAX);
+  }
+  // saved:end
+
   // ---------- Import cost calculator (same formula as ImportCosts.kt) ----------
+
+  /** Set on importer pages: works out and reopens saved shipments. */
+  var importTools = null;
 
   var impEl = document.getElementById("mr-import");
   if (impEl) (function () {
@@ -748,7 +871,7 @@
       for (var i = 0; i < dest.surcharges.length; i++) if (matches(dest.surcharges[i].origins, origin)) return dest.surcharges[i];
       return null;
     }
-    function optNum(s) { var t = String(s || "").trim(); if (!t) return null; var n = amountOf(t); return n >= 0 ? n : null; }
+    function optNum(s) { var t = String(s || "").replace(/%\s*$/, "").trim(); if (!t) return null; var n = amountOf(t); return n >= 0 ? n : null; }
 
     function landed(o) {
       var dest = o.dest, fx = rate(o.currency, dest.currency);
@@ -811,7 +934,7 @@
       "Europe/London": "GB", "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Rome": "IT", "Europe/Madrid": "ES",
       "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Dublin": "IE", "Europe/Lisbon": "PT", "Europe/Warsaw": "PL",
       "Europe/Stockholm": "SE", "Europe/Copenhagen": "DK", "Europe/Oslo": "NO", "Europe/Zurich": "CH", "Europe/Istanbul": "TR",
-      "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Africa/Cairo": "EG",
+      "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Muscat": "OM", "Asia/Bahrain": "BH", "Africa/Cairo": "EG",
       "Africa/Nairobi": "KE", "Africa/Kampala": "UG", "Africa/Dar_es_Salaam": "TZ", "Africa/Kigali": "RW", "Africa/Addis_Ababa": "ET",
       "Africa/Lagos": "NG", "Africa/Accra": "GH", "Africa/Dakar": "SN", "Africa/Abidjan": "CI", "Africa/Douala": "CM",
       "Africa/Johannesburg": "ZA", "Africa/Casablanca": "MA", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Karachi": "PK",
@@ -834,6 +957,24 @@
       return null;
     }
 
+    var catNames = {};
+    B.categories.forEach(function (c) { catNames[c.id] = c.name; });
+    importTools = {
+      forms: [],
+      names: { cat: function (id) { return id === "general" ? "General goods" : catNames[id] || "Goods"; }, place: function (code) { return originNames[code] || code; } },
+      currency: function (q) { return byCode[q.dest].currency; },
+      /** Today's landed cost of a saved shipment, or null when that country or product is no longer listed. */
+      total: function (q) {
+        if (!byCode[q.dest] || !originNames[q.origin] || !catNames[q.cat]) return null;
+        var t = landed({
+          dest: byCode[q.dest], origin: q.origin, cat: q.cat, currency: q.currency, goods: num(q.goods), shipping: num(q.shipping),
+          insurance: num(q.insurance), claim: !!q.claim, duty: optNum(q.duty), vat: optNum(q.vat)
+        }).total;
+        return isFinite(t) ? t : null;
+      },
+      open: function (q) { importTools.forms.forEach(function (f) { f.write(q); }); }
+    };
+
     document.querySelectorAll("[data-import]").forEach(function (form) {
       var out = form.querySelector("[data-imp-out]"), notesBox = form.querySelector("[data-imp-notes]");
       var payHead = form.querySelector("[data-pay-head]"), payList = form.querySelector("[data-pay]");
@@ -849,11 +990,17 @@
         if (lab) lab.textContent = (t ? t.name : "VAT or GST") + " rate (%)";
       }
 
+      // The invoice currency follows the goods price. Shipping or insurance quoted in another one is converted into it.
+      function invoiced(input) {
+        var cur = form.currency.value;
+        return num(input.value) * rate(currencyOf(input.value, cur), cur);
+      }
+
       function render() {
         var dest = byCode[form.dest.value], cur = dest.currency, origin = form.origin.value;
         var res = landed({
           dest: dest, origin: origin, cat: form.cat.value, currency: form.currency.value,
-          goods: num(form.goods.value), shipping: num(form.shipping.value), insurance: num(form.insurance.value),
+          goods: invoiced(form.goods), shipping: invoiced(form.shipping), insurance: invoiced(form.insurance),
           claim: form.claim.checked, duty: optNum(form.duty.value), vat: optNum(form.vat.value)
         });
         out.textContent = "";
@@ -894,7 +1041,7 @@
         notesBox.append(src);
 
         // Paying the supplier: from the importer's currency to the invoice currency.
-        var target = num(form.goods.value), to = form.currency.value, rows = payments(target, cur, to, dest.code);
+        var target = invoiced(form.goods), to = form.currency.value, rows = payments(target, cur, to, dest.code);
         payHead.textContent = "";
         payHead.append("To pay " + to + " " + fmt(target, to) + " from " + cur + ". The real rate makes it ",
           h("strong", null, cur + " " + fmt(target / rate(cur, to), cur)), "; here's what each way really costs.");
@@ -920,6 +1067,8 @@
       form.addEventListener("input", function (e) {
         var name = e.target.name;
         if (name === "origin") form.currency.value = invoiceOf[form.origin.value] || "USD";
+        if (name === "origin" || name === "goods") followSign(form.goods, form.currency, [invoiceOf[form.origin.value], byCode[form.dest.value].currency]);
+        if (name === "currency") dropWrongSign(form.goods, form.currency.value);
         if (name === "dest" || name === "cat") { form.duty.value = ""; form.vat.value = ""; refreshPlaceholders(); }
         if (name === "dest" && form.hasAttribute("data-personal")) {
           try { localStorage.setItem("mr-import-to", form.dest.value); } catch (err) { /* storage blocked */ }
@@ -951,7 +1100,151 @@
       }
       refreshPlaceholders();
       render();
+
+      importTools.forms.push({
+        form: form,
+        read: function () {
+          var c = function (v) { return Math.round(v * 100) / 100; };
+          return {
+            dest: form.dest.value, origin: form.origin.value, cat: form.cat.value, currency: form.currency.value,
+            goods: c(invoiced(form.goods)), shipping: c(invoiced(form.shipping)), insurance: c(invoiced(form.insurance)),
+            claim: form.claim.checked, duty: form.duty.value.trim(), vat: form.vat.value.trim(), units: form.units.value.trim()
+          };
+        },
+        write: function (q) {
+          if (importTools.total(q) == null) return;
+          ["dest", "origin", "cat", "currency", "goods", "shipping", "insurance", "duty", "vat", "units"].forEach(function (k) {
+            form[k].value = q[k] == null ? "" : String(q[k]);
+          });
+          form.claim.checked = !!q.claim;
+          if (hint) hint.hidden = true;
+          refreshPlaceholders();
+          render();
+          form.scrollIntoView({ block: "start" });
+        }
+      });
     });
+  })();
+
+  // ---------- Saved shipments and followed rates: what changed since the last visit ----------
+
+  (function () {
+    var boxes = document.querySelectorAll("[data-saved]"), follow = document.querySelector("[data-follow]");
+    var storage = null;
+    try { storage = window.localStorage; } catch (e) { /* storage blocked */ }
+    // Without today's real rates or somewhere to keep them there is nothing honest to compare, so nothing is offered.
+    if (!storage || !savedDate(D.date) || !(boxes.length || follow)) return;
+    var home = document.querySelector("link[rel=manifest]").href.replace(/site\.webmanifest$/, "");
+
+    function load() { try { return parseSaved(storage.getItem(SAVED_KEY)); } catch (e) { return parseSaved(""); } }
+    function store(s) {
+      try {
+        if (s.ships.length || s.rates.length) storage.setItem(SAVED_KEY, JSON.stringify(s)); else storage.removeItem(SAVED_KEY);
+        return true;
+      } catch (e) { return false; }
+    }
+    function rateText(v) { return v.toLocaleString("en-US", { minimumFractionDigits: v >= 100 ? 2 : 4, maximumFractionDigits: v >= 100 ? 2 : v >= 1 ? 4 : 6 }); }
+    function shipName(q) {
+      return I_NAMES ? (I_NAMES.cat(q.cat) + ": " + I_NAMES.place(q.origin) + " to " + I_NAMES.place(q.dest)) : q.label;
+    }
+    function button(cls, text, fn) { var b = h("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
+    var I_NAMES = importTools && importTools.names;
+
+    function shipRow(item) {
+      var li = h("li"), text = h("div", "saved-text"), q = item.q, now = importTools ? importTools.total(q) : null;
+      text.append(h("strong", null, shipName(q) || "Saved shipment"));
+      text.append(h("span", null, q.currency + " " + fmt(q.goods, q.currency) + " of goods. Landed cost " + item.cur + " " + fmt(item.total, item.cur) + " on " + item.on + "."));
+      if (now != null) {
+        var p = movedBy(item.total, now), diff = Math.abs(now - item.total);
+        if (item.on === D.date) text.append(h("span", "saved-move", "Saved with today's rates. Come back another day to see what changed."));
+        else if (!p) text.append(h("span", "saved-move", "Today it costs the same."));
+        else text.append(h("span", "saved-move " + (p < 0 ? "is-less" : "is-more"),
+          "Today: " + item.cur + " " + fmt(now, item.cur) + ", " + item.cur + " " + fmt(diff, item.cur) + (p < 0 ? " less." : " more.")));
+      }
+      var acts = h("div", "saved-acts");
+      if (importTools) acts.append(button("btn btn-ghost btn-sm", "Open", function () { importTools.open(q); }));
+      else { var a = h("a", "btn btn-ghost btn-sm", "See today's cost"); a.href = home + "import-cost-calculator/?saved=" + encodeURIComponent(item.id); acts.append(a); }
+      acts.append(remover(shipName(q) || "saved shipment", function (s) { s.ships = s.ships.filter(function (i) { return i.id !== item.id; }); }));
+      li.append(text, acts);
+      return li;
+    }
+    function remover(name, cut) {
+      var b = button("saved-x", "Remove", function () { var s = load(); cut(s); store(s); draw(); });
+      b.setAttribute("aria-label", "Remove " + name);
+      return b;
+    }
+    function moveText(item) {
+      var now = rate(item.from, item.to), p = movedBy(item.rate, now);
+      if (item.on === D.date) return "You're following this rate from today. Come back another day to see how it moved.";
+      return (p ? (p > 0 ? "Up " : "Down ") + Math.abs(p).toFixed(1) + "%" : "No change") + " since " + item.on + ", when it was " + rateText(item.rate) + ".";
+    }
+    function rateRow(item) {
+      var li = h("li"), text = h("div", "saved-text"), a = h("a", null, "1 " + item.from + " = " + rateText(rate(item.from, item.to)) + " " + item.to);
+      a.href = home + item.from.toLowerCase() + "-to-" + item.to.toLowerCase() + "/";
+      var st = h("strong"); st.append(a);
+      text.append(st, h("span", "saved-move", moveText(item)));
+      var acts = h("div", "saved-acts");
+      acts.append(remover(item.from + " to " + item.to, function (s) { s.rates = s.rates.filter(function (i) { return i.from !== item.from || i.to !== item.to; }); }));
+      li.append(text, acts);
+      return li;
+    }
+
+    function draw() {
+      var s = load();
+      boxes.forEach(function (box) {
+        // Importer pages list shipments only; the home page lists everything.
+        var rows = s.ships.map(shipRow).concat(importTools ? [] : s.rates.map(rateRow));
+        box.textContent = "";
+        box.hidden = !rows.length;
+        if (!rows.length) return;
+        var ul = h("ul");
+        rows.forEach(function (r) { ul.append(r); });
+        box.append(h("h2", "h3", box.getAttribute("data-saved")), ul, h("p", "fine", "Kept only in this browser. Rates from " + D.date + "."));
+      });
+      if (follow) {
+        var pair = follow.getAttribute("data-follow").toUpperCase().split("-TO-"), from = pair[0], to = pair[1];
+        var mine = s.rates.filter(function (i) { return i.from === from && i.to === to; })[0];
+        follow.textContent = "";
+        follow.hidden = false;
+        if (mine) {
+          follow.append(h("p", null, moveText(mine)), remover(from + " to " + to, function (x) {
+            x.rates = x.rates.filter(function (i) { return i.from !== from || i.to !== to; });
+          }));
+        } else {
+          follow.append(button("btn btn-ghost btn-sm", "Follow this rate", function () {
+            var x = load();
+            x.rates = putSaved(x.rates, { from: from, to: to, rate: rate(from, to), on: D.date }, function (i) { return i.from === from && i.to === to; });
+            if (store(x)) track("follow_rate", { pair: from + "_" + to });
+            draw();
+          }), h("p", null, "See how it moved when you come back. Kept in this browser, no sign-up."));
+        }
+      }
+    }
+
+    if (importTools) importTools.forms.forEach(function (f) {
+      var slot = f.form.querySelector("[data-imp-save]"), note = h("p", null, "Come back any day to see if it got cheaper. Kept in this browser, no sign-up.");
+      note.setAttribute("role", "status");
+      slot.append(button("btn btn-ink btn-sm", "Save this shipment", function () {
+        var q = f.read(), total = importTools.total(q);
+        if (!(q.goods > 0) || !(total > 0)) { note.textContent = "Enter the price of the goods first."; return; }
+        q.label = shipName(q);
+        var s = load(), key = JSON.stringify(q);
+        s.ships = putSaved(s.ships, { id: Date.now().toString(36), q: q, total: total, cur: importTools.currency(q), on: D.date },
+          function (i) { return JSON.stringify(i.q) === key; });
+        if (store(s)) { note.textContent = "Saved at the top of this page. Come back any day to see today's cost."; track("save_shipment", { destination: q.dest, origin: q.origin }); }
+        else note.textContent = "Your browser didn't let us save this.";
+        draw();
+      }), note);
+      slot.hidden = false;
+    });
+
+    draw();
+    var s = load(), id = new URLSearchParams(location.search).get("saved");
+    if (importTools && id) s.ships.forEach(function (i) { if (i.id === id) { importTools.open(i.q); boxes[0].scrollIntoView({ block: "center" }); } });
+    // Did saving bring anyone back? Counts only, never amounts.
+    if (boxes.length && s.ships.concat(importTools ? [] : s.rates).some(function (i) { return i.on !== D.date; })) {
+      track("saved_return", { shipments: s.ships.length, rates: s.rates.length });
+    }
   })();
 })();
 
@@ -962,3 +1255,44 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register(home + "sw.js", { scope: home });
   });
 }
+
+// Home hero: the italic words change every few seconds and the deck of result cards shuffles to match.
+(function () {
+  "use strict";
+  var root = document.querySelector("[data-rhero]");
+  if (!root) return;
+  var words = root.querySelectorAll(".rh-rot span"), cards = root.querySelectorAll(".rh-card"),
+    who = root.querySelectorAll("[data-rh]"), dots = root.querySelectorAll(".rh-dots span"),
+    go = root.querySelector("[data-rh-go]"), n = cards.length, cur = 0, timer = null, held = false;
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function show(i) {
+    if (i === cur) return;
+    words[cur].className = "off"; words[i].className = "on";
+    for (var k = 0; k < n; k++) {
+      var pos = (k - i + n) % n;
+      cards[k].setAttribute("data-pos", String(pos));
+      if (pos === 0) cards[k].removeAttribute("aria-hidden"); else cards[k].setAttribute("aria-hidden", "true");
+      who[k].classList.toggle("on", k === i);
+      who[k].setAttribute("aria-pressed", String(k === i));
+      dots[k].classList.toggle("on", k === i);
+    }
+    if (go) { go.firstElementChild.textContent = cards[i].getAttribute("data-cta"); go.href = cards[i].getAttribute("data-href"); }
+    var old = cur; setTimeout(function () { if (words[old].className === "off") words[old].className = ""; }, 600);
+    cur = i;
+  }
+  function stop() { clearInterval(timer); timer = null; }
+  function start() { stop(); if (!still && !held && !document.hidden) timer = setInterval(function () { show((cur + 1) % n); }, 3500); }
+  for (var k = 0; k < n; k++) who[k].setAttribute("aria-pressed", String(k === 0));
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-rh]");
+    if (!b) return;
+    show(+b.getAttribute("data-rh")); start();
+  });
+  // Pause while someone reads: pointer over the hero or keyboard focus inside it.
+  root.addEventListener("mouseenter", function () { held = true; stop(); });
+  root.addEventListener("mouseleave", function () { held = false; start(); });
+  root.addEventListener("focusin", function () { held = true; stop(); });
+  root.addEventListener("focusout", function (e) { if (!root.contains(e.relatedTarget)) { held = false; start(); } });
+  document.addEventListener("visibilitychange", start);
+  start();
+})();

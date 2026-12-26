@@ -20,8 +20,8 @@ android {
         applicationId = "com.blannonnetwork.currencyconveter"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 5
+        versionName = "1.3"
 
         // AdMob ids are public, not secrets. Debug and preview builds always use Google's test ids,
         // so nobody taps a live ad while testing. Only release builds use the real MonitoRate ids.
@@ -62,7 +62,7 @@ android {
         create("preview") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".preview"
-            versionNameSuffix = "-preview"
+            versionNameSuffix = "-preview2"
             matchingFallbacks += listOf("debug")
         }
         release {

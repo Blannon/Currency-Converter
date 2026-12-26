@@ -213,7 +213,7 @@ private fun currencyItem(
         ) {
             Text(
                 text = currencySymbol(currency.code),
-                color = Color.White,
+                color = if (currency.code == "USD") Color.White else Brand.Ink,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -287,4 +287,4 @@ fun tryPinWidget(context: android.content.Context) {
     }
 }
 
-fun getCurrencyColor(code: String): Color = if (code == "USD") Brand.Ink else Brand.DeepOrange
+fun getCurrencyColor(code: String): Color = if (code == "USD") Brand.Ink else Brand.Orange

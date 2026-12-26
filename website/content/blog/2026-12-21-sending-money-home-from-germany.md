@@ -60,7 +60,7 @@ For India, the drop is sharper if you compare it with May, when a euro bought ab
 - **Compare on the day you send.** The cheapest provider for Turkey may not be the cheapest for India.
 - **Check the charge for paying by credit card.** A bank transfer is often cheaper.
 - **Send one larger amount rather than several small ones** if there's a fixed fee and your family can manage.
-- **Allow for the holidays.** Ordinary bank transfers can take longer around public holidays, and cash pick-up points may close early.
+- **Allow for the holidays.** Ordinary bank transfers can take longer around public holidays, and cash pick-up points may close early. Family sending from the US as well? Read [sending money home for Christmas while the dollar is strong](/blog/sending-money-home-christmas-strong-dollar/).
 - **Check the name and IBAN before you confirm.** Banks in the euro area have to offer a free name check when you send a euro transfer. If it warns you, stop and find out why.
 
 ## Before a first transfer

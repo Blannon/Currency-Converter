@@ -65,6 +65,7 @@ import com.blannonnetwork.currencyconveter.R
 import com.blannonnetwork.currencyconveter.alerts.RateCheckWorker
 import com.blannonnetwork.currencyconveter.data.DeviceSeason
 import com.blannonnetwork.currencyconveter.data.RatesRepositoryImpl
+import com.blannonnetwork.currencyconveter.moneylog.yearChartCard
 import com.blannonnetwork.currencyconveter.presentation.ui.SeasonStyle
 import com.blannonnetwork.currencyconveter.presentation.ui.seasonBanner
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Bad
@@ -79,6 +80,7 @@ import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.Paper2
 import com.blannonnetwork.currencyconveter.presentation.ui.theme.SpaceGrotesk
 import com.blannonnetwork.currencyconveter.pro.LocalOpenPro
+import com.blannonnetwork.currencyconveter.pro.ProSales
 import com.blannonnetwork.currencyconveter.domain.Currency as AppCurrency
 
 /** Colours from the MonitoRate design concepts and website. */
@@ -97,13 +99,14 @@ object Brand {
     val PeachSoft = com.blannonnetwork.currencyconveter.presentation.ui.theme.PeachSoft
 }
 
-/** Switches the bottom tab (0 Convert, 1 True cost, 2 Card check, 3 Alerts). */
+/** Switches the bottom tab (0 Convert, 1 True cost, 2 Card check, 3 Alerts, 4 Money log). */
 val LocalSelectTab = androidx.compose.runtime.compositionLocalOf<(Int) -> Unit> { {} }
 
 const val TAB_CONVERT = 0
 const val TAB_TRUE_COST = 1
 const val TAB_CHECK = 2
 const val TAB_ALERTS = 3
+const val TAB_LOG = 4
 
 @Composable
 internal fun convertScreen(
@@ -160,6 +163,7 @@ internal fun convertScreen(
                         showPicker = true
                     },
                 )
+                yearChartCard(state.from.code, state.to.code, state.isPro)
                 trueCostTeaser()
                 favorites(
                     state = state,
@@ -208,7 +212,7 @@ private fun header(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(start = 10.dp).weight(1f),
         )
-        if (!isPro) {
+        if (!isPro && ProSales.OPEN) {
             roundButton(onClick = openPro) {
                 Icon(Icons.Filled.WorkspacePremium, contentDescription = stringResource(R.string.pro_get), tint = Brand.DeepOrange)
             }
@@ -297,7 +301,7 @@ private fun noRatesCard(
         Text(error ?: stringResource(R.string.no_rates_body), color = Brand.Muted, fontSize = 14.sp)
         Button(
             onClick = onRetry,
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.DeepOrange, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.Orange, contentColor = Brand.Ink),
         ) { Text(stringResource(R.string.retry)) }
     }
 }
@@ -394,7 +398,7 @@ private fun currencyChip(
         modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        currencyBadge(currency.code, if (currency.code == "USD") Brand.Ink else Brand.DeepOrange)
+        currencyBadge(currency.code, getCurrencyColor(currency.code))
         Text(
             currency.code,
             fontSize = 17.sp,
@@ -412,7 +416,7 @@ fun currencyBadge(
     color: Color,
 ) {
     Box(modifier = Modifier.size(30.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
-        Text(currencySymbol(code), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(currencySymbol(code), color = if (color == Brand.Orange) Brand.Ink else Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
