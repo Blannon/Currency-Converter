@@ -36,7 +36,7 @@ class SiteController(
 
     /** Every public page, in sitemap order. The exporter starts from these and follows links. */
     fun publicPaths(): List<String> =
-        listOf("", "currencies/", ImportPages.PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
+        listOf("", "currencies/", ImportPages.PATH, ImportPages.GULF_PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
             listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
         } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
             listOf("news/", "scams/") + Topic.entries.filter { it.ownPage }.map { it.path } + listOf("about/", "disclaimer/") + listOfNotNull("support/".takeIf { site.donationsLive }) +
@@ -64,6 +64,9 @@ class SiteController(
 
     @GetMapping("/import-cost-calculator/")
     fun importCalculator() = html(importPages.calculatorPage(blog.posts()))
+
+    @GetMapping("/import-duty/gcc/")
+    fun gulfImports() = html(importPages.gulfPage(blog.posts()))
 
     @GetMapping("/import-duty/{slug:[a-z-]+}/")
     fun importCountry(@PathVariable slug: String): ResponseEntity<String> =

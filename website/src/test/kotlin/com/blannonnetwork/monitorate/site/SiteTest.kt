@@ -42,7 +42,7 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         "/currencies/" + Pairs.all.map { "/${it.path}" } + blog.posts().map { "/${it.path}" } +
         I18n.translated.flatMap { lang -> listOf("/$lang/blog/") + blog.postsIn(lang).map { "/${it.path}" } } +
         listOf("/usd-to-kes/100/", "/usd-to-kes/10000/", "/aed-to-inr/", "/aed-to-inr/1000/", "/eur-to-jpy/", "/idr-to-usd/1000000/", "/kwd-to-inr/50/") +
-        listOf("/import-cost-calculator/", "/import-duty/kenya/", "/import-duty/united-states/", "/import-duty/germany/", "/import-duty/hong-kong/", "/import-duty/india/")
+        listOf("/import-cost-calculator/", "/import-duty/kenya/", "/import-duty/united-states/", "/import-duty/germany/", "/import-duty/hong-kong/", "/import-duty/gcc/", "/import-duty/oman/", "/import-duty/bahrain/", "/import-duty/uae/", "/import-duty/saudi-arabia/", "/import-duty/india/")
 
     @Test
     fun `every page has one h1, a title, a description and a canonical link`() {
@@ -323,6 +323,32 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         // South Africa adds 10% to the value before VAT.
         val za = ImportCosts.landed(ImportCosts.country("ZA"), "CN", "general", 1000.0, 0.0, 0.0, "ZAR", r)
         assertEquals(1000 + 150 + (1100 + 150) * 0.15, za.total, 1e-6)
+    }
+
+    @Test
+    fun `gulf countries share the 5 percent tariff, with their own vat and fees`() {
+        ImportCosts.book.groups.getValue("GCC").forEach { code ->
+            val c = ImportCosts.country(code)
+            assertEquals(5.0, c.duty["general"], "$code general duty")
+            assertEquals(0.0, c.duty["electronics_it"], "$code phones and laptops")
+        }
+        // Oman: 5% duty, then 5% VAT on the value plus duty. Bahrain: 5% and 10%.
+        assertEquals(1000 * 1.05 * 1.05, ImportCosts.landed(ImportCosts.country("OM"), "CN", "general", 1000.0, 0.0, 0.0, "OMR", r).total, 1e-6)
+        assertEquals(1000 * 1.05 * 1.10, ImportCosts.landed(ImportCosts.country("BH"), "CN", "general", 1000.0, 0.0, 0.0, "BHD", r).total, 1e-6)
+        // The Saudi customs service fee is 0.15%, never under SAR 15 or over SAR 500.
+        val sa = ImportCosts.country("SA")
+        fun fee(goods: Double) = ImportCosts.landed(sa, "CN", "general", goods, 0.0, 0.0, "SAR", r).lines.first { it.kind == "fee" }.amount
+        assertEquals(15.0, fee(1000.0), 1e-9)
+        assertEquals(150.0, fee(100_000.0), 1e-9)
+        assertEquals(500.0, fee(1_000_000.0), 1e-9)
+        val html = page("/import-duty/gcc/")
+        // The 0% on phones was only read in the Saudi tariff, so the other pages have to call it an estimate.
+        assertTrue(html.contains("it is our estimate"))
+        listOf("uae", "qatar", "kuwait", "oman", "bahrain").forEach { assertTrue(page("/import-duty/$it/").contains("is our estimate"), it) }
+        // The intro states the VAT rates in words, so it has to move with the data.
+        val vat = ImportCosts.book.groups.getValue("GCC").associateWith { ImportCosts.country(it).taxes.firstOrNull()?.percent }
+        assertEquals(mapOf("SA" to 15.0, "BH" to 10.0, "AE" to 5.0, "OM" to 5.0, "QA" to null, "KW" to null), vat)
+        listOf("uae", "saudi-arabia", "qatar", "kuwait", "oman", "bahrain").forEach { assertTrue(html.contains("import-duty/$it/"), it) }
     }
 
     @Test

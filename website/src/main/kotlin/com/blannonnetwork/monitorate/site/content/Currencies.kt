@@ -27,6 +27,8 @@ object Currencies {
         Currency("SAR", "Saudi riyal", "Saudi riyals", 2),
         Currency("QAR", "Qatari riyal", "Qatari riyals", 2),
         Currency("KWD", "Kuwaiti dinar", "Kuwaiti dinars", 3),
+        Currency("OMR", "Omani rial", "Omani rials", 3),
+        Currency("BHD", "Bahraini dinar", "Bahraini dinars", 3),
         Currency("CAD", "Canadian dollar", "Canadian dollars", 2),
         Currency("AUD", "Australian dollar", "Australian dollars", 2),
         Currency("NZD", "New Zealand dollar", "New Zealand dollars", 2),
@@ -77,7 +79,7 @@ object Currencies {
      * The page then says so instead of passing them off as today's.
      */
     val sample = Rates(
-        perUsd = mapOf("USD" to 1.0, "EUR" to 0.86, "GBP" to 0.75, "KES" to 129.3, "AED" to 3.6725, "SAR" to 3.75, "QAR" to 3.64, "KWD" to 0.307, "CAD" to 1.39, "AUD" to 1.52, "NZD" to 1.74, "CHF" to 0.8, "SEK" to 9.4, "NOK" to 10.1, "DKK" to 6.4, "PLN" to 3.65, "TRY" to 42.0, "UGX" to 3600.0, "TZS" to 2450.0, "RWF" to 1450.0, "ETB" to 140.0, "NGN" to 1450.0, "GHS" to 12.0, "ZAR" to 17.3, "EGP" to 48.0, "MAD" to 9.3, "XOF" to 564.0, "XAF" to 564.0, "INR" to 89.0, "PKR" to 280.0, "BDT" to 120.0, "NPR" to 142.0, "LKR" to 300.0, "PHP" to 58.0, "IDR" to 16500.0, "MYR" to 4.2, "THB" to 32.5, "VND" to 26000.0, "SGD" to 1.3, "HKD" to 7.78, "CNY" to 7.1, "JPY" to 155.0, "KRW" to 1400.0, "MXN" to 18.5, "BRL" to 5.4, "COP" to 3900.0),
+        perUsd = mapOf("USD" to 1.0, "EUR" to 0.86, "GBP" to 0.75, "KES" to 129.3, "AED" to 3.6725, "SAR" to 3.75, "QAR" to 3.64, "KWD" to 0.307, "OMR" to 0.3845, "BHD" to 0.376, "CAD" to 1.39, "AUD" to 1.52, "NZD" to 1.74, "CHF" to 0.8, "SEK" to 9.4, "NOK" to 10.1, "DKK" to 6.4, "PLN" to 3.65, "TRY" to 42.0, "UGX" to 3600.0, "TZS" to 2450.0, "RWF" to 1450.0, "ETB" to 140.0, "NGN" to 1450.0, "GHS" to 12.0, "ZAR" to 17.3, "EGP" to 48.0, "MAD" to 9.3, "XOF" to 564.0, "XAF" to 564.0, "INR" to 89.0, "PKR" to 280.0, "BDT" to 120.0, "NPR" to 142.0, "LKR" to 300.0, "PHP" to 58.0, "IDR" to 16500.0, "MYR" to 4.2, "THB" to 32.5, "VND" to 26000.0, "SGD" to 1.3, "HKD" to 7.78, "CNY" to 7.1, "JPY" to 155.0, "KRW" to 1400.0, "MXN" to 18.5, "BRL" to 5.4, "COP" to 3900.0),
         date = "sample rates",
         live = false,
     )
