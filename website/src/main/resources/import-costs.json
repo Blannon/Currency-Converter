@@ -476,7 +476,9 @@
       "AU",
       "SG",
       "CO",
-      "MA"
+      "MA",
+      "OM",
+      "BH"
      ],
      "keepSurcharge": true,
      "note": "Usually 0% duty with proof of origin; the July 2026 duty still applies."
@@ -1688,7 +1690,8 @@
       "SG",
       "KR",
       "CO",
-      "TR"
+      "TR",
+      "@GCC"
      ],
      "note": "Usually 0% duty with proof of origin."
     }
@@ -1821,7 +1824,7 @@
    "currency": "AED",
    "valuation": "CIF",
    "duty": {
-    "electronics_it": 5,
+    "electronics_it": 0,
     "electronics": 5,
     "clothing": 5,
     "machinery": 5,
@@ -1854,12 +1857,27 @@
       "TR",
       "ID",
       "KR",
+      "AU",
+      "NZ",
+      "MY",
+      "VN",
       "GE",
       "IL",
       "KH",
-      "CR"
+      "CR",
+      "MU",
+      "RS",
+      "CL",
+      "AZ",
+      "UA",
+      "CD",
+      "RU",
+      "KZ",
+      "BY",
+      "AM",
+      "KG"
      ],
-     "note": "Many goods enter at 0% with a certificate of origin."
+     "note": "Many goods enter at 0% with a certificate of origin. Others drop to 0% over several years, so check your HS code."
     },
     {
      "name": "Arab free trade area",
@@ -1867,16 +1885,35 @@
       "@GAFTA"
      ],
      "note": "0% duty with an Arab certificate of origin."
+    },
+    {
+     "name": "GCC-Singapore free trade agreement",
+     "origins": [
+      "SG"
+     ],
+     "note": "0% duty on most goods made in Singapore, with proof of origin."
+    },
+    {
+     "name": "GCC-EFTA free trade agreement",
+     "origins": [
+      "CH",
+      "NO",
+      "IS",
+      "LI"
+     ],
+     "note": "Lower or 0% duty on many Swiss and Norwegian goods, with proof of origin."
     }
    ],
    "notes": [
+    "Most goods pay 5%. The 0% for phones, laptops and tablets is our estimate, based on the country being in the WTO Information Technology Agreement. Check your HS code with customs before you order.",
     "Goods brought into a free zone and re-exported don't pay duty. Customs and port handling fees add a little more."
    ],
    "authority": {
     "name": "UAE Federal Authority for Identity, Citizenship, Customs and Port Security",
     "url": "https://icp.gov.ae/en/"
    },
-   "surcharges": []
+   "surcharges": [],
+   "checked": "2026-12-26"
   },
   {
    "code": "SA",
@@ -1885,7 +1922,7 @@
    "currency": "SAR",
    "valuation": "CIF",
    "duty": {
-    "electronics_it": 5,
+    "electronics_it": 0,
     "electronics": 10,
     "clothing": 5,
     "machinery": 5,
@@ -1902,6 +1939,78 @@
      "recoverable": true
     }
    ],
+   "fees": [
+    {
+     "name": "Customs service fee",
+     "percent": 0.15,
+     "base": "VALUE",
+     "min": 15,
+     "max": 500
+    }
+   ],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "Arab free trade area",
+     "origins": [
+      "@GAFTA"
+     ],
+     "note": "0% duty with an Arab certificate of origin."
+    },
+    {
+     "name": "GCC-Singapore free trade agreement",
+     "origins": [
+      "SG"
+     ],
+     "note": "0% duty on most goods made in Singapore, with proof of origin."
+    },
+    {
+     "name": "GCC-EFTA free trade agreement",
+     "origins": [
+      "CH",
+      "NO",
+      "IS",
+      "LI"
+     ],
+     "note": "Lower or 0% duty on many Swiss and Norwegian goods, with proof of origin."
+    }
+   ],
+   "notes": [
+    "Saudi rates differ more by product than in the rest of the Gulf: phones, laptops and tablets 0%, TVs and most clothing 5%, fridges 10% or 15%, desks and wardrobes 15%, and brake parts 15%.",
+    "The customs service fee is 0.15% of the value with shipping and insurance, at least SAR 15 and at most SAR 500.",
+    "Many products need a SABER certificate of conformity before they ship."
+   ],
+   "authority": {
+    "name": "ZATCA",
+    "url": "https://zatca.gov.sa/en/"
+   },
+   "surcharges": [],
+   "checked": "2026-12-26",
+   "tariffUrl": "https://eservices.zatca.gov.sa/sites/sc/en/tariff/Pages/TariffPages/TariffSearch.aspx"
+  },
+  {
+   "code": "QA",
+   "name": "Qatar",
+   "slug": "qatar",
+   "currency": "QAR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [],
    "fees": [],
    "preferences": [
     {
@@ -1917,52 +2026,35 @@
       "@GAFTA"
      ],
      "note": "0% duty with an Arab certificate of origin."
-    }
-   ],
-   "notes": [
-    "Many products need a SABER certificate of conformity before they ship."
-   ],
-   "authority": {
-    "name": "ZATCA",
-    "url": "https://zatca.gov.sa/en/"
-   },
-   "surcharges": []
-  },
-  {
-   "code": "QA",
-   "name": "Qatar",
-   "slug": "qatar",
-   "currency": "QAR",
-   "valuation": "CIF",
-   "duty": {
-    "electronics_it": 5,
-    "electronics": 5,
-    "clothing": 5,
-    "machinery": 5,
-    "cosmetics": 5,
-    "furniture": 5,
-    "toys": 5,
-    "general": 5
-   },
-   "taxes": [],
-   "fees": [],
-   "preferences": [
+    },
     {
-     "name": "GCC customs union",
+     "name": "GCC-Singapore free trade agreement",
      "origins": [
-      "@GCC"
+      "SG"
      ],
-     "auto": true
+     "note": "0% duty on most goods made in Singapore, with proof of origin."
+    },
+    {
+     "name": "GCC-EFTA free trade agreement",
+     "origins": [
+      "CH",
+      "NO",
+      "IS",
+      "LI"
+     ],
+     "note": "Lower or 0% duty on many Swiss and Norwegian goods, with proof of origin."
     }
    ],
    "notes": [
-    "Qatar has no VAT yet."
+    "Most goods pay 5%. The 0% for phones, laptops and tablets is our estimate, based on the country being in the WTO Information Technology Agreement. Check your HS code with customs before you order.",
+    "Qatar had no VAT in December 2026."
    ],
    "authority": {
     "name": "Qatar General Authority of Customs",
     "url": "https://www.customs.gov.qa/"
    },
-   "surcharges": []
+   "surcharges": [],
+   "checked": "2026-12-26"
   },
   {
    "code": "KW",
@@ -1971,7 +2063,7 @@
    "currency": "KWD",
    "valuation": "CIF",
    "duty": {
-    "electronics_it": 5,
+    "electronics_it": 0,
     "electronics": 5,
     "clothing": 5,
     "machinery": 5,
@@ -1989,16 +2081,201 @@
       "@GCC"
      ],
      "auto": true
+    },
+    {
+     "name": "Arab free trade area",
+     "origins": [
+      "@GAFTA"
+     ],
+     "note": "0% duty with an Arab certificate of origin."
+    },
+    {
+     "name": "GCC-Singapore free trade agreement",
+     "origins": [
+      "SG"
+     ],
+     "note": "0% duty on most goods made in Singapore, with proof of origin."
+    },
+    {
+     "name": "GCC-EFTA free trade agreement",
+     "origins": [
+      "CH",
+      "NO",
+      "IS",
+      "LI"
+     ],
+     "note": "Lower or 0% duty on many Swiss and Norwegian goods, with proof of origin."
     }
    ],
    "notes": [
-    "Kuwait has no VAT yet."
+    "Most goods pay 5%. The 0% for phones, laptops and tablets is our estimate, based on the country being in the WTO Information Technology Agreement. Check your HS code with customs before you order.",
+    "Kuwait had no VAT in December 2026."
    ],
    "authority": {
     "name": "Kuwait General Administration of Customs",
     "url": "https://www.customs.gov.kw/"
    },
-   "surcharges": []
+   "surcharges": [],
+   "checked": "2026-12-26"
+  },
+  {
+   "code": "OM",
+   "name": "Oman",
+   "slug": "oman",
+   "currency": "OMR",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 5,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "US-Oman free trade agreement",
+     "origins": [
+      "US"
+     ],
+     "note": "0% duty on nearly all US-made goods, with proof of origin."
+    },
+    {
+     "name": "India-Oman trade agreement (CEPA)",
+     "origins": [
+      "IN"
+     ],
+     "note": "In force since 1 June 2026. Most Indian-made goods enter at 0% with a certificate of origin."
+    },
+    {
+     "name": "Arab free trade area",
+     "origins": [
+      "@GAFTA"
+     ],
+     "note": "0% duty with an Arab certificate of origin."
+    },
+    {
+     "name": "GCC-Singapore free trade agreement",
+     "origins": [
+      "SG"
+     ],
+     "note": "0% duty on most goods made in Singapore, with proof of origin."
+    },
+    {
+     "name": "GCC-EFTA free trade agreement",
+     "origins": [
+      "CH",
+      "NO",
+      "IS",
+      "LI"
+     ],
+     "note": "Lower or 0% duty on many Swiss and Norwegian goods, with proof of origin."
+    }
+   ],
+   "notes": [
+    "Most goods pay 5%. The 0% for phones, laptops and tablets is our estimate, based on the country being in the WTO Information Technology Agreement. Check your HS code with customs before you order.",
+    "VAT-registered importers can apply to the Oman Tax Authority to pay import VAT with their VAT return instead of at the border."
+   ],
+   "authority": {
+    "name": "Oman Tax Authority guide to imports",
+    "url": "https://tms.taxoman.gov.om/portal/documents/20126/1414820/VAT+Taxpayer+Guide+(Imports+&+Exports).pdf/916a98dd-a618-f764-69b6-c8305ce8a8cd"
+   },
+   "surcharges": [],
+   "checked": "2026-12-26"
+  },
+  {
+   "code": "BH",
+   "name": "Bahrain",
+   "slug": "bahrain",
+   "currency": "BHD",
+   "valuation": "CIF",
+   "duty": {
+    "electronics_it": 0,
+    "electronics": 5,
+    "clothing": 5,
+    "machinery": 5,
+    "cosmetics": 5,
+    "furniture": 5,
+    "toys": 5,
+    "general": 5
+   },
+   "taxes": [
+    {
+     "name": "VAT",
+     "percent": 10,
+     "base": "DUTY_PAID",
+     "recoverable": true
+    }
+   ],
+   "fees": [],
+   "preferences": [
+    {
+     "name": "GCC customs union",
+     "origins": [
+      "@GCC"
+     ],
+     "auto": true
+    },
+    {
+     "name": "US-Bahrain free trade agreement",
+     "origins": [
+      "US"
+     ],
+     "note": "0% duty on nearly all US-made goods, with proof of origin."
+    },
+    {
+     "name": "Arab free trade area",
+     "origins": [
+      "@GAFTA"
+     ],
+     "note": "0% duty with an Arab certificate of origin."
+    },
+    {
+     "name": "GCC-Singapore free trade agreement",
+     "origins": [
+      "SG"
+     ],
+     "note": "0% duty on most goods made in Singapore, with proof of origin."
+    },
+    {
+     "name": "GCC-EFTA free trade agreement",
+     "origins": [
+      "CH",
+      "NO",
+      "IS",
+      "LI"
+     ],
+     "note": "Lower or 0% duty on many Swiss and Norwegian goods, with proof of origin."
+    }
+   ],
+   "notes": [
+    "Most goods pay 5%. The 0% for phones, laptops and tablets is our estimate, based on the country being in the WTO Information Technology Agreement. Check your HS code with customs before you order.",
+    "Personal parcels worth BHD 100 or more pay duty and 10% VAT, under rules announced in May 2026."
+   ],
+   "authority": {
+    "name": "Bahrain Customs Affairs",
+    "url": "https://www.customs.gov.bh/en/faq"
+   },
+   "surcharges": [],
+   "checked": "2026-12-26"
   },
   {
    "code": "EG",
@@ -2856,7 +3133,8 @@
       "NP",
       "BT",
       "CH",
-      "NO"
+      "NO",
+      "OM"
      ],
      "note": "Lower or 0% duty on many goods with a certificate of origin."
     },
@@ -3288,7 +3566,8 @@
       "TR",
       "CA",
       "MX",
-      "GB"
+      "GB",
+      "AE"
      ],
      "note": "Lower or 0% duty with proof of origin."
     }
@@ -3402,7 +3681,8 @@
       "NZ",
       "CA",
       "MX",
-      "IN"
+      "IN",
+      "AE"
      ],
      "note": "Lower or 0% duty with proof of origin (EVFTA, CPTPP, RCEP and others)."
     }
@@ -3571,7 +3851,8 @@
       "CA",
       "IN",
       "TR",
-      "CO"
+      "CO",
+      "AE"
      ],
      "note": "Lower or 0% duty with proof of origin."
     }
@@ -3692,7 +3973,8 @@
       "@EU",
       "CA",
       "MX",
-      "IN"
+      "IN",
+      "AE"
      ],
      "note": "Usually 0% duty with proof of origin."
     }

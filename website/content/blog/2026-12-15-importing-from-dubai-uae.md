@@ -43,6 +43,8 @@ After the supplier price and freight, you'll pay your own country's duty, VAT or
 
 The [import cost calculator](/import-cost-calculator/?from=AE) works this out for your country and product type, in your currency at the real rate. Pick the country the goods were made in as "Buying from" for the most accurate duty. Rates are typical estimates; confirm your HS code with customs or a clearing agent.
 
+Importing into the Gulf instead? See [duty and VAT in the UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain](/import-duty/gcc/), side by side.
+
 ## Before you buy in Dubai
 
 - Check the supplier's trade licence and company name, and pay only a company account.

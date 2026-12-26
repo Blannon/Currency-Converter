@@ -180,7 +180,7 @@
     "Africa/Cairo": "EGP", "Africa/Casablanca": "MAD", "Africa/Dakar": "XOF", "Africa/Abidjan": "XOF",
     "Africa/Bamako": "XOF", "Africa/Ouagadougou": "XOF", "Africa/Lome": "XOF", "Africa/Porto-Novo": "XOF", "Africa/Niamey": "XOF",
     "Africa/Douala": "XAF", "Africa/Libreville": "XAF", "Africa/Brazzaville": "XAF", "Africa/Ndjamena": "XAF", "Africa/Bangui": "XAF", "Asia/Dubai": "AED", "Asia/Riyadh": "SAR", "Asia/Qatar": "QAR",
-    "Asia/Kuwait": "KWD", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT",
+    "Asia/Kuwait": "KWD", "Asia/Muscat": "OMR", "Asia/Bahrain": "BHD", "Asia/Kolkata": "INR", "Asia/Calcutta": "INR", "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT",
     "Asia/Kathmandu": "NPR", "Asia/Katmandu": "NPR", "Asia/Colombo": "LKR", "Asia/Manila": "PHP", "Asia/Jakarta": "IDR",
     "Asia/Kuala_Lumpur": "MYR", "Asia/Bangkok": "THB", "Asia/Ho_Chi_Minh": "VND", "Asia/Saigon": "VND",
     "Asia/Singapore": "SGD", "Asia/Hong_Kong": "HKD", "Asia/Shanghai": "CNY", "Asia/Tokyo": "JPY", "Asia/Seoul": "KRW",
@@ -193,7 +193,7 @@
   // Browser language region, such as en-IN or fr-MA, when the time zone doesn't say.
   var REGIONS = {
     US: "USD", GB: "GBP", KE: "KES", UG: "UGX", TZ: "TZS", RW: "RWF", ET: "ETB", NG: "NGN", GH: "GHS", ZA: "ZAR",
-    EG: "EGP", MA: "MAD", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", IN: "INR", PK: "PKR", BD: "BDT", NP: "NPR",
+    EG: "EGP", MA: "MAD", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", OM: "OMR", BH: "BHD", IN: "INR", PK: "PKR", BD: "BDT", NP: "NPR",
     LK: "LKR", PH: "PHP", ID: "IDR", MY: "MYR", TH: "THB", VN: "VND", SG: "SGD", HK: "HKD", CN: "CNY", JP: "JPY",
     KR: "KRW", CA: "CAD", AU: "AUD", NZ: "NZD", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", TR: "TRY",
     MX: "MXN", BR: "BRL", CO: "COP", DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR",
@@ -905,7 +905,7 @@
       "Europe/London": "GB", "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Rome": "IT", "Europe/Madrid": "ES",
       "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Dublin": "IE", "Europe/Lisbon": "PT", "Europe/Warsaw": "PL",
       "Europe/Stockholm": "SE", "Europe/Copenhagen": "DK", "Europe/Oslo": "NO", "Europe/Zurich": "CH", "Europe/Istanbul": "TR",
-      "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Africa/Cairo": "EG",
+      "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Muscat": "OM", "Asia/Bahrain": "BH", "Africa/Cairo": "EG",
       "Africa/Nairobi": "KE", "Africa/Kampala": "UG", "Africa/Dar_es_Salaam": "TZ", "Africa/Kigali": "RW", "Africa/Addis_Ababa": "ET",
       "Africa/Lagos": "NG", "Africa/Accra": "GH", "Africa/Dakar": "SN", "Africa/Abidjan": "CI", "Africa/Douala": "CM",
       "Africa/Johannesburg": "ZA", "Africa/Casablanca": "MA", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Karachi": "PK",

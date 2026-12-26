@@ -65,6 +65,7 @@ class ImportPages(
 ) {
     companion object {
         const val PATH = "import-cost-calculator/"
+        const val GULF_PATH = "import-duty/gcc/"
 
         /** Slugs of the importer guides, shown on every importer page when they're published. */
         val guideSlugs = listOf("paying-suppliers-in-china", "paying-suppliers-in-india", "importing-from-dubai-uae")
@@ -185,7 +186,7 @@ class ImportPages(
                 payRoutes(GOODS, invoice, dest.currency, r, dest.code)
             }
             p("fine") {
-                +("Duty, tax and fee rates are typical estimates for each product type, checked ${book.checked}. Your product's HS code " +
+                +("Duty, tax and fee rates are typical estimates for each product type, checked ${dest.checked ?: book.checked}. Your product's HS code " +
                     "decides the real rate, so confirm it with the official tariff or a customs broker before you order. Not tax advice.")
             }
         }
@@ -406,7 +407,8 @@ class ImportPages(
                 section("sec calc-sec") {
                     div("wrap") {
                         h2 { +"Import taxes by country" }
-                        p("lead") { +"Typical rates, checked ${book.checked}. Open a country for its full breakdown and calculator." }
+                        p("lead") { +"Typical rates, checked ${book.checked} or later. Open a country for its full breakdown and calculator." }
+                        p { a(href = site.href(GULF_PATH)) { +"The six Gulf countries compared" } }
                         div("imp-table-wrap") {
                             table("conv imp-table") {
                                 thead { tr { th { +"Country" }; th { +"Typical duty" }; th { +"VAT / GST" }; th { +"Other fees" } } }
@@ -551,9 +553,114 @@ class ImportPages(
                     div("wrap") {
                         h2("h3") { +"Import duty in other countries" }
                         countryChips(c.code)
+                        if (c.code in book.groups.getValue("GCC")) p { a(href = site.href(GULF_PATH)) { +"The six Gulf countries compared" } }
                         p { a(href = site.href(PATH)) { +"All countries compared" } }
                     }
                 }
+                with(pages) { finalCta() }
+            }
+        }
+    }
+
+    // ---------- The Gulf (GCC) compared ----------
+
+    /** The same shipment landed in all six Gulf states, cheapest first. The rates come from import-costs.json. */
+    fun gulfPage(posts: List<Post>): String {
+        val r = rates()
+        val gulf = book.groups.getValue("GCC").map { ImportCosts.country(it) }
+        fun usd(c: ImportCountry, category: String) =
+            ImportCosts.landed(c, "CN", category, GOODS, SHIPPING, INSURANCE, "USD", r).let { it.charges * r.rate(c.currency, "USD") }
+        val ranked = gulf.sortedBy { usd(it, "general") }
+        val faqs = listOf(
+            Faq(
+                "How much is import duty in the GCC?",
+                "Usually 5% of the CIF value: goods, shipping and insurance. Saudi Arabia lists phones, laptops and tablets at 0%, and we estimate " +
+                    "the same for the other five, so check with customs. Saudi Arabia charges " +
+                    "more on some goods, such as 15% on desks and wardrobes. Tobacco and alcohol pay much higher rates.",
+            ),
+            Faq(
+                "Which Gulf countries charge VAT on imports?",
+                gulf.filter { it.taxes.isNotEmpty() }.joinToString(", ") { "${it.name} ${ImportCosts.pct(it.taxes.first().percent)}" } +
+                    ". Qatar and Kuwait had no VAT in December 2026.",
+            ),
+            Faq(
+                "Do goods made in one Gulf country pay duty in another?",
+                "Goods made in a GCC country normally move to the other five without customs duty. VAT still applies where the country " +
+                    "charges it. Goods only bought in Dubai but made elsewhere, such as in China, are not Gulf-made.",
+            ),
+        )
+        val meta = PageMeta(
+            path = GULF_PATH,
+            title = "GCC import duty and VAT compared: UAE, Saudi, Oman and more",
+            description = "Import duty and VAT in the UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain, side by side, with the same " +
+                "shipment landed in all six Gulf countries.",
+            jsonLd = listOf(
+                crumbs("Import cost calculator" to site.url(PATH), "Gulf (GCC)" to site.url(GULF_PATH)),
+                pages.faqListLd(faqs),
+            ),
+        )
+        return layout.page(meta, r, links()) {
+            main {
+                id = "main"
+                section("hero hero-pair") {
+                    div("wrap") {
+                        crumbNav("Import cost calculator" to PATH, "Gulf (GCC)" to null)
+                        h1 { +"Import duty and VAT in the Gulf, compared" }
+                        p("lead") {
+                            +("The six GCC countries share one customs tariff, so duty is mostly 5% everywhere. VAT is what changes the bill: " +
+                                "15% in Saudi Arabia, 10% in Bahrain, 5% in the UAE and Oman, and none in Qatar and Kuwait.")
+                        }
+                    }
+                }
+                section("sec calc-sec") {
+                    div("wrap") {
+                        h2 { +"The same shipment in all six countries" }
+                        p("lead") {
+                            +("Goods worth ${money(GOODS, "USD")} from China, plus ${money(SHIPPING + INSURANCE, "USD")} for shipping and insurance, " +
+                                "at the typical rate for general goods. Lowest charges first.")
+                        }
+                        div("imp-table-wrap") {
+                            table("conv imp-table") {
+                                thead { tr { th { +"Country" }; th { +"Duty" }; th { +"VAT" }; th { +"Other fees" }; th { +"Duty, VAT and fees" }; th { +"In US dollars" } } }
+                                tbody {
+                                    ranked.forEach { c ->
+                                        val cost = ImportCosts.landed(c, "CN", "general", GOODS, SHIPPING, INSURANCE, "USD", r)
+                                        tr {
+                                            td { a(href = site.href(c.path)) { +c.name } }
+                                            td { +ImportCosts.pct(c.duty.getValue("general")) }
+                                            td { +(c.taxes.firstOrNull()?.let { ImportCosts.pct(it.percent) } ?: "None") }
+                                            td { +feesText(c) }
+                                            td { +money(cost.charges, c.currency) }
+                                            td { +money(usd(c, "general"), "USD") }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        p("fine") {
+                            +("Typical rates, checked ${gulf.mapNotNull { it.checked }.min()}. VAT-registered businesses can usually claim the VAT back. " +
+                                "Port, broker and courier charges are extra. Your HS code decides the real rate.")
+                        }
+                    }
+                }
+                section("sec") {
+                    div("wrap prose-wide") {
+                        h2 { +"What importers in the Gulf should know" }
+                        ul {
+                            li { strong { +"Phones and laptops: probably 0% duty. " }; +"Saudi Arabia's customs tariff lists them at 0%. For the other five it is our estimate, because all six joined the WTO Information Technology Agreement. Check with customs before you order. VAT still applies where there is one." }
+                            li { strong { +"Saudi Arabia is the exception. " }; +"It charges more than 5% on some fridges, furniture and car parts, plus a customs service fee of 0.15%, from SAR 15 to SAR 500." }
+                            li { strong { +"The UAE has the most trade deals. " }; +"They include India, Turkey, Australia, South Korea and Vietnam. Many goods made there enter the UAE at 0% with a certificate of origin." }
+                            li { strong { +"Oman has a deal with India. " }; +"Since 1 June 2026 most Indian-made goods can enter Oman at 0%." }
+                            li { strong { +"Oman and Bahrain have deals with the US. " }; +"Nearly all US-made goods enter both at 0% with proof of origin." }
+                        }
+                        h2 { +"Work out your own shipment" }
+                        ul("chips") { gulf.sortedBy { it.name }.forEach { c -> li { a(href = site.href(c.path)) { +c.name } } } }
+                        h2 { +"Today's Gulf exchange rates" }
+                        ul("chips") { gulf.forEach { c -> li { a(href = site.href("usd-to-${c.currency.lowercase()}/")) { +"USD to ${c.currency}" } } } }
+                    }
+                }
+                guides(posts)
+                with(pages) { faqBlock(faqs) }
                 with(pages) { finalCta() }
             }
         }

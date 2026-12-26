@@ -81,7 +81,7 @@ object Pro {
 data class Faq(val q: String, val a: String)
 
 /** Currencies people mostly send money from, and those they mostly send it to: decides the default comparison. */
-private val SENDERS = setOf("USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "AED", "SAR", "QAR", "KWD", "SGD", "SEK", "NOK", "DKK", "JPY", "HKD")
+private val SENDERS = setOf("USD", "EUR", "GBP", "CAD", "AUD", "NZD", "CHF", "AED", "SAR", "QAR", "KWD", "OMR", "BHD", "SGD", "SEK", "NOK", "DKK", "JPY", "HKD")
 private val RECEIVERS = setOf(
     "KES", "UGX", "TZS", "RWF", "ETB", "NGN", "GHS", "ZAR", "EGP", "MAD", "INR", "PKR", "BDT", "NPR", "LKR",
     "PHP", "IDR", "VND", "MXN", "BRL", "COP", "TRY", "XOF", "XAF",

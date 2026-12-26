@@ -92,6 +92,8 @@ data class ImportCountry(
     val notes: List<String> = emptyList(),
     val authority: Authority,
     val tariffUrl: String? = null,
+    /** When this country was last checked, if later than the whole book. */
+    val checked: String? = null,
 ) {
     val path get() = "import-duty/$slug/"
     val cif get() = valuation == "CIF"
@@ -138,7 +140,8 @@ object ImportCosts {
     fun bySlug(slug: String) = book.countries.firstOrNull { it.slug == slug }
 
     fun originName(code: String) =
-        book.origins.firstOrNull { it.code == code }?.name ?: book.countries.firstOrNull { it.code == code }?.name ?: code
+        book.origins.firstOrNull { it.code == code }?.name ?: book.countries.firstOrNull { it.code == code }?.name
+            ?: if (code == "CD") "DR Congo" else java.util.Locale.of("", code).getDisplayCountry(java.util.Locale.ENGLISH)
 
     private fun matches(origins: List<String>, origin: String) = origins.any { o ->
         o == "*" || o == origin || (o.startsWith("@") && origin in book.groups[o.drop(1)].orEmpty())
