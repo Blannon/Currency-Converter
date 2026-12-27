@@ -473,6 +473,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .imp-pay-h{margin-top:10px}
 .imp-table-wrap{overflow-x:auto;margin-top:24px}
 .imp-table{min-width:720px;font-size:15px}
+.imp-table.slim{min-width:0}
+@media(max-width:560px){.imp-table.slim{font-size:13px}.imp-table.slim th{font-size:12px;letter-spacing:0}.imp-table.slim th,.imp-table.slim td{padding:10px 6px 10px 0;vertical-align:top}}
 .imp-table td:last-child,.imp-table th:last-child{text-align:left;font-weight:400}
 .prose-wide{max-width:820px}
 .prose-wide p,.imp-steps{margin-top:16px}

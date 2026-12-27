@@ -53,10 +53,10 @@ Payment fraud costs importers far more than fees. These habits stop most of it:
 
 Your landed cost is the supplier price plus shipping, insurance, **import duty**, **VAT or GST** and customs fees, all in your currency. These change a lot by country and product:
 
-- Duty on Chinese goods in the **United States** is far higher than the normal rate, because of Section 301 tariffs plus the extra duty added in July 2026.
-- **Mexico** raised tariffs on Chinese goods to as much as 50% in January 2026.
-- In **Kenya, Uganda, Tanzania and Rwanda**, finished consumer goods usually pay 25% duty and sensitive goods like clothing 35%, before VAT and fees like Kenya's IDF and Railway Levy.
-- Importers in **ASEAN countries** such as the Philippines, Indonesia, Malaysia, Thailand and Vietnam can often pay 0% duty on Chinese goods with a Form E certificate of origin.
+- Duty on Chinese goods in the **[United States](/import-duty/united-states/)** is far higher than the normal rate, because of Section 301 tariffs plus the extra duty added in July 2026.
+- **[Mexico](/import-duty/mexico/)** raised tariffs on Chinese goods to as much as 50% in January 2026.
+- In **[Kenya](/import-duty/kenya/), [Uganda](/import-duty/uganda/), [Tanzania](/import-duty/tanzania/) and [Rwanda](/import-duty/rwanda/)**, finished consumer goods usually pay 25% duty and sensitive goods like clothing 35%, before VAT and fees like Kenya's IDF and Railway Levy.
+- Importers in **ASEAN countries** such as the [Philippines](/import-duty/philippines/), [Indonesia](/import-duty/indonesia/), [Malaysia](/import-duty/malaysia/), [Thailand](/import-duty/thailand/) and [Vietnam](/import-duty/vietnam/) can often pay 0% duty on Chinese goods with a Form E certificate of origin.
 - In the **EU and UK**, typical duty is low (often 0 to 4%, but 12% for clothing), and VAT of 19 to 25% is the bigger number.
 
 The [import cost calculator](/import-cost-calculator/?from=CN) runs all of this for your country and product type, converts at the real rate, and shows which way of paying your supplier costs least. Duty rates there are typical estimates: confirm your product's HS code with your customs authority or broker before you order.

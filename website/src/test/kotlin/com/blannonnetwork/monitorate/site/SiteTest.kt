@@ -396,6 +396,25 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
     }
 
     @Test
+    fun `import pages show the same shipment by product type, by origin and step by step`() {
+        ImportCosts.book.countries.forEach { c ->
+            val html = page("/${c.path}")
+            assertTrue(html.contains("import duty by product type</h2>"), c.slug)
+            assertTrue(html.contains("Does it matter where the goods are made?"), c.slug)
+            ImportCosts.book.categories.forEach { cat ->
+                val cost = ImportCosts.landed(c, "CN", cat.id, 5000.0, 600.0, 30.0, "USD", r)
+                assertTrue(html.contains("<td>${c.currency} ${Currencies.format(cost.total, c.currency)}</td>"), "${c.slug} ${cat.id}")
+            }
+        }
+        // Goods from inside the EU have no customs duty, and the page says the deal is already in the number.
+        assertTrue(page("/import-duty/france/").contains("EU single market, already applied"))
+        // The parcel guide is about German customs, so only Germany's page links it.
+        assertTrue(page("/import-duty/germany/").contains("ordering-from-outside-eu-3-euro-duty-germany"))
+        assertTrue(!page("/import-duty/kenya/").contains("ordering-from-outside-eu-3-euro-duty-germany"))
+        assertTrue(page("/import-cost-calculator/").contains("a worked example</h2>"))
+    }
+
+    @Test
     fun `news posts are NewsArticles with a linked author, a large image and a disclaimer`() {
         val news = blog.postsIn(Section.NEWS)
         assertTrue(news.isNotEmpty(), "no news posts")

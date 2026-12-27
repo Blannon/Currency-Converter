@@ -70,6 +70,12 @@ class ImportPages(
         /** Slugs of the importer guides, shown on every importer page when they're published. */
         val guideSlugs = listOf("paying-suppliers-in-china", "paying-suppliers-in-india", "importing-from-dubai-uae")
 
+        /** Shown first on one country's page only: its own rules, not a guide for every importer. */
+        private val countryGuides = mapOf("DE" to "ordering-from-outside-eu-3-euro-duty-germany")
+
+        /** Where the "same goods from somewhere else" table buys from. */
+        private val compareOrigins = listOf("CN", "IN", "VN", "TR", "AE", "US", "GB", "DE")
+
         private const val GOODS = 5000.0
         private const val SHIPPING = 600.0
         private const val INSURANCE = 30.0
@@ -279,8 +285,8 @@ class ImportPages(
 
     // ---------- Shared sections ----------
 
-    private fun FlowContent.guides(posts: List<Post>) {
-        val list = guideSlugs.mapNotNull { s -> posts.firstOrNull { it.slug == s } }
+    private fun FlowContent.guides(posts: List<Post>, country: String? = null) {
+        val list = (listOfNotNull(countryGuides[country]) + guideSlugs).mapNotNull { s -> posts.firstOrNull { it.slug == s } }
         if (list.isEmpty()) return
         section("sec pairs-sec") {
             div("wrap") {
@@ -330,6 +336,91 @@ class ImportPages(
                 else -> " ${money(f.fixed, c.currency)}"
             }
         }.ifEmpty { "None" }
+
+    // ---------- Worked examples ----------
+
+    /** The sample shipment every example uses, so the numbers can be compared between pages. */
+    private fun sample(dest: ImportCountry, origin: String, category: String = "general") =
+        ImportCosts.landed(dest, origin, category, GOODS, SHIPPING, INSURANCE, "USD", rates())
+
+    private fun sampleOrigin(dest: ImportCountry) = if (dest.code == "CN") "US" else "CN"
+
+    private val shipment = "US${'$'}${"%,.0f".format(java.util.Locale.US, GOODS)}"
+
+    private val freight = "US${'$'}${"%,.0f".format(java.util.Locale.US, SHIPPING + INSURANCE)}"
+
+    /** The sum customs does, one line per charge, for [shipment] of ordinary goods. */
+    private fun FlowContent.workedExample(dest: ImportCountry) {
+        val origin = sampleOrigin(dest)
+        val cost = sample(dest, origin)
+        val base = cost.lines.filter { it.kind == "base" }.sumOf { it.amount }
+        val goods = cost.lines.first().amount
+        val cur = dest.currency
+        p {
+            +("Say you buy $shipment of ordinary goods from ${ImportCosts.originName(origin)} and pay $freight for shipping and insurance. " +
+                "At the rates on this page, the sum looks like this:")
+        }
+        ol("imp-steps") {
+            li {
+                strong { +"Customs value: ${money(if (dest.cif) base else goods, cur)}. " }
+                +(if (dest.cif) "Goods, shipping and insurance together (CIF)." else "The goods only (FOB); shipping and insurance are left out.")
+            }
+            cost.lines.filter { it.kind != "base" }.forEach { l ->
+                li { strong { +"${l.label}: ${money(l.amount, cur)}. " }; if (l.recoverable) +"Registered businesses can usually claim this back." }
+            }
+            li {
+                strong { +"Landed cost: ${money(cost.total, cur)}. " }
+                +"That includes ${money(cost.charges, cur)} of duty, taxes and fees."
+            }
+        }
+    }
+
+    /** Duty and full charges for each product type, for the same shipment. */
+    private fun FlowContent.productTable(dest: ImportCountry) {
+        val origin = sampleOrigin(dest)
+        div("imp-table-wrap") {
+            table("conv imp-table slim") {
+                thead { tr { th { +"Product type" }; th { +"Import duty" }; th { +"Duty, taxes and fees" }; th { +"Landed cost" } } }
+                tbody {
+                    book.categories.forEach { cat ->
+                        val cost = sample(dest, origin, cat.id)
+                        tr {
+                            td { +cat.name }
+                            td { +ImportCosts.pct(dest.duty.getValue(cat.id)) }
+                            td { +money(cost.charges, dest.currency) }
+                            td { +money(cost.total, dest.currency) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The same goods made in different countries. Deals that need a certificate are named, not applied. */
+    private fun FlowContent.originTable(dest: ImportCountry) {
+        div("imp-table-wrap") {
+            table("conv imp-table slim") {
+                thead { tr { th { +"Goods made in" }; th { +"Duty, taxes and fees" }; th { +"Trade deal" } } }
+                tbody {
+                    compareOrigins.filter { it != dest.code }.forEach { o ->
+                        val cost = sample(dest, o)
+                        val deal = cost.preference
+                        tr {
+                            td { +ImportCosts.originName(o) }
+                            td { +money(cost.charges, dest.currency) }
+                            td {
+                                +when {
+                                    deal == null -> "None in our data"
+                                    deal.internal || deal.auto -> "${deal.name}, already applied"
+                                    else -> "${deal.name}: can be lower with proof of origin"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     // ---------- Main calculator page ----------
 
@@ -408,16 +499,24 @@ class ImportPages(
                             +("Then it shows what paying your supplier really costs with a bank wire, Wise Business, Airwallex, Payoneer, " +
                                 "PayPal or a card, using the same honest true-cost method as the rest of MonitoRate.")
                         }
+                        val example = ImportCosts.country("DE")
+                        h2 { +"How to calculate import costs: a worked example" }
+                        workedExample(example)
+                        p {
+                            +"This example is for ${example.name}. "
+                            a(href = site.href(example.path)) { +"See ${example.name}'s duty by product type" }
+                            +", or pick your own country below."
+                        }
                     }
                 }
                 section("sec calc-sec") {
                     div("wrap") {
                         h2 { +"Import taxes by country" }
-                        p("lead") { +"Typical rates, checked ${book.checked} or later. Open a country for its full breakdown and calculator." }
+                        p("lead") { +"Typical rates, checked ${book.checked} or later. The last column is the duty, taxes and fees on $shipment of ordinary goods from China, plus $freight for shipping and insurance. Open a country for its full breakdown." }
                         p { a(href = site.href(GULF_PATH)) { +"The six Gulf countries compared" } }
                         div("imp-table-wrap") {
                             table("conv imp-table") {
-                                thead { tr { th { +"Country" }; th { +"Typical duty" }; th { +"VAT / GST" }; th { +"Other fees" } } }
+                                thead { tr { th { +"Country" }; th { +"Typical duty" }; th { +"VAT / GST" }; th { +"Other fees" }; th { +"On $shipment" } } }
                                 tbody {
                                     countries.forEach { c ->
                                         tr {
@@ -425,6 +524,7 @@ class ImportPages(
                                             td { +typicalDuty(c) }
                                             td { +taxesText(c) }
                                             td { +feesText(c) }
+                                            td { +money(sample(c, sampleOrigin(c)).charges * rates().rate(c.currency, "USD"), "USD") }
                                         }
                                     }
                                 }
@@ -496,18 +596,29 @@ class ImportPages(
                     div("wrap") { calculator(c, personal = false) }
                 }
                 section("sec") {
+                    div("wrap") {
+                        h2 { +"${c.name} import duty by product type" }
+                        p("lead") {
+                            +("Duty, taxes and fees on $shipment of goods from ${ImportCosts.originName(sampleOrigin(c))}, plus $freight for shipping and insurance, " +
+                                "at today's exchange rate. Typical rates, checked ${c.checked ?: book.checked}.")
+                        }
+                        productTable(c)
+                        p("fine") { +"Duty is charged on the ${if (c.cif) "CIF value: goods, shipping and insurance" else "FOB value: the goods only"}. Extra tariffs on some origins are in the total, not in the duty column." }
+                    }
+                }
+                section("sec calc-sec") {
+                    div("wrap") {
+                        h2 { +"Does it matter where the goods are made?" }
+                        p("lead") { +"The same $shipment of ordinary goods, made in different countries, before you claim any trade deal." }
+                        originTable(c)
+                        p("fine") { +"Customs looks at where the goods were made, not where the seller is." }
+                    }
+                }
+                section("sec") {
                     div("wrap two") {
                         div {
-                            h2("h3") { +"Typical duty in ${c.name}" }
-                            table("conv") {
-                                thead { tr { th { +"Product type" }; th { +"Duty" } } }
-                                tbody {
-                                    book.categories.forEach { cat ->
-                                        tr { td { +cat.name }; td { +ImportCosts.pct(c.duty.getValue(cat.id)) } }
-                                    }
-                                }
-                            }
-                            p("fine") { +"Charged on the ${if (c.cif) "CIF value: goods, shipping and insurance" else "FOB value: the goods only"}." }
+                            h2("h3") { +"How import duty in ${c.name} is worked out" }
+                            workedExample(c)
                         }
                         div("imp-facts") {
                             h2("h3") { +"Taxes and fees" }
@@ -553,7 +664,7 @@ class ImportPages(
                         }
                     }
                 }
-                guides(posts)
+                guides(posts, c.code)
                 with(pages) { faqBlock(faqs) }
                 section("sec pairs-sec") {
                     div("wrap") {

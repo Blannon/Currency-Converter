@@ -47,7 +47,7 @@ For bigger orders with a new supplier, many buyers use a **letter of credit (LC)
 
 Where your goods come from changes the duty you pay at home. India has trade deals that can lower or remove duty for its exports, for example with the **UAE** (CEPA), **Australia**, **Japan**, **South Korea**, **ASEAN countries** and **South Asian neighbours** under SAFTA. Developing-country schemes in places like the UK can also lower duty on Indian goods. To claim a lower rate, you'll normally need a **certificate of origin** from your supplier.
 
-Without a deal, you pay your country's normal rate. Clothing and home textiles are where duty bites hardest: around 12% in the EU and UK, 18% in Canada, 35% in East Africa and as much as 45% in South Africa, before VAT.
+Without a deal, you pay your country's normal rate. Clothing and home textiles are where duty bites hardest: around 12% in the EU and the [UK](/import-duty/united-kingdom/), 18% in [Canada](/import-duty/canada/), 35% in East Africa and as much as 45% in [South Africa](/import-duty/south-africa/), before VAT.
 
 The [import cost calculator](/import-cost-calculator/?from=IN) applies your country's typical duty, VAT or GST and fees for each product type, flags any trade deal with India, and converts everything at the real rate. Confirm your exact HS code with your customs authority or broker before ordering; the rates are estimates.
 
