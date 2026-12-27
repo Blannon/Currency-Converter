@@ -5,6 +5,7 @@ import com.blannonnetwork.monitorate.site.blog.Author
 import com.blannonnetwork.monitorate.site.blog.Post
 import com.blannonnetwork.monitorate.site.blog.Section
 import com.blannonnetwork.monitorate.site.blog.Topic
+import com.blannonnetwork.monitorate.site.content.AmountPages
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.Market
 import com.blannonnetwork.monitorate.site.content.Markets
@@ -1188,6 +1189,10 @@ class Pages(
         }
     }
 
+    /** Whether search engines may list this amount page. */
+    fun amountListed(m: Market, amount: Long) =
+        !site.hideQuietAmountPages || m.amountPath(amount) in AmountPages.kept
+
     fun amount(m: Market, amount: Long): String {
         val r = rates()
         val rate = r.rate(m.from, m.to)
@@ -1200,6 +1205,7 @@ class Pages(
         val routes = RouteBook.compare(amount.toDouble(), m.from, m.to, sc, r)
         val meta = PageMeta(
             path = m.amountPath(amount),
+            indexable = amountListed(m, amount),
             title = fit(
                 "$n ${m.from} to ${m.to}: $n ${f.plural} in ${t.plural}",
                 "$n ${m.from} to ${m.to} today: ${f.plural} in ${t.plural}",

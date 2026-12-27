@@ -1,0 +1,7 @@
+# Amount pages that search engines may list. Every other amount page is noindex and out of the sitemap.
+# One path per line, such as usd-to-kes/100/. See AmountPages.kt.
+#
+# Search Console, 7 to 25 December 2026 (all the data there was): no amount page had been shown in Google.
+# These two are kept because Google Analytics recorded visits to them.
+usd-to-kes/100/
+usd-to-mad/200/

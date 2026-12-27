@@ -7,6 +7,7 @@ import com.blannonnetwork.monitorate.site.blog.Topic
 import com.blannonnetwork.monitorate.site.content.Safety
 import com.blannonnetwork.monitorate.site.content.Currencies
 import com.blannonnetwork.monitorate.site.content.ImportCosts
+import com.blannonnetwork.monitorate.site.content.Markets
 import com.blannonnetwork.monitorate.site.content.Pairs
 import com.blannonnetwork.monitorate.site.content.RouteBook
 import com.blannonnetwork.monitorate.site.content.Scenario
@@ -87,8 +88,7 @@ class SiteTest(@param:Autowired private val mvc: MockMvc) {
         val xml = page("/sitemap.xml")
         assertTrue(xml.contains("<loc>https://blannon.github.io/Currency-Converter/</loc>"))
         Pairs.all.forEach { assertTrue(xml.contains(it.path), it.slug) }
-        assertTrue(xml.contains("<loc>https://blannon.github.io/Currency-Converter/usd-to-kes/100/</loc>"))
-        assertTrue(Regex("<loc>").findAll(xml).count() > 1000, "amount pages in sitemap")
+        Markets.all.forEach { assertTrue(xml.contains("/Currency-Converter/${it.path}</loc>"), it.slug) }
     }
 
     @Test

@@ -37,10 +37,14 @@ class SiteController(
     /** Every public page, in sitemap order. The exporter starts from these and follows links. */
     fun publicPaths(): List<String> =
         listOf("", "currencies/", ImportPages.PATH, ImportPages.GULF_PATH) + ImportCosts.book.countries.map { it.path } + Markets.all.flatMap { m ->
-            listOf(m.path) + Markets.amounts(m.from).map(m::amountPath)
+            listOf(m.path) + Markets.amounts(m.from).filter { pages.amountListed(m, it) }.map(m::amountPath)
         } + I18n.languages.keys.flatMap { lang -> listOf(I18n.prefix(lang) + "blog/") + blog.postsIn(lang).map { it.path } } +
             listOf("news/", "scams/") + Topic.entries.filter { it.ownPage }.map { it.path } + listOf("about/", "disclaimer/") + listOfNotNull("support/".takeIf { site.donationsLive }) +
             authors.all().map { it.path } + "privacy.html"
+
+    /** Amount pages that work for visitors but are kept out of search engines. The static export still includes them. */
+    fun quietPaths(): List<String> =
+        Markets.all.flatMap { m -> Markets.amounts(m.from).filterNot { pages.amountListed(m, it) }.map(m::amountPath) }
 
     /** Pages the static export must include although they aren't public yet, such as the PayPal sandbox test page. */
     fun hiddenPaths(): List<String> = listOfNotNull("support/".takeIf { site.donationsOn && !site.donationsLive })

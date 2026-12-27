@@ -43,6 +43,11 @@ data class SiteProperties(
     val adsenseMidSlot: String = "",
     /** AdSense ad unit id (data-ad-slot, digits) for the ad at the end of a blog post. */
     val adsenseEndSlot: String = "",
+    /**
+     * true: amount pages (/usd-to-kes/100/) that are not on the keep list get a noindex tag and leave
+     * the sitemap; see AmountPages. false: search engines may list every amount page.
+     */
+    val hideQuietAmountPages: Boolean = true,
 ) {
     init {
         require(adsenseClient.isEmpty() || Regex("ca-pub-[0-9]{16}").matches(adsenseClient)) {

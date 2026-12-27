@@ -33,7 +33,7 @@ fun main(args: Array<String>) {
         val assets = PathMatchingResourcePatternResolver().getResources("classpath:/static/**/*.*")
             .mapNotNull { it.url.toString().substringAfter("/static/", "").ifEmpty { null } }
         val controller = ctx.getBean(SiteController::class.java)
-        val seeds = controller.publicPaths() + controller.hiddenPaths() +
+        val seeds = controller.publicPaths() + controller.quietPaths() + controller.hiddenPaths() +
             com.blannonnetwork.monitorate.site.blog.Topic.entries.map { it.feed } +
             listOf("404.html", "blog/feed.xml", "news/feed.xml", "news-sitemap.xml", "llms.txt", "sitemap.xml", "robots.txt", "site.webmanifest", "og.png", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable.png") + assets
 
