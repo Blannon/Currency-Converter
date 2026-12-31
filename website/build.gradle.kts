@@ -36,8 +36,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    // The suite renders every page (3,000+) in one JVM; Gradle's default 512 MB test heap runs out.
-    maxHeapSize = "1g"
+    // The suite renders every page (3,000+) in one JVM; 1 GB ran out at about 100 blog posts.
+    maxHeapSize = "2g"
 }
 
 /** Renders every page to static files in build/site, ready for GitHub Pages. */
