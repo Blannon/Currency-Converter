@@ -1,6 +1,6 @@
 ---
 title: "US and Israel strike Iran: what to watch when markets reopen"
-topics: [markets, travel, sending-money]
+topics: [markets, sending-money]
 description: "New US and Israeli strikes on Iran came while oil and currency markets were shut. What to watch on Sunday night and what it means for your money."
 date: 2027-01-02T04:30:00Z
 author: MonitoRate Editorial Team
