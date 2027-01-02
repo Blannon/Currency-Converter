@@ -14,6 +14,8 @@ cover_credit_url: "https://unsplash.com/@zburival"
 ---
 The United States and Israel launched a major new round of strikes on Iran on Friday evening, 1 January, US time, [Yahoo Finance reported](https://finance.yahoo.com/economy/article/us-and-israel-launch-major-new-round-of-strikes-on-iran-raising-prospect-of-renewed-market-disruption-234021853.html). According to [the Associated Press live coverage carried by PBS NewsHour](https://www.pbs.org/newshour/world/live-updates-u-s-israel-launch-new-strikes-against-iran), Israel targeted Iran's supreme leader and other senior leaders, and the US military said it struck an Iranian island in the Strait of Hormuz used by the Revolutionary Guard. Iran's military promised a "crushing and decisive response" and has fired missiles at Israel, AP reported.
 
+**Update, Saturday 2 January, midday GMT:** Iran has hit back across the region. According to [France 24's live coverage, drawing on Reuters, AP and AFP](https://www.france24.com/en/middle-east/20270102-live-the-us-and-israel-strike-iran-with-mother-of-all-bombs-tehran-responds), Iran's Revolutionary Guards said they attacked targets in Israel, Kuwait, Saudi Arabia, Qatar and the UAE, and the UAE said missile debris killed one person in Dubai. Emirates, Etihad, British Airways, Lufthansa, Air India, Pakistan International Airlines, Philippine Airlines and others have cancelled flights to and from the Middle East, and Lufthansa said its flights to Dubai will stay suspended until at least 4 January. A senior Iranian official told Reuters that Iran could target port infrastructure and oil terminals in the region if attacks continue.
+
 This post looks only at what it could mean for prices, currencies and travel. The situation is moving fast, so check the latest news before you act.
 
 ## Markets were closed, but not all of them
@@ -47,7 +49,7 @@ Our [guide to sending money from the Gulf to India, Pakistan and the Philippines
 
 ## If you are travelling
 
-AP reported that Iran suspended all flights at Tehran's Imam Khomeini International Airport until further notice, and that the US State Department raised its advice for **Bahrain, Saudi Arabia and the UAE to Level 4, "do not travel"**. Other governments may issue their own advice.
+AP reported that Iran suspended all flights at Tehran's Imam Khomeini International Airport until further notice, and that the US State Department raised its advice for **Bahrain, Saudi Arabia and the UAE to Level 4, "do not travel"**. Iraq and Syria have closed some or all of their airspace, and Israel has suspended civil flights, France 24 reported. Other governments may issue their own advice.
 
 - **Check with your airline** before you go to the airport, and make sure it has your phone number and email.
 - **Read your travel insurance.** Many policies exclude war and unrest, or stop covering a country once your government advises against travel.
